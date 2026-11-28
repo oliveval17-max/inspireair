@@ -244,6 +244,36 @@ l'utilisateur ; l'adresse IP locale de la console n'est pas une donnée sensible
 
 ---
 
+## Compatibilité et création de tranches (questions FB, novembre 2026)
+
+Deux questions récurrentes de la communauté, aux réponses à intégrer à la FAQ
+de la future GUI :
+
+### Mixing Station
+
+- **Pas d'intégration directe** : Mixing Station n'offre pas d'API pour que des
+  logiciels tiers y injectent des presets.
+- **Mais cohabitation parfaite** : les deux outils pilotent la même console.
+  Mixing Station reflète en permanence l'état de la XR18 ; ce qu'InspireAir
+  pousse par OSC apparaît instantanément dans Mixing Station (comme dans
+  X-Air Edit — certifié en réel). Complémentaires : Mixing Station pour mixer,
+  InspireAir pour préparer, apprendre, documenter.
+- Vigilance de bon sens : ne pas faire de réglages contradictoires
+  simultanés depuis les deux outils.
+- Question ouverte : une passerelle dédiée un jour ? (à réévaluer quand la GUI
+  existera ; rien de prévu aujourd'hui.)
+
+### Création de tranches par l'utilisateur
+
+- C'est un pilier du logiciel, pas une extension : grab (« Aspirer la
+  tranche ») depuis la console, import `.chn` de X-Air Edit, et édition à la
+  main des fichiers YAML avec notes de prise de son.
+- Distinction à répéter dans la documentation : standards publics (rédigés à
+  froid, pour apprendre) vs captures personnelles (restent chez l'utilisateur,
+  hors dépôt).
+
+---
+
 ## Retours de la communauté (premier post FB, novembre 2026)
 
 Première présentation d'InspireAir sur un groupe Facebook français Behringer XR.
