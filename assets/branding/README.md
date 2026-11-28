@@ -56,3 +56,9 @@ d'application et du filigrane de la fenêtre principale).
 Chaque concept a son rendu PNG 512×512 du même nom (`.png`), affiché comme une
 vraie image par GitHub même sur smartphone. Les SVG restent la source de vérité
 (modifiables au quart de degré).
+
+**Note sur les coins** : les PNG d'icône ont les coins **transparentes**
+(comportement normal d'une icône d'application) — GitHub les affiche donc sur
+le fond gris de sa page. `icon-concept-f-composition-preview.png` est la
+version posée sur fond sombre (le fond réel de la future GUI), pour juger
+l'icône dans son cadre.
