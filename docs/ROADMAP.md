@@ -41,12 +41,21 @@ de GUI.
 ### Principes visuels
 
 - Thème sombre, présentation moderne, sections nettement cloisonnées.
+- Palette de l'icône (désormais référence GUI) : fonds `#16202e → #0a1017`,
+  azur `#67e8f9 → #0ea5e9` (souffle/actions), onde accentuée
+  `#f472b6 → #a78bfa → #38bdf8` (le son).
 - **Aucune icône ni emoji pour les instruments** : libellés typographiés, un
   filet de couleur discret par section (écho sage des couleurs de tranche XR18).
   Objectif : un rendu « pro » même aux yeux des novices.
 - Logo SVG en filigrane de la fenêtre principale (opacité très faible, ≤ 8 %,
-  optionnel) — à dessiner en SVG dans le dépôt.
-- **Icône d'application à concevoir** (idée notée, sans urgence).
+  optionnel).
+- **Icône d'application conçue et baptisée** (novembre 2026) : concept F
+  « La composition » — fader (curseur tiers supérieur) + onde traversant le
+  milieu + demi-flèches autoreverse excentrées sous le lobe positif. Fichiers
+  dans `assets/branding/` : `inspireair-icon.svg` (source), `.png` (512),
+  variante `inspireair-icon-small` (48/32/16 px, traits épais sans détails),
+  planche des tailles et épreuve de filigrane à 7 % (mesurée : à la frontière
+  de la perception). Filigrane et icône prêts pour la GUI.
 
 ### Structure de la fenêtre principale
 

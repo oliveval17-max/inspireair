@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Variante simplifiée pour petites tailles (32/16 px) : fader + onde, traits épais -->
+  <defs>
+    <linearGradient id="bgS" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16202e"/>
+      <stop offset="1" stop-color="#0a1017"/>
+    </linearGradient>
+    <linearGradient id="ondeS" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f472b6"/>
+      <stop offset="0.5" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgS)"/>
+  <rect x="230" y="64" width="52" height="330" rx="26" fill="#ffffff" opacity="0.22"/>
+  <rect x="158" y="112" width="196" height="84" rx="24" fill="#4aa8e0"/>
+  <path d="M28 256 C 116 140, 208 140, 288 256 S 440 372, 500 256"
+        fill="none" stroke="url(#ondeS)" stroke-width="46" stroke-linecap="round"/>
+</svg>

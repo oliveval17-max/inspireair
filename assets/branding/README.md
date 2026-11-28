@@ -1,4 +1,30 @@
-# Identité visuelle d'InspireAir — concepts d'icône
+# Identité visuelle d'InspireAir
+
+## ✅ Icône officielle (baptisée novembre 2026)
+
+L'icône retenue est le **concept F « La composition »** — mix conçu par
+l'utilisateur à partir des concepts A, B et E : fader (curseur dans le tiers
+supérieur), onde sinusoïdale traversant l'échelle au milieu, demi-flèches
+autoreverse excentrées sous le lobe positif de l'onde.
+
+Fichiers officiels :
+
+- `inspireair-icon.svg` — source vectorielle (usage GUI, documentation)
+- `inspireair-icon.png` — rendu 512×512, coins transparents (usage app)
+- `inspireair-icon-small.svg` / `.png` — **variante simplifiée** pour les
+  petites tailles (48/32/16 px) : fader + onde en traits épais, sans détails
+  (pratique standard : les fins détails fondent sous 48 px)
+- `inspireair-icon-sizes.png` — planche de contrôle des tailles
+- `inspireair-icon-filigrane.png` — épreuve du filigrane à 7 % (mesuré :
+  écart de 12/255 au fond = à la frontière de la perception, conforme à la
+  règle ≤ 8 % pour le fond de la fenêtre principale)
+
+Les autres fichiers sont les concepts candidats historiques (A à E) et les
+versions de travail du concept F, conservés pour mémoire.
+
+---
+
+## Les concepts candidats
 
 Trois concepts d'icône d'application en SVG, dessinés avec les principes actés
 dans `docs/ROADMAP.md` (section GUI) : thème sombre, rendu « pro », aucune
