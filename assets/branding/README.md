@@ -21,6 +21,13 @@ avec deux échos de souffle au-dessus et en dessous. Le plus abstrait, le plus
 Un knob (rotary d'EQ) dont l'anneau est partiellement allumé et qui « expire »
 deux courbes d'air. Compact, très lisible en petit.
 
+## Concept D — `icon-concept-d-autoreverse.svg` : « Autoreverse »
+
+Le symbole « autoreverse » des platines cassettes années 80 (doubles chevrons
+◀◀ / ▶▶) — qui signifie littéralement **inspirer / expirer**, la tagline du
+projet — avec une onde sonore qui traverse le symbole. Clin d'œil musical
+nostalgique, lisible en petit.
+
 ---
 
 ## Choix et itérations
