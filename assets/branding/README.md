@@ -28,12 +28,23 @@ Le symbole « autoreverse » des platines cassettes années 80 (doubles chevrons
 projet — avec une onde sonore qui traverse le symbole. Clin d'œil musical
 nostalgique, lisible en petit.
 
+## Concept E — `icon-concept-e-demi-fleches.svg` : « Demi-flèches »
+
+Le **vrai** symbole autoreverse des platines cassettes : deux flèches
+horizontales entrelacées — la flèche du haut avec sa demi-pointe supérieure
+pointant à droite (inspirer), celle du bas avec sa demi-pointe inférieure
+pointant à gauche (expirer). Idée de l'utilisateur.
+
 ---
 
 ## Choix et itérations
 
-Les trois sont des **candidats** : on choisit, on ajuste (couleurs, courbes,
+Les cinq sont des **candidats** : on choisit, on ajuste (couleurs, courbes,
 épaisseurs) puis l'élu deviendra `inspireair-icon.svg` (base de l'icône
 d'application et du filigrane de la fenêtre principale).
 
-Rendu : ouvrir ces fichiers dans un navigateur ou sur GitHub (rendu SVG natif).
+### Aperçu PNG (pour visualiser sur mobile)
+
+Chaque concept a son rendu PNG 512×512 du même nom (`.png`), affiché comme une
+vraie image par GitHub même sur smartphone. Les SVG restent la source de vérité
+(modifiables au quart de degré).
