@@ -35,6 +35,14 @@ horizontales entrelacées — la flèche du haut avec sa demi-pointe supérieure
 pointant à droite (inspirer), celle du bas avec sa demi-pointe inférieure
 pointant à gauche (expirer). Idée de l'utilisateur.
 
+## Concept F — `icon-concept-f-composition.svg` : « La composition »
+
+Le **mix proposé par l'utilisateur** : le fader du concept A (curseur dans le
+tiers supérieur), l'onde sinusoïdale du concept B traversant l'échelle au
+milieu, et les demi-flèches autoreverse du concept E juste en dessous. Les trois
+motifs racontent ensemble : le geste (fader), le son (onde), le souffle
+(inspirer/expirer).
+
 ---
 
 ## Choix et itérations
