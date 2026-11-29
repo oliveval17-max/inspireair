@@ -395,7 +395,7 @@ danger pour le son ni les scènes.
 
 **Ne jamais sauvegarder en écrasant un fichier existant dans X-Air Edit.**
 Toujours : enregistrer sous un **nom nouveau** (suffixe de date/version si
-besoin), puis faire le ménage dans le **gesteur de fichiers**. Ce comportement
+besoin), puis faire le ménage dans le **gestionnaire de fichiers**. Ce comportement
 est aussi un principe de conception pour la GUI InspireAir : jamais
 d'écrasement en place, toujours un historique/versionné.
 
