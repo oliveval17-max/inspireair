@@ -283,6 +283,43 @@ de la future GUI :
 
 ---
 
+## Effets (FX) : périmètre et règles
+
+> Question de l'utilisateur (novembre 2026, pendant la séance studio) : les
+> voix intègrent-elles les effets avec InspireAir ? Réponse : pas encore — et
+> la frontière est volontaire. On n'adapte pas la stratégie, on la prolonge.
+
+### La règle d'or (déjà inscrite dans le modèle de sécurité)
+
+Derrière « les effets », il y a **deux choses distinctes** :
+
+1. **Les processeurs FX eux-mêmes** (`/fx/1..4` : type de reverb, prédélai,
+   décroissance, temps de delay…) — des réglages de *traitement*, comparables
+   aux blocs EQ/gate des tranches. **Poussables sans danger.**
+2. **Les sends** (le niveau auquel chaque canal part vers un FX) — ce sont
+   **des faders** de bus. Interdits par `FORBIDDEN_PREFIXES ("/mix/")`, et
+   volontairement : un send mal poussé = le même risque live qu'un fader
+   déplacé (larsen, noyade du mix). **Jamais poussés automatiquement.**
+
+### Les trois vagues actées
+
+1. **Vague 1 — FX en documentation** : les presets voix (et autres) incluent
+   dans leurs notes les envois conseillés (« reverb salle courte, send ≈
+   −18 dB… »). L'humain applique le send. Zéro risque, valeur pédagogique
+   maximale (mode Novice qui raconte).
+2. **Vague 2 — presets de processeurs FX** : nouvelle famille dans la
+   bibliothèque (« Reverb salle rock », « Delay 1/8 ponctuel »…) poussable
+   vers le processeur FX 1-4 choisi. Jalon de travail : cartographier les
+   nœuds `/fx/`, étendre codecs/oscmap dans la continuité du existant.
+3. **Jamais — sauf décision contraire — les sends automatiques.** Ils restent
+   dans les notes, réglés à la main (ou via la scene de console).
+
+Flux voix cible : preset voix → preset FX (vague 2) → l'ingé ouvre les deux
+sends à la main, à l'oreille. « Le logiciel prépare la cuisine, le chef
+assaisonne. »
+
+---
+
 ## Retours de la communauté (premier post FB, novembre 2026)
 
 Première présentation d'InspireAir sur un groupe Facebook français Behringer XR.
