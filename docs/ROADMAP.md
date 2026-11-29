@@ -281,6 +281,20 @@ de la future GUI :
   froid, pour apprendre) vs captures personnelles (restent chez l'utilisateur,
   hors dépôt).
 
+### X32 (question FB, fin novembre 2026)
+
+- **Demande explicite** sur le groupe FB : « Bravo, applicable sur X32 ? »
+- **Réponse : pas directement.** InspireAir est taillé pour la famille X-Air
+  (XR18/X18/XR12) : port OSC **10024**, EQ **4 bandes**, formats de scène
+  `.scn`/`.chn` propres à cette famille. La X32 est la grande sœur : port OSC
+  **10023**, 32 canaux, 16 buses, 8 racks FX, EQ **6 bandes** par tranche,
+  formats et plages de paramètres différents.
+- **Statut : projet frère possible**, noté, **sans date** — même régime que
+  Windows/Mac : réévalué après la v1 Linux. Les valeurs musicales des presets
+  (fréquences, gains, Q, seuils) restent transposables à la main ; c'est le
+  moteur (adresses, port, formules) qui doit être adapté.
+- Réponse FB prête à coller fournie (novembre 2026).
+
 ---
 
 ## Effets (FX) : périmètre et règles
