@@ -1,0 +1,49 @@
+instrument: Divers
+element: Tranche neutre
+style: Utilitaire
+variant: RAZ
+notes: >-
+  Tranche d'usine : HPF, gate et compresseur désactivés, EQ 4 bandes plat,
+  aucun nom de canal forcé (le bloc config est absent — le nom reste inchangé).
+  Destinée à remettre un canal à zéro proprement avant réaffectation, sans
+  toucher au gain d'entrée ni aux faders (jamais touchés par InspireAir).
+hpf:
+  "on": false
+  freq: 20
+gate:
+  "on": false
+  thr: -80.0
+  range: 3.0
+  attack: 0
+  hold: 0.02
+  release: 5
+eq:
+  - band: 1
+    type: PEQ
+    freq: 100
+    gain: 0.0
+    q: 1.5
+  - band: 2
+    type: PEQ
+    freq: 500
+    gain: 0.0
+    q: 1.5
+  - band: 3
+    type: PEQ
+    freq: 2500
+    gain: 0.0
+    q: 1.5
+  - band: 4
+    type: PEQ
+    freq: 10000
+    gain: 0.0
+    q: 1.5
+comp:
+  "on": false
+  thr: -20.0
+  ratio: 2.0
+  attack: 5
+  release: 120
+  knee: 0
+  mgain: 0.0
+  mix: 100

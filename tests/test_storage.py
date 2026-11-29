@@ -21,6 +21,7 @@ def test_shipped_presets_validate(path: Path) -> None:
         "Claviers",
         "Cuivres & Vents",
         "Voix",
+        "Divers",
         "Capture",
         "Import",
     )
