@@ -271,6 +271,12 @@ de la future GUI :
   simultanés depuis les deux outils.
 - Question ouverte : une passerelle dédiée un jour ? (à réévaluer quand la GUI
   existera ; rien de prévu aujourd'hui.)
+- **Point communautaire (FB, fin novembre 2026)** : un utilisateur note que
+  Mixing Station permet déjà de sauvegarder/réappliquer des réglages « type »
+  par instrument. Constat accepté — différenciation assumée : MS = outil de
+  mixage (copie brute), InspireAir = bibliothèque documentée et pédagogique
+  (le « pourquoi », micros conseillés, notes de prise de son, standards
+  versionnés et validés à l'oreille). Cohabitation complémentaire confirmée.
 
 ### Création de tranches par l'utilisateur
 
