@@ -1,0 +1,45 @@
+instrument: Voix
+element: Lead
+tessiture: Homme
+style: Rock punchy
+notes: >-
+  Standard voix homme lead, dynamique de chant type Sennheiser e835 (ou SM58),
+  chantée à 2-5 cm du grille. Fondamentale masculine vers 85-155 Hz : HPF à
+  100 Hz, assez bas pour garder le corps sans la boue. Coupure douce vers
+  250 Hz (boxiness), présence vers 3,2 kHz pour l'intelligibilité au-dessus
+  de la batterie, léger air au-dessus de 10 kHz pour la dynamique du e835 qui
+  reste naturellement sombre. Compression modérée 3:1, attaque moyenne pour
+  garder la consonance des attaques de consonnes, retour de gain +2 dB.
+config:
+  name: "Lead Vox"
+  color: 5
+hpf:
+  "on": true
+  freq: 100
+gate:
+  "on": false
+eq:
+  - band: 1
+    type: PEQ
+    freq: 250
+    gain: -2.0
+    q: 2.5
+  - band: 2
+    type: PEQ
+    freq: 3200
+    gain: 2.5
+    q: 1.2
+  - band: 3
+    type: HShv
+    freq: 10000
+    gain: 1.5
+    q: 0.7
+comp:
+  "on": true
+  thr: -18.0
+  ratio: 3.0
+  attack: 20
+  release: 180
+  knee: 2
+  mgain: 2.0
+  mix: 100
