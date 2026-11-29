@@ -392,6 +392,13 @@ Suite au même post FB (commentaires supplémentaires) :
 - Variantes grosse caisse Batte / Résonance ; caisse claire Top+Bottom.
 - Styles par diff : dériver « Funk sec », « Jazz ouvert » du socle Rock punchy.
 - Capture « Aspirer la tranche » en un clic dans la GUI.
+- **Retours musiciens (FB, fin novembre 2026)** : suggestion d'une interface
+  simplifiée pour que les musiciens gèrent leurs retours. **Hors périmètre
+  assumé** (décision utilisateur : « je n'en veux pas dans InspireAir car ce
+  n'est pas du tout l'idée de départ ») — InspireAir ne touche jamais aux
+  faders/sends (règle d'or) et reste une bibliothèque, pas un outil de mixage ;
+  besoin déjà couvert par Mixing Station (vues retours). Gardé en mémoire : un
+  jour possible de *documenter* des recettes de retours (papier, pas logiciel).
 
 ### Découverte terrain (autopsie de scenes, novembre 2026)
 
