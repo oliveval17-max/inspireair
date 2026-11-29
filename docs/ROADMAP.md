@@ -361,3 +361,50 @@ les OH, RMS sur CH 09, EXP2 survivants sur des canaux neutralisés). À ajouter
 au modèle (schema + codecs + capture + push) pour : une RAZ qui remet les
 types à GATE/PEAK, et un grab/compare fidèle au dix-millième près y compris
 sur les types.
+
+## Enquête classée : crash de X-Air Edit à l'écrasement de scène (novembre 2026)
+
+Enquête menée avec l'utilisateur sur le PC studio (`mvmstudio-ThinkCentre-M715q`,
+Linux Mint 22, X-Air Edit **1.8.1**, XR18 fw 1.19). Symptôme : sauvegarder une
+scène **par-dessus un fichier existant** fait planter X-Air Edit (figeage,
+panneau jaune furtif, fermeture brutale). La console continue de mixer — aucun
+danger pour le son ni les scènes.
+
+### Faits établis
+
+1. **Fichiers sains** : autopsie des deux `.scn` (original + post-RAZ), les deux
+   complets de `/config` à `/headamp/24`, chargeables. Le fichier n'est jamais en cause.
+2. **Crash 100 % reproductible** : sauvegarde écrasée = mort instantanée ;
+   sauvegarde sous **nouveau nom** = toujours OK.
+3. **Silence total de l'application** : lancée depuis un terminal avec
+   `2>&1 | tee`, le log reste à **0 octet**. Crash bas niveau, pas un simple
+   message d'erreur.
+4. **Preuve noyau (`sudo dmesg`)** — quatre crashs consignés, **tous à la même
+   instruction** du binaire (`ip 8e599b`, module `X-AIR-Edit[416000+57f000]`),
+   dont les deux crashs historiques de l'utilisateur :
+
+       X-AIR-Edit[2722]: segfault at 30f9 ip 00000000008e599b error 4 in X-AIR-Edit[4e599b,416000+57f000]
+       X-AIR-Edit[10557]: segfault at 646c700a ip 00000000008e599b error 4 in X-AIR-Edit[4e599b,416000+57f000]
+       traps: X-AIR-Edit[15516] general protection fault ip:8e599b in X-AIR-Edit[4e599b,416000+57f000]
+       traps: X-AIR-Edit[16138] general protection fault ip:8e599b in X-AIR-Edit[4e599b,416000+57f000]
+
+   Crash **déterministe**, dans le chemin « confirmer l'écrasement » du binaire
+   lui-même (piste probable : le dialogue de confirmation natif Qt sous Linux).
+
+### Règle d'or (désormais basée sur des preuves, pas une superstition)
+
+**Ne jamais sauvegarder en écrasant un fichier existant dans X-Air Edit.**
+Toujours : enregistrer sous un **nom nouveau** (suffixe de date/version si
+besoin), puis faire le ménage dans le **gesteur de fichiers**. Ce comportement
+est aussi un principe de conception pour la GUI InspireAir : jamais
+d'écrasement en place, toujours un historique/versionné.
+
+### Reste à faire (non bloquant)
+
+- Signalement du bug à la communauté XR / Behringer (rapport FR + EN rédigé le
+  29 novembre 2026, avec preuves dmesg).
+- Curiosité à tester un jour : répondre « y » dans le terminal au moment de la
+  question « Are you sure you want to overwrite it? » (le texte de confirmation
+  s'affiche parfois côté terminal — la réponse au clavier n'a pas encore été
+  tentée).
+- Noter la version de X-Air Edit du PC bureau (jamais relevée) pour comparer.
