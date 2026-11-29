@@ -343,6 +343,27 @@ Enseignements :
   candidat potentiel au rôle de bêta-testeur Windows le moment venu (la
   compilation Windows sera testée par un volontaire, pas livrée à l'aveugle).
 
+### Deuxième vague de retours (fin novembre 2026)
+
+Suite au même post FB (commentaires supplémentaires) :
+
+- **Michel Carreau** : recherche une **reverb courte et discrète**, introuvable
+  à son goût sur X-Air — première demande **FX** de la communauté ; abonde la
+  vague 2 (presets de processeurs `/fx/`). Réponse donnée avec une recette
+  manuelle (Plate, decay 1,2–1,5 s, pre-delay 10–20 ms, filtres 200 Hz/6–7 kHz,
+  retour bas) et l'annonce que la vague 2 couvrira ce besoin.
+- **Frédéric Hugon** : travaille « essentiellement sur la Xair18 », demande à
+  être tenu au courant → **candidat bêta-testeur** ; confirmation utile : la
+  X-Air 18 parle le même protocole OSC (port 10024), les presets seront
+  directement compatibles.
+- **Morgan Colet** : a demandé « un git ? » — **lien GitHub déjà partagé
+  publiquement** en réponse (première diffusion du dépôt sur le groupe).
+- Le bug de sauvegarde/écrasement de X-Air Edit (voir « Enquête classée ») a
+  été annoncé sur le groupe par l'utilisateur ; rapport FR/EN disponibles.
+- Enthousiasme simple : Mickael le Saux, Fabrice Charpentier (« merci pour les
+  amateurs »), Marc Bolouvi ; un MP entrant annoncé (Rbmfinistere Bannalec) ;
+  une demande hors périmètre (PDF construction du studio — affaire personnelle).
+
 ---
 
 ## Autres idées en réserve
