@@ -351,3 +351,13 @@ Enseignements :
 - Variantes grosse caisse Batte / Résonance ; caisse claire Top+Bottom.
 - Styles par diff : dériver « Funk sec », « Jazz ouvert » du socle Rock punchy.
 - Capture « Aspirer la tranche » en un clic dans la GUI.
+
+### Découverte terrain (autopsie de scenes, novembre 2026)
+
+Les **types** de gate (GATE / EXP2 / EXP4) et de compresseur (PEAK / RMS) ne
+sont pas dans le modèle InspireAir : le push ne les touche jamais, la RAZ les
+laisse en place. Les scenes réelles montrent des reliques héritées (EXP4 sur
+les OH, RMS sur CH 09, EXP2 survivants sur des canaux neutralisés). À ajouter
+au modèle (schema + codecs + capture + push) pour : une RAZ qui remet les
+types à GATE/PEAK, et un grab/compare fidèle au dix-millième près y compris
+sur les types.
