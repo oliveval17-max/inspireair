@@ -404,6 +404,24 @@ Suite au même post FB (commentaires supplémentaires) :
   amateurs »), Marc Bolouvi ; un MP entrant annoncé (Rbmfinistere Bannalec) ;
   une demande hors périmètre (PDF construction du studio — affaire personnelle).
 
+### Première objection sérieuse : « à quoi bon ? » (FB, fin novembre 2026)
+
+Commentateur expérimenté : « le seul outil dont vous avez besoin ce sont vos
+oreilles » ; un groupe unique = une scène sauvegardée suffit ; groupes
+différents = on reprend de zéro ; risque de « mixer avec le nez collé à
+l'écran » ; on apprend seulement en réglant soi-même.
+
+**Notre positionnement (réponse publiée)** : donner raison sur tout le vrai
+(les oreilles jugent, un preset ne mixe pas, le risque est réel), puis
+préciser — InspireAir ne remplace pas l'écoute, il remplace **la page
+blanche** ; jamais de faders/gains touchés ; tranches = points de départ
+documentés (micro, placement, pourquoi de chaque valeur) ; public cible = ce
+qui change de lieu/groupe et les débutants ; convergence finale : « la
+destination, c'est vos oreilles ».
+
+À exploiter plus tard : FAQ du README, page « Philosophie » de la GUI. La
+formule « remplacer la page blanche, pas l'écoute » résume le projet.
+
 ---
 
 ## Autres idées en réserve
