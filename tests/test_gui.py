@@ -118,3 +118,32 @@ def test_gros_boutons_desactives_milestone_1(window):
     assert window.btn_undo.text() == "Annuler"
     assert not window.btn_push.isEnabled()
     assert not window.btn_undo.isEnabled()
+
+
+def test_ordre_logique_des_toms():
+    """Les toms doivent se suivre par diamètre : 12, 13, 14, 16 (pas 12-14-16-13)."""
+    library = scan_library()
+    stems = [p.stem for p, _ in library["Batterie"]]
+    tom_stems = {
+        "tom-alto-12": None,
+        "tom-medium-13": None,
+        "tom-basse-14": None,
+        "tom-basse-16": None,
+    }
+    for i, stem in enumerate(stems):
+        for prefix in tom_stems:
+            if stem.startswith(prefix):
+                tom_stems[prefix] = i
+    assert None not in tom_stems.values(), f"toms manquants : {tom_stems}"
+    order = sorted(tom_stems, key=lambda k: tom_stems[k])
+    assert order == ["tom-alto-12", "tom-medium-13", "tom-basse-14", "tom-basse-16"]
+
+
+def test_elements_toms_corriges():
+    """La coquille « Tom basse 14-16 » sur les deux fichiers doit être corrigée."""
+    library = scan_library()
+    elements = {p.stem: preset.element for p, preset in library["Batterie"]}
+    basse = {k: v for k, v in elements.items() if k.startswith("tom-basse-14")}
+    assert list(basse.values()) == ["Tom basse 14"]
+    basse16 = {k: v for k, v in elements.items() if k.startswith("tom-basse-16")}
+    assert list(basse16.values()) == ["Tom basse 16"]

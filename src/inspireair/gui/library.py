@@ -25,14 +25,27 @@ ICON_PATH = REPO_ROOT / "assets" / "branding" / "inspireair-icon.png"
 PRESETS_ROOT = REPO_ROOT / "presets"
 
 
+def _card_sort_key(path: Path) -> tuple[int, int, str]:
+    """Ordre logique des cartes dans une section.
+
+    Les presets sans numéro (caisse claire, charley, overhead...) passent
+    d'abord, par ordre alphabétique ; puis ceux qui portent un diamètre ou
+    une taille (tom-alto-12, tom-medium-13, tom-basse-14, tom-basse-16)
+    triés par ce numéro — le tom 13 retrouve sa place logique.
+    """
+    numbers = [int(n) for n in path.stem.split("-") if n.isdigit()]
+    if not numbers:
+        return (0, 0, path.stem)
+    return (1, numbers[0], path.stem)
+
+
 def scan_library() -> dict[str, list[tuple[Path, Any]]]:
     """Lit le dossier presets/ et range les presets par section taxonomique."""
     library: dict[str, list[tuple[Path, Any]]] = {name: [] for name in SECTIONS}
     if not PRESETS_ROOT.exists():
         return library
-    for path in sorted(PRESETS_ROOT.rglob("*.yaml")) + sorted(
-        PRESETS_ROOT.rglob("*.yml")
-    ):
+    paths = list(PRESETS_ROOT.rglob("*.yaml")) + list(PRESETS_ROOT.rglob("*.yml"))
+    for path in sorted(paths, key=_card_sort_key):
         try:
             preset = load_preset(path)
         except Exception:

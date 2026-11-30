@@ -92,10 +92,11 @@ QPushButton#ActionBig {{
     background-color: {AZUR}; color: #04121d; font-weight: 700;
     font-size: 16px; border: none; border-radius: 10px; padding: 12px 26px;
 }}
-QPushButton#ActionBig:disabled {{ background-color: #22304a; color: {MUTED}; }}
-QPushButton#ActionBig#Undo {{
-    background-color: #22304a; color: {TEXT}; font-weight: 600;
+QPushButton#ActionBig:disabled {{ background-color: #1d2a3f; color: #63788f; }}
+QPushButton#ActionBig[variant="undo"] {{
+    background-color: #a78bfa; color: #17102b; font-weight: 600;
 }}
+QPushButton#ActionBig[variant="undo"]:disabled {{ background-color: #2a2440; color: #7d6f9d; }}
 QScrollArea {{ border: none; background: transparent; }}
 QStatusBar {{ background-color: {BG_DEEP}; color: {MUTED}; }}
 """
@@ -206,17 +207,31 @@ class InspireAirWindow(QMainWindow):
         layout = QVBoxLayout(side)
         layout.setContentsMargins(16, 20, 8, 16)
         layout.setSpacing(12)
+        layout.setAlignment(Qt.AlignmentFlag.AlignHCenter)
 
+        logo_row = QHBoxLayout()
+        logo_row.setSpacing(10)
+        icon_label = QLabel()
+        icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        if ICON_PATH.exists():
+            icon_label.setPixmap(
+                QPixmap(str(ICON_PATH)).scaled(
+                    40, 40,
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation,
+                )
+            )
         logo_label = QLabel("InspireAir")
         logo_label.setObjectName("Title")
-        if ICON_PATH.exists():
-            logo_label.setStyleSheet(
-                f"padding-left: 44px; background-image: url({ICON_PATH.as_posix()});"
-                "background-position: left center; background-repeat: no-repeat;"
-            )
+        logo_row.addStretch(1)
+        logo_row.addWidget(icon_label)
+        logo_row.addWidget(logo_label)
+        logo_row.addStretch(1)
+        layout.addLayout(logo_row)
+
         tagline = QLabel("Inspirez vos mixes.\nExpirez vos tranches.")
         tagline.setObjectName("Tagline")
-        layout.addWidget(logo_label)
+        tagline.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         layout.addWidget(tagline)
 
         self.nav = QListWidget()
@@ -235,7 +250,8 @@ class InspireAirWindow(QMainWindow):
         layout.addWidget(self.btn_push)
         layout.addWidget(self.btn_undo)
 
-        credits = QLabel("Conception oliveval17-max\navec Mistral — d'après les travaux de P. Maillot")
+        credits = QLabel("Conception oliveval17-max\navec Mistral\nd'après les travaux de P. Maillot")
+        credits.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         credits.setStyleSheet(f"color: {MUTED}; font-size: 11px;")
         credits.setWordWrap(True)
         layout.addWidget(credits)
@@ -416,11 +432,19 @@ class InspireAirWindow(QMainWindow):
 
 
 class QPushButtonBig(QPushButton):
-    """Les seuls gros boutons de l'interface (acté : réservés à Push/Undo)."""
+    """Les seuls gros boutons de l'interface (acté : réservés à Push/Undo).
+
+    Taille et forme identiques ; couleurs de fond distinctes :
+    Pousser = azur (l'action vers la console), Annuler = violet onde
+    (le retour en arrière). Variantes passées par propriété dynamique.
+    """
 
     def __init__(self, text: str, undo: bool = False) -> None:
         super().__init__(text)
-        self.setObjectName("Undo" if undo else "ActionBig")
+        self.setObjectName("ActionBig")
+        if undo:
+            self.setProperty("variant", "undo")
+        self.setFixedHeight(48)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setEnabled(False)  # milestone 2 : connexion console
 
