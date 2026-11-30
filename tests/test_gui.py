@@ -56,6 +56,22 @@ def test_format_ratio():
     assert format_ratio(2.5) == "2.5:1"
 
 
+def test_watermark_side_plus_grand():
+    """Retour utilisateur milestone 1.1 : filigrane nettement plus grand.
+
+    Avant : 55 % du petit côté ; désormais 85 % — sur une vue de contenu
+    typique (870×620), on passe d'environ 341 px à environ 527 px de côté.
+    L'opacité reste 0.07 (validée à l'œil par l'utilisateur).
+    """
+    from inspireair.gui.library import WATERMARK_RATIO, watermark_side
+
+    assert watermark_side(870, 620) == int(620 * 0.85)
+    assert watermark_side(870, 620) > int(620 * 0.55)  # strictement plus grand qu'avant
+    assert watermark_side(870, 620, ratio=0.55) == int(620 * 0.55)  # ratio surchargé
+    assert watermark_side(0, 620) == 0  # garde-fou vue pas encore dimensionnée
+    assert WATERMARK_RATIO == 0.85
+
+
 def test_preset_title_avec_config():
     path, preset = scan_library()["Batterie"][0]
     if preset.config is not None and preset.config.name:

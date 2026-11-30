@@ -38,6 +38,7 @@ from inspireair.gui.library import (
     format_ratio,
     preset_title as _preset_title,
     scan_library as _scan_library,
+    watermark_side,
 )
 
 # --- Palette de référence (issue de l'icône baptisée, ROADMAP) -------------
@@ -122,7 +123,7 @@ class WatermarkPage(QWidget):
             return
         painter = QPainter(self)
         painter.setOpacity(0.07)
-        side = int(min(self.width(), self.height()) * 0.55)
+        side = watermark_side(self.width(), self.height())
         scaled = self._pixmap.scaled(
             side, side,
             Qt.AspectRatioMode.KeepAspectRatio,

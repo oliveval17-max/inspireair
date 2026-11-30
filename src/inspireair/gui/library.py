@@ -61,6 +61,21 @@ def preset_title(path: Path, preset: Any) -> str:
     return path.stem.replace("-", " ").capitalize()
 
 
+WATERMARK_RATIO = 0.85  # opacité 0.07 validée ; taille : remplir la vue (retour utilisateur)
+
+
+def watermark_side(width: int, height: int, ratio: float = WATERMARK_RATIO) -> int:
+    """Côté du filigrane dessiné au centre d'une vue (logique pure, testable).
+
+    Retour utilisateur milestone 1.1 : « vraiment plus grand, du genre de la
+    largeur cumulée des 7 boutons instruments » → le logo occupe désormais
+    l'essentiel de la zone de contenu au lieu de 55 % du petit côté.
+    """
+    if width <= 0 or height <= 0:
+        return 0
+    return int(min(width, height) * ratio)
+
+
 def format_freq(freq: float) -> str:
     return f"{freq / 1000:g} kHz" if freq >= 1000 else f"{freq:g} Hz"
 
