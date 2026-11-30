@@ -9,6 +9,7 @@ Lancement : ``inspireair-gui`` (après ``pip install -e ".[gui]"``).
 from __future__ import annotations
 
 import sys
+from functools import partial
 from pathlib import Path
 from typing import Optional
 
@@ -481,7 +482,10 @@ class InspireAirWindow(QMainWindow):
     def open_detail(self, section: str, path: Path, preset, title: str) -> None:
         self._last_view = ("detail", section, path, preset, title)
         self.set_breadcrumb(
-            [("Accueil", self._go_home), (section, lambda s=section: self.open_section(s)), (title, None)]
+            # partial et pas lambda s=section : le signal clicked transmet un
+            # booléen positionnel qui écraserait la valeur par défaut de la
+            # lambda (bug constaté : le crumb section restait muet).
+            [("Accueil", self._go_home), (section, partial(self.open_section, section)), (title, None)]
         )
         while self.detail_layout.count():
             item = self.detail_layout.takeAt(0)

@@ -248,6 +248,26 @@ def test_fil_dariane_cliquable(window):
     assert window.breadcrumb_text() == "Accueil › Batterie"
 
 
+@pytest.mark.skipif(not _QT_DISPONIBLE, reason="PySide6 indisponible ici")
+def test_clic_reel_sur_crumb_section(window):
+    """Bug constaté : le crumb « Batterie » du détail restait muet — la lambda
+    connectée à clicked() recevait le booléen du signal à la place de la
+    section. On clique ici le vrai bouton pour reproduire le signal."""
+    from PySide6.QtWidgets import QPushButton
+
+    path, preset = window.library["Batterie"][0]
+    window.open_detail("Batterie", path, preset, "Test")
+    crumbs = window.breadcrumb.findChildren(QPushButton)
+    labels = [c.text() for c in crumbs]
+    assert "Accueil" in labels and "Batterie" in labels
+    for crumb in crumbs:
+        if crumb.text() == "Batterie":
+            crumb.click()  # émet clicked(False) comme un vrai clic souris
+            break
+    assert window.stack.currentIndex() == InspireAirWindow.PAGE_SECTION
+    assert window.breadcrumb_text() == "Accueil › Batterie"
+
+
 def test_hihat_bien_orthographie():
     """Coquille signalée : « HiHat » → « Hi-Hat » (graphie anglaise standard)."""
     library = scan_library()
