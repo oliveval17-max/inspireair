@@ -510,3 +510,29 @@ Décision actée :
 Signature actuelle de la GUI (panneau latéral, 3 lignes centrées) :
 « Conception oliveval17-max / avec Mistral (Vibe Code) / d'après les travaux
 de P. Maillot ».
+
+## Diamètres de fûts : stratégie des variantes (décision du 29 novembre 2026)
+
+Observation utilisateur : les batteurs ont des fûts de tailles variées —
+caisses claires 13"/14"/15"/Piccolo, grosses caisses 18"/20"/22"/24",
+toms jusqu'au 18" (absent de notre kit actuel). Le diamètre change la
+hauteur de pitch et donc toutes les fréquences de travail de la tranche.
+
+**Option A actée** (la plus logique et la plus prudente) :
+
+1. **Maintenant** : la taxonomie est prête — les tailles intègrent la
+   nomenclature des fichiers (`snare-13-...`, `grosse-caisse-18-...`,
+   `tom-basse-18-...`) ; le tri logique des cartes ordonne déjà par
+   diamètre (mécanisme validé avec les toms 12-13-14-16).
+2. **À la séance d'écoute (~mi-décembre)** : validation à l'oreille des
+   **références** de chaque famille — caisse claire (13" du kit FMR vs
+   standard 14" du preset), grosse caisse (22" du preset, peau Powerstroke
+   clear), toms 12/13/14/16.
+3. **Ensuite** : dérivation des variantes depuis la référence validée
+   (transposition des fréquences, documentée dans les notes), avec
+   validation à l'oreille possible par le batteur (oreille absolue).
+
+**Pourquoi pas l'option B (tout créer maintenant)** : publier des standards
+non validés affaiblirait le positionnement « remplacer la page blanche,
+pas l'écoute » — l'argument qui a répondu à l'objection de la communauté.
+Le coût d'attente est faible (séance à ~15 jours).
