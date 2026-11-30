@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
@@ -35,7 +35,9 @@ from inspireair.gui.library import (
     ICON_PATH,
     SECTIONS,
     format_freq,
+    format_raw_processing,
     format_ratio,
+    other_mode,
     preset_title as _preset_title,
     scan_library as _scan_library,
     watermark_side,
@@ -100,6 +102,11 @@ QPushButton#ActionBig[variant="undo"] {{
 QPushButton#ActionBig[variant="undo"]:disabled {{ background-color: #2a2440; color: #7d6f9d; }}
 QScrollArea {{ border: none; background: transparent; }}
 QStatusBar {{ background-color: {BG_DEEP}; color: {MUTED}; }}
+QPushButton#ModeButton {{
+    border: none; background: transparent; color: {AZUR_LIGHT};
+    font-weight: 600; padding: 2px 10px;
+}}
+QPushButton#ModeButton:hover {{ color: {TEXT}; }}
 """
 
 
@@ -151,6 +158,14 @@ class PresetCard(QFrame):
         subtitle_label.setStyleSheet(f"color: {MUTED}; font-size: 12px; border: none;")
         notes_label = QLabel(notes)
         notes_label.setWordWrap(True)
+        # Retour utilisateur : la première ligne des notes doit être
+        # immédiatement lisible — alignée en haut, jamais coupée. La hauteur
+        # minimale garantit la place du texte remis en forme (référence 640 px
+        # de large, borne haute : à plus large, ilwrappe moins, jamais plus).
+        notes_label.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
+        wrapped_height = notes_label.heightForWidth(640)
+        if wrapped_height and wrapped_height > 0:
+            notes_label.setMinimumHeight(wrapped_height)
         notes_label.setStyleSheet(f"color: {TEXT}; font-size: 13px; border: none;")
         layout.addWidget(title_label)
         layout.addWidget(subtitle_label)
@@ -174,6 +189,12 @@ class InspireAirWindow(QMainWindow):
         self.resize(1120, 720)
         self.library = _scan_library()
         self._current_section = ""
+        # Bascule Novice/Pro (milestone 1.2, validée par l'utilisateur) :
+        # affichage uniquement — jamais un réglage de la console (règle d'or).
+        self._settings = QSettings("InspireAir", "InspireAir")
+        saved = str(self._settings.value("affichage/mode", "novice"))
+        self.mode = saved if saved in ("novice", "pro") else "novice"
+        self._last_view = None  # pour re-rendre la vue courante à la bascule
 
         central = QWidget()
         central.setObjectName("Root")
@@ -251,7 +272,9 @@ class InspireAirWindow(QMainWindow):
         layout.addWidget(self.btn_push)
         layout.addWidget(self.btn_undo)
 
-        credits = QLabel("Conception oliveval17-max\navec Mistral\nd'après les travaux de P. Maillot")
+        credits = QLabel(
+            "Conception oliveval17-max\navec Mistral (Vibe Code)\nd'après les travaux de P. Maillot"
+        )
         credits.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         credits.setStyleSheet(f"color: {MUTED}; font-size: 11px;")
         credits.setWordWrap(True)
@@ -355,6 +378,7 @@ class InspireAirWindow(QMainWindow):
             empty = QLabel("Aucun preset dans cette section pour l'instant — ça vient !")
             empty.setStyleSheet(f"color: {MUTED};")
             self.section_layout.addWidget(empty)
+        self._last_view = ("section", section)
         for path, preset in presets:
             subtitle = " · ".join(
                 part for part in (
@@ -364,8 +388,10 @@ class InspireAirWindow(QMainWindow):
                     preset.style,
                 ) if part
             )
+            # Mode Pro : les notes pédagogiques cèdent la place — cartes sèches.
+            notes = "" if self.mode == "pro" else (preset.notes or "")
             card = PresetCard(
-                _preset_title(path, preset), subtitle, preset.notes or "",
+                _preset_title(path, preset), subtitle, notes,
                 lambda p=path, pr=preset, t=_preset_title(path, preset): self.open_detail(section, p, pr, t),
             )
             self.section_layout.addWidget(card)
@@ -373,6 +399,7 @@ class InspireAirWindow(QMainWindow):
         self.stack.setCurrentIndex(self.PAGE_SECTION)
 
     def open_detail(self, section: str, path: Path, preset, title: str) -> None:
+        self._last_view = ("detail", section, path, preset, title)
         self.breadcrumb.setText(f"Accueil › {section} › {title}")
         while self.detail_layout.count():
             item = self.detail_layout.takeAt(0)
@@ -392,28 +419,37 @@ class InspireAirWindow(QMainWindow):
         meta_label.setStyleSheet(f"color: {MUTED};")
         self.detail_layout.addWidget(meta_label)
 
-        self.detail_layout.addWidget(QLabel("Traitement de la tranche :"))
-        lines = [f"• HPF : {'ON, ' + format_freq(preset.hpf.freq) if preset.hpf and preset.hpf.on else 'OFF'}"]
-        if preset.gate is not None:
-            lines.append(f"• Gate : {'ON, seuil ' + str(preset.gate.thr) + ' dB' if preset.gate.on else 'OFF'}")
-        if preset.eq:
-            bands = []
-            for band in preset.eq:
-                sign = "+" if band.gain >= 0 else "−"
-                bands.append(f"{band.type} {format_freq(band.freq)} {sign}{abs(band.gain):g} dB (Q {band.q:g})")
-            lines.append("• EQ : " + "  |  ".join(bands))
-        if preset.comp is not None:
-            lines.append(f"• Compresseur : {'ON, seuil ' + str(preset.comp.thr) + ' dB, ratio ' + format_ratio(preset.comp.ratio) if preset.comp.on else 'OFF'}")
-        for line in lines:
-            label = QLabel(line)
-            label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-            self.detail_layout.addWidget(label)
+        if self.mode == "pro":
+            # Données brutes, mêmes valeurs que le YAML, sans explications.
+            self.detail_layout.addWidget(QLabel("Valeurs de réglage :"))
+            raw = QLabel("\n".join(format_raw_processing(preset)))
+            raw.setWordWrap(True)
+            raw.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            raw.setStyleSheet(f"font-family: monospace; color: {TEXT}; font-size: 13px;")
+            self.detail_layout.addWidget(raw)
+        else:
+            self.detail_layout.addWidget(QLabel("Traitement de la tranche :"))
+            lines = [f"• HPF : {'ON, ' + format_freq(preset.hpf.freq) if preset.hpf and preset.hpf.on else 'OFF'}"]
+            if preset.gate is not None:
+                lines.append(f"• Gate : {'ON, seuil ' + str(preset.gate.thr) + ' dB' if preset.gate.on else 'OFF'}")
+            if preset.eq:
+                bands = []
+                for band in preset.eq:
+                    sign = "+" if band.gain >= 0 else "−"
+                    bands.append(f"{band.type} {format_freq(band.freq)} {sign}{abs(band.gain):g} dB (Q {band.q:g})")
+                lines.append("• EQ : " + "  |  ".join(bands))
+            if preset.comp is not None:
+                lines.append(f"• Compresseur : {'ON, seuil ' + str(preset.comp.thr) + ' dB, ratio ' + format_ratio(preset.comp.ratio) if preset.comp.on else 'OFF'}")
+            for line in lines:
+                label = QLabel(line)
+                label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+                self.detail_layout.addWidget(label)
 
-        if preset.notes:
-            self.detail_layout.addWidget(QLabel("Notes de prise de son :"))
-            notes = QLabel(preset.notes)
-            notes.setWordWrap(True)
-            self.detail_layout.addWidget(notes)
+            if preset.notes:
+                self.detail_layout.addWidget(QLabel("Notes de prise de son :"))
+                notes = QLabel(preset.notes)
+                notes.setWordWrap(True)
+                self.detail_layout.addWidget(notes)
 
         self.detail_layout.addWidget(QLabel("Fichier : " + str(path)))
         path_label = self.detail_layout.itemAt(self.detail_layout.count() - 1).widget()
@@ -428,8 +464,29 @@ class InspireAirWindow(QMainWindow):
         self.setStatusBar(bar)
         self.status_console = QLabel("Console : non connectée")
         bar.addWidget(self.status_console)
-        bar.addPermanentWidget(QLabel("Mode Novice"))
+        self.mode_button = QPushButton(f"Mode : {'Pro' if self.mode == 'pro' else 'Novice'}")
+        self.mode_button.setObjectName("ModeButton")
+        self.mode_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.mode_button.setToolTip(
+            "Bascule Novice (explications) / Pro (données brutes de réglage). "
+            "Affichage uniquement : aucun réglage de la console n'est affecté."
+        )
+        self.mode_button.clicked.connect(self.toggle_mode)
+        bar.addPermanentWidget(self.mode_button)
         bar.addPermanentWidget(QLabel("InspireAir 0.1.0"))
+
+    # --- Bascule Novice / Pro (milestone 1.2, validée) ----------------------
+    def toggle_mode(self) -> None:
+        """Change le mode d'affichage, le mémorise, re-rend la vue courante."""
+        self.mode = other_mode(self.mode)
+        self._settings.setValue("affichage/mode", self.mode)
+        self.mode_button.setText(f"Mode : {'Pro' if self.mode == 'pro' else 'Novice'}")
+        if self._last_view is not None:
+            if self._last_view[0] == "detail":
+                _, section, path, preset, title = self._last_view
+                self.open_detail(section, path, preset, title)
+            else:
+                self.open_section(self._last_view[1])
 
 
 class QPushButtonBig(QPushButton):

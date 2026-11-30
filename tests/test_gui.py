@@ -72,6 +72,47 @@ def test_watermark_side_plus_grand():
     assert WATERMARK_RATIO == 0.85
 
 
+def test_bascule_novice_pro():
+    """Milestone 1.2 : la bascule Novice/Pro alterne bien les deux modes."""
+    from inspireair.gui.library import VALID_MODES, other_mode
+
+    assert other_mode("novice") == "pro"
+    assert other_mode("pro") == "novice"
+    assert set(VALID_MODES) == {"novice", "pro"}
+
+
+def test_mode_pro_donnees_brutes():
+    """Mode Pro : valeurs brutes sans explications, conformes au YAML."""
+    from inspireair.gui.library import format_raw_processing
+
+    path, preset = scan_library()["Batterie"][0]
+    lines = format_raw_processing(preset)
+    assert lines and all(isinstance(line, str) for line in lines)
+    joined = "\n".join(lines)
+    # Valeurs brutes : unités et libellés techniques, pas de prose pédagogique
+    assert "HPF" in joined or "GATE" in joined or "EQ" in joined
+    assert "dB" in joined and "ms" in joined
+    # Un preset sans compresseur ne produit pas de ligne COMP
+    if preset.comp is None:
+        assert not any(line.startswith("COMP") for line in lines)
+
+
+def test_mode_pro_preset_voix_valeurs_exactes():
+    """Les données brutes du mode Pro reprennent les valeurs du YAML."""
+    from inspireair.gui.library import format_raw_processing
+
+    for presets in scan_library()["Voix"]:
+        _path, preset = presets
+        if preset.element == "Lead" and preset.tessiture == "Homme":
+            joined = "\n".join(format_raw_processing(preset))
+            assert "HPF : ON 100 Hz" in joined
+            assert "ratio 3:1" in joined
+            assert "seuil -18 dB" in joined
+            assert "250 Hz -2 dB" in joined
+            return
+    pytest.fail("preset lead-homme-rock-punchy introuvable dans la bibliothèque")
+
+
 def test_preset_title_avec_config():
     path, preset = scan_library()["Batterie"][0]
     if preset.config is not None and preset.config.name:

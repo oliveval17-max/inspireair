@@ -82,3 +82,42 @@ def format_freq(freq: float) -> str:
 
 def format_ratio(ratio: float) -> str:
     return f"{ratio:g}:1"
+
+
+VALID_MODES = ("novice", "pro")
+
+
+def other_mode(mode: str) -> str:
+    """Bascule Novice/Pro (logique pure, testable sans Qt)."""
+    return "pro" if mode == "novice" else "novice"
+
+
+def format_raw_processing(preset) -> list[str]:
+    """Mode Pro : les données brutes de réglage, sans aucune explication.
+
+    Mêmes valeurs que le YAML, juste formatées — le détail ressemble à
+    une tranche X-Air Edit en texte. Aucune valeur n'est modifiée : c'est
+    de l'affichage, jamais de la console (règle d'or).
+    """
+    lines: list[str] = []
+    if preset.hpf is not None:
+        lines.append(f"HPF : {'ON' if preset.hpf.on else 'OFF'} {format_freq(preset.hpf.freq)}")
+    if preset.gate is not None:
+        g = preset.gate
+        lines.append(
+            f"GATE : {'ON' if g.on else 'OFF'} seuil {g.thr:g} dB "
+            f"plage {g.range:g} dB attaque {g.attack:g} ms "
+            f"maintien {g.hold:g} ms relâche {g.release:g} ms"
+        )
+    if preset.eq:
+        parts = [f"{b.type} {b.freq:g} Hz {b.gain:+g} dB Q{b.q:g}" for b in preset.eq]
+        lines.append("EQ : " + "  |  ".join(parts))
+    if preset.comp is not None:
+        c = preset.comp
+        lines.append(
+            f"COMP : {'ON' if c.on else 'OFF'} seuil {c.thr:g} dB "
+            f"ratio {format_ratio(c.ratio)} attaque {c.attack:g} ms "
+            f"maintien {c.hold:g} ms relâche {c.release:g} ms "
+            f"genou {c.knee:g} dB gain {c.mgain:+g} dB mix {c.mix:g} %"
+        )
+    return lines

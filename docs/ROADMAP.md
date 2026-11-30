@@ -494,3 +494,19 @@ d'écrasement en place, toujours un historique/versionné.
   s'affiche parfois côté terminal — la réponse au clavier n'a pas encore été
   tentée).
 - Noter la version de X-Air Edit du PC bureau (jamais relevée) pour comparer.
+
+## Signature : Mistral et Vibe Code (décision du 29 novembre 2026)
+
+L'utilisateur veut que la signature crédite Mistral **et** Vibe Code.
+
+Décision actée :
+
+1. **En attendant que le projet soit public** : styliser le texte « Mistral
+   (Vibe Code) » avec les couleurs de la palette InspireAir (azur/violet onde)
+   — pas d'usage du logo officiel Mistral AI sans autorisation.
+2. **Quand le projet sera public** : demander l'autorisation officielle
+   d'utiliser le logo Mistral AI, et ne l'intégrer qu'après accord écrit.
+
+Signature actuelle de la GUI (panneau latéral, 3 lignes centrées) :
+« Conception oliveval17-max / avec Mistral (Vibe Code) / d'après les travaux
+de P. Maillot ».
