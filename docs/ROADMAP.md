@@ -301,6 +301,26 @@ de la future GUI :
   moteur (adresses, port, formules) qui doit être adapté.
 - Réponse FB prête à coller fournie (novembre 2026).
 
+### BandPilot : projet complémentaire découvert (FB, fin novembre 2026)
+
+- **Contact établi** : Hervé (herve8940) présente BandPilot sur le groupe FB
+  et propose d'échanger — réponse publique + contact en privé initiés.
+- **Ce qu'est BandPilot** (v3.0.4, gratuit, open source, 5 langues) : pilote
+  X-Air/M-Air depuis PC ou tablette Android — balance guidée (les entrées
+  inutilisées passent au silence, **gains préampli et 48 V conservés**),
+  retours par musicien partageables par QR sur le réseau local, setlist avec
+  fiches PDF, rack de 61 effets avec façades graphiques, pont REAPER.
+  Windows/macOS/Linux/Android ; X32 en support partiel expérimental.
+- **Aucun chevauchement avec InspireAir** : BandPilot pilote le déroulé
+  (balance, retours, setlist, effets) ; InspireAir documente et standardise
+  les tranches (micro conseillé, placement, pourquoi de chaque réglage).
+  Philosophies de sécurité alignées des deux côtés.
+- **Écho communautaire** : BandPilot couvre exactement le besoin « interface
+  retours pour musiciens » soulevé par un autre commentateur — l'écosystème
+  se répond.
+- **Références futures à exploiter** : son mapping X32 (pour le projet frère),
+  son i18n à 5 langues (précédent pour fr/en/de), mutuelles mentions possibles.
+
 ---
 
 ## Effets (FX) : périmètre et règles
