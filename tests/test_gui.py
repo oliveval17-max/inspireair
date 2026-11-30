@@ -177,6 +177,48 @@ def test_gros_boutons_desactives_milestone_1(window):
     assert not window.btn_undo.isEnabled()
 
 
+@pytest.mark.skipif(not _QT_DISPONIBLE, reason="PySide6 indisponible ici")
+def test_page_section_defilable(window):
+    """Retour utilisateur : la section Batterie doit avoir un ascenseur —
+    toutes les cartes (jusqu'au Tom 16 et au-delà) doivent rester accessibles
+    même si le contenu dépasse la hauteur de la fenêtre."""
+    from PySide6.QtWidgets import QScrollArea
+
+    window.open_section("Batterie")
+    page = window.stack.widget(InspireAirWindow.PAGE_SECTION)
+    scrolls = page.findChildren(QScrollArea)
+    assert scrolls, "la page section doit contenir une QScrollArea"
+    assert scrolls[0].widgetResizable()
+    assert window.section_layout.count() > 1  # cartes bien présentes dedans
+
+
+@pytest.mark.skipif(not _QT_DISPONIBLE, reason="PySide6 indisponible ici")
+def test_fenetre_tient_dans_lecran(window):
+    """Retour utilisateur : la fenêtre ne doit jamais dépasser l'écran
+    (sinon bas coupé + boutons de titre inaccessibles)."""
+    from PySide6.QtWidgets import QApplication
+
+    screen = QApplication.primaryScreen()
+    if screen is None:
+        pytest.skip("pas d'écran disponible")
+    available = screen.availableGeometry()
+    assert window.width() <= available.width()
+    assert window.height() <= available.height()
+
+
+@pytest.mark.skipif(not _QT_DISPONIBLE, reason="PySide6 indisponible ici")
+def test_bascule_novice_pro_bouton_barre_detat(window):
+    """Milestone 1.2 : le bouton de mode bascule et met à jour la vue."""
+    from inspireair.gui.library import other_mode
+
+    initial = window.mode
+    window.toggle_mode()
+    assert window.mode == other_mode(initial)
+    assert "Pro" in window.mode_button.text() or "Novice" in window.mode_button.text()
+    window.toggle_mode()  # retour à l'état initial pour les autres tests
+    assert window.mode == initial
+
+
 def test_ordre_logique_des_toms():
     """Les toms doivent se suivre par diamètre : 12, 13, 14, 16 (pas 12-14-16-13)."""
     library = scan_library()

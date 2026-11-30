@@ -186,7 +186,17 @@ class InspireAirWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle("InspireAir")
-        self.resize(1120, 720)
+        # Retour utilisateur : la fenêtre ne doit jamais dépasser l'écran —
+        # sinon le bas est coupé et les boutons de titre deviennent inaccessibles.
+        screen = QApplication.primaryScreen()
+        if screen is not None:
+            available = screen.availableGeometry()
+            self.resize(
+                min(1120, available.width() - 40),
+                min(720, available.height() - 40),
+            )
+        else:
+            self.resize(1120, 720)
         self.library = _scan_library()
         self._current_section = ""
         # Bascule Novice/Pro (milestone 1.2, validée par l'utilisateur) :
@@ -328,11 +338,20 @@ class InspireAirWindow(QMainWindow):
         return page
 
     def _build_section_page(self) -> QWidget:
+        # Retour utilisateur : la section Batterie dépassait l'écran sans
+        # ascenseur — comme la page détail, la page section est défilable.
+        outer = QWidget()
         page = WatermarkPage()
         self.section_layout = QVBoxLayout(page)
         self.section_layout.setContentsMargins(8, 8, 8, 8)
         self.section_layout.setSpacing(12)
-        return page
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(page)
+        outer_layout = QVBoxLayout(outer)
+        outer_layout.setContentsMargins(0, 0, 0, 0)
+        outer_layout.addWidget(scroll)
+        return outer
 
     def _build_detail_page(self) -> QWidget:
         page = WatermarkPage()
