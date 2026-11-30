@@ -268,6 +268,17 @@ def test_clic_reel_sur_crumb_section(window):
     assert window.breadcrumb_text() == "Accueil › Batterie"
 
 
+def test_chemin_affiche_relatif_au_depot():
+    """La vue détail affiche presets/... (pas /home/utilisateur/...) :
+    captures d'écran publiables sans exposer le nom de machine."""
+    from inspireair.gui.library import display_path
+
+    path, _preset = scan_library()["Voix"][0]
+    shown = display_path(path)
+    assert shown.startswith("presets/")
+    assert "/home/" not in shown
+
+
 def test_hihat_bien_orthographie():
     """Coquille signalée : « HiHat » → « Hi-Hat » (graphie anglaise standard)."""
     library = scan_library()

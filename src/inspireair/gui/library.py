@@ -54,6 +54,16 @@ def scan_library() -> dict[str, list[tuple[Path, Any]]]:
     return library
 
 
+def display_path(path: Path) -> str:
+    """Chemin affiché dans la vue détail : relatif au dépôt quand c'est
+    possible (identique chez tous les utilisateurs — et pas de nom de
+    machine personnel dans les captures d'écran), sinon chemin complet."""
+    try:
+        return "presets/" + str(path.relative_to(PRESETS_ROOT))
+    except ValueError:
+        return str(path)
+
+
 def preset_title(path: Path, preset: Any) -> str:
     """Nom affiché : nom de tranche (config) sinon dérivé du nom de fichier."""
     if preset.config is not None and preset.config.name:

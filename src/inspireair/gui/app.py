@@ -39,6 +39,7 @@ from inspireair.gui.library import (
     format_raw_processing,
     format_ratio,
     other_mode,
+    display_path,
     preset_title as _preset_title,
     scan_library as _scan_library,
     watermark_side,
@@ -537,7 +538,7 @@ class InspireAirWindow(QMainWindow):
                 notes.setWordWrap(True)
                 self.detail_layout.addWidget(notes)
 
-        self.detail_layout.addWidget(QLabel("Fichier : " + str(path)))
+        self.detail_layout.addWidget(QLabel("Fichier : " + display_path(path)))
         path_label = self.detail_layout.itemAt(self.detail_layout.count() - 1).widget()
         path_label.setStyleSheet(f"color: {MUTED}; font-size: 12px;")
 
