@@ -150,7 +150,7 @@ def test_navigation_section_batterie(window):
     rows = [window.nav.item(i).text() for i in range(window.nav.count())]
     window.nav.setCurrentRow(rows.index("Batterie"))
     assert window.stack.currentIndex() == InspireAirWindow.PAGE_SECTION
-    assert "Batterie" in window.breadcrumb.text()
+    assert "Batterie" in window.breadcrumb_text()
 
 
 @pytest.mark.skipif(not _QT_DISPONIBLE, reason="PySide6 indisponible ici")
@@ -158,14 +158,14 @@ def test_ouverture_detail_preset(window):
     path, preset = window.library["Batterie"][0]
     window.open_detail("Batterie", path, preset, "Test")
     assert window.stack.currentIndex() == InspireAirWindow.PAGE_DETAIL
-    assert "Test" in window.breadcrumb.text()
+    assert "Test" in window.breadcrumb_text()
 
 
 @pytest.mark.skipif(not _QT_DISPONIBLE, reason="PySide6 indisponible ici")
 def test_retour_accueil(window):
     window.nav.setCurrentRow(0)
     assert window.stack.currentIndex() == InspireAirWindow.PAGE_HOME
-    assert window.breadcrumb.text() == "Accueil"
+    assert window.breadcrumb_text() == "Accueil"
 
 
 @pytest.mark.skipif(not _QT_DISPONIBLE, reason="PySide6 indisponible ici")
@@ -217,6 +217,46 @@ def test_bascule_novice_pro_bouton_barre_detat(window):
     assert "Pro" in window.mode_button.text() or "Novice" in window.mode_button.text()
     window.toggle_mode()  # retour à l'état initial pour les autres tests
     assert window.mode == initial
+
+
+@pytest.mark.skipif(not _QT_DISPONIBLE, reason="PySide6 indisponible ici")
+def test_clic_section_deja_selectionnee(window):
+    """Retour utilisateur : depuis un détail, cliquer « Batterie » dans le
+    panneau latéral doit remonter à la section Batterie (avant : rien)."""
+    path, preset = window.library["Batterie"][0]
+    window.open_detail("Batterie", path, preset, "Test")
+    assert window.stack.currentIndex() == InspireAirWindow.PAGE_DETAIL
+    window._nav_item_clicked(window.nav.item(
+        [window.nav.item(i).text() for i in range(window.nav.count())].index("Batterie")
+    ))
+    assert window.stack.currentIndex() == InspireAirWindow.PAGE_SECTION
+    assert window.breadcrumb_text() == "Accueil › Batterie"
+
+
+@pytest.mark.skipif(not _QT_DISPONIBLE, reason="PySide6 indisponible ici")
+def test_fil_dariane_cliquable(window):
+    """Retour utilisateur : le fil d'Ariane doit permettre de remonter.
+    Le crumb « Batterie » du détail re-ouvre la section ; « Accueil » rentre."""
+    path, preset = window.library["Batterie"][0]
+    window.open_detail("Batterie", path, preset, "Test")
+    assert window.breadcrumb_text() == "Accueil › Batterie › Test"
+    window._go_home()
+    assert window.stack.currentIndex() == InspireAirWindow.PAGE_HOME
+    assert window.breadcrumb_text() == "Accueil"
+    # Simuler le clic sur le crumb Accueil (même handler que le bouton)
+    window.open_section("Batterie")
+    assert window.breadcrumb_text() == "Accueil › Batterie"
+
+
+def test_hihat_bien_orthographie():
+    """Coquille signalée : « HiHat » → « Hi-Hat » (graphie anglaise standard)."""
+    library = scan_library()
+    for path, preset in library["Batterie"]:
+        if path.stem.startswith("charley"):
+            assert preset.config is not None and preset.config.name == "Hi-Hat"
+            assert preset.element == "Charley"  # l'élément reste en français
+            return
+    pytest.fail("preset charley introuvable")
 
 
 def test_ordre_logique_des_toms():

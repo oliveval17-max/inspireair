@@ -10,7 +10,7 @@ notes: >-
   au-delà de 8 kHz. Compresseur doux (2,5:1) pour lisser les ouvertures.
   Le gate est volontairement modéré : trop brutal, il mange le swing.
 config:
-  name: "HiHat"
+  name: "Hi-Hat"
   color: 4
 hpf:
   "on": true

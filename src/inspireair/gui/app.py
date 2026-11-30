@@ -71,7 +71,12 @@ DARK_QSS = f"""
 QMainWindow, QWidget {{ background-color: {BG_MID}; color: {TEXT}; }}
 QLabel#Title {{ font-size: 22px; font-weight: 700; }}
 QLabel#Tagline {{ color: {MUTED}; font-size: 14px; }}
-QLabel#Breadcrumb {{ color: {MUTED}; font-size: 13px; }}
+QWidget#Breadcrumb {{ font-size: 13px; }}
+QPushButton#CrumbButton {{
+    border: none; background: transparent; color: {AZUR_LIGHT};
+    font-size: 13px; padding: 0 2px;
+}}
+QPushButton#CrumbButton:hover {{ color: {TEXT}; text-decoration: underline; }}
 QLabel#H2 {{ font-size: 17px; font-weight: 600; }}
 QListWidget#Nav {{
     background-color: transparent; border: none; font-size: 15px;
@@ -220,9 +225,15 @@ class InspireAirWindow(QMainWindow):
         content.setSpacing(10)
         root.addLayout(content, stretch=1)
 
-        self.breadcrumb = QLabel("Accueil")
+        # Fil d'Ariane cliquable (retour utilisateur) : Accueil › Section › Détail
+        self.breadcrumb = QWidget()
         self.breadcrumb.setObjectName("Breadcrumb")
+        self.breadcrumb_layout = QHBoxLayout(self.breadcrumb)
+        self.breadcrumb_layout.setContentsMargins(0, 0, 0, 0)
+        self.breadcrumb_layout.setSpacing(6)
         content.addWidget(self.breadcrumb)
+        self._breadcrumb_text = "Accueil"
+        self.set_breadcrumb([("Accueil", self._go_home)])
 
         self.stack = QStackedWidget()
         content.addWidget(self.stack, stretch=1)
@@ -272,6 +283,10 @@ class InspireAirWindow(QMainWindow):
         for section in self.library:
             self.nav.addItem(QListWidgetItem(section))
         self.nav.currentRowChanged.connect(self._navigate)
+        # Retour utilisateur : cliquer la section déjà sélectionnée (depuis un
+        # détail, par exemple) doit remonter à la section — currentRowChanged
+        # seul ne déclenche rien quand la ligne ne change pas.
+        self.nav.itemClicked.connect(self._nav_item_clicked)
         layout.addWidget(self.nav, stretch=1)
 
         layout.addSpacing(8)
@@ -368,17 +383,63 @@ class InspireAirWindow(QMainWindow):
         return page
 
     # --- Navigation -----------------------------------------------------------
+    def set_breadcrumb(self, parts) -> None:
+        """Reconstruit le fil d'Ariane : [(label, on_click|None), ...].
+
+        Les éléments avec un handler sont cliquables (bouton plat azur) ;
+        le dernier élément (page courante) reste du texte simple.
+        """
+        self._breadcrumb_text = " › ".join(label for label, _ in parts)
+        while self.breadcrumb_layout.count():
+            item = self.breadcrumb_layout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+        for i, (label, on_click) in enumerate(parts):
+            if i > 0:
+                sep = QLabel("›")
+                sep.setStyleSheet(f"color: {MUTED}; border: none;")
+                self.breadcrumb_layout.addWidget(sep)
+            if on_click is None:
+                current = QLabel(label)
+                current.setStyleSheet(f"color: {TEXT}; font-weight: 600; border: none;")
+                self.breadcrumb_layout.addWidget(current)
+            else:
+                crumb = QPushButton(label)
+                crumb.setObjectName("CrumbButton")
+                crumb.setCursor(Qt.CursorShape.PointingHandCursor)
+                crumb.clicked.connect(on_click)
+                self.breadcrumb_layout.addWidget(crumb)
+        self.breadcrumb_layout.addStretch(1)
+
+    def breadcrumb_text(self) -> str:
+        """Texte du fil d'Ariane (pour les tests et la lisibilité)."""
+        return self._breadcrumb_text
+
+    def _go_home(self) -> None:
+        self.set_breadcrumb([("Accueil", self._go_home)])
+        self.nav.blockSignals(True)
+        self.nav.setCurrentRow(0)
+        self.nav.blockSignals(False)
+        self.stack.setCurrentIndex(self.PAGE_HOME)
+
+    def _nav_item_clicked(self, item) -> None:
+        """Clic panneau latéral, y compris sur la ligne déjà sélectionnée."""
+        row = self.nav.row(item)
+        if row <= 0:
+            self._go_home()
+            return
+        self.open_section(item.text())
+
     def _navigate(self, row: int) -> None:
         if row <= 0:
-            self.breadcrumb.setText("Accueil")
-            self.stack.setCurrentIndex(self.PAGE_HOME)
+            self._go_home()
             return
         section = self.nav.item(row).text()
         self.open_section(section)
 
     def open_section(self, section: str) -> None:
         self._current_section = section
-        self.breadcrumb.setText(f"Accueil › {section}")
+        self.set_breadcrumb([("Accueil", self._go_home), (section, None)])
         self.nav.blockSignals(True)
         rows = [self.nav.item(i).text() for i in range(self.nav.count())]
         self.nav.setCurrentRow(rows.index(section) if section in rows else 0)
@@ -419,7 +480,9 @@ class InspireAirWindow(QMainWindow):
 
     def open_detail(self, section: str, path: Path, preset, title: str) -> None:
         self._last_view = ("detail", section, path, preset, title)
-        self.breadcrumb.setText(f"Accueil › {section} › {title}")
+        self.set_breadcrumb(
+            [("Accueil", self._go_home), (section, lambda s=section: self.open_section(s)), (title, None)]
+        )
         while self.detail_layout.count():
             item = self.detail_layout.takeAt(0)
             if item.widget():
