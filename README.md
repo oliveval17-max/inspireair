@@ -32,6 +32,19 @@ pip install .
 inspireair --help
 ```
 
+## Interface graphique (aperçu développeur)
+
+La fenêtre InspireAir (PySide6, LGPL) : fenêtre unique à vues empilées,
+thème sombre avec la palette de l'icône, panneau latéral par section,
+cartes de presets, fil d'Ariane, filigrane de l'icône à 7 %.
+Les boutons Pousser / Annuler sont présents mais désactivés tant que la
+connexion console n'est pas intégrée (milestone suivante).
+
+```bash
+pip install ".[gui]"
+inspireair-gui
+```
+
 ## Usage CLI
 
 ```bash
