@@ -109,10 +109,10 @@ QPushButton#ActionBig[variant="undo"]:disabled {{ background-color: #2a2440; col
 QScrollArea {{ border: none; background: transparent; }}
 QStatusBar {{ background-color: {BG_DEEP}; color: {MUTED}; }}
 QPushButton#ModeButton {{
-    border: none; background: transparent; color: {AZUR_LIGHT};
-    font-weight: 600; padding: 2px 10px;
+    background-color: {CARD_HOVER}; color: {AZUR_LIGHT}; font-weight: 600;
+    border: 1px solid {CARD_BORDER}; border-radius: 10px; padding: 3px 14px;
 }}
-QPushButton#ModeButton:hover {{ color: {TEXT}; }}
+QPushButton#ModeButton:hover {{ border-color: {AZUR}; color: {TEXT}; }}
 """
 
 
