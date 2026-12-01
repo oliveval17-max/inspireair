@@ -644,3 +644,15 @@ Suite de la section « BandPilot : projet complémentaire découvert » :
 - Attente du retour : ce que BandPilot lit, ignore, ou interprète mal —
   premier exercice réel du circuit « retours à deux portes » avec un tiers,
   et première validation d'interopérabilité avant le milestone 2.
+
+## Usage de BandPilot précisé par son concepteur (2 décembre 2026)
+
+- Information transmise par le concepteur de BandPilot (pseudonyme
+  herve8940) : son projet sert à **préparer les pistes pour jouer au
+  click & cues** en live — l'univers du playback (backs, nappes,
+  déclenchements synchronisés au métronome).
+- **Complémentarité confirmée** : BandPilot côté pistes/playback (outille
+  le musicien), InspireAir côté tranches de console (outille le
+  sonorisateur). Les deux projets se rejoignent via le format `.chn`,
+  pont d'interopérabilité entre bibliothèque de tranches et application
+  de déroulé.
