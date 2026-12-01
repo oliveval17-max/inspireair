@@ -78,7 +78,7 @@ de GUI.
   (voyant vert/rouge), version d'InspireAir, mode Novice/Pro.
 - **Encart crédits** : pied de fenêtre + boîte « À propos » —
   « Conception oliveval17-max avec Mistral — d'après le travail de
-  P. Maillot (X32-Behringer) ».
+  P. Maillot (X32-Behringer) et K. Mitchell ».
 
 ### Modes Novice / Pro
 
@@ -558,12 +558,11 @@ communautaire bénévole).
    désignés par des rôles (« un sonorisateur de la communauté », « un
    candidat bêta-testeur »...) ; anonymisation rétroactive effectuée le
    1er décembre 2026.
-4. **Unique exception nommée : P. Maillot** — c'est son travail publié
-   (X32lib / Xscene2X, dépôt X32-Behringer) qui a servi de base certifiée
-   aux formules du format filaire : sa mention en crédit est une
-   attribution de source, voulu par le porteur de projet. Les autres
-   références restent en pseudonymes (herve8940, oliveval17-max, Mistral).
-   Un seul nom réel dans tout le dépôt, assumé et documenté.
+4. **Exception assumée : attributions publiées** — les crédits vers des
+   œuvres déjà publiées par leurs auteurs restent (P. Maillot — socle
+   certifié du format filaire, K. Mitchell, pseudonyme herve8940,
+   oliveval17-max, Mistral) : ce sont des références publiques de travaux
+   existants, pas un fichier de la communauté.
 
 ## Premier standard FX validé par un tiers (1er décembre 2026)
 
