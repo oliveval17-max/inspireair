@@ -14,7 +14,7 @@ from functools import partial
 from pathlib import Path
 from typing import Optional
 
-from PySide6.QtCore import QPointF, QSettings, Qt
+from PySide6.QtCore import QPointF, QRectF, QSettings, Qt
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import (
     QApplication,
@@ -185,20 +185,22 @@ class EqCurveWidget(QWidget):
         log_span = math.log(F_MAX / F_MIN)
         # Retour utilisateur : échelles avec unités sur les grandes courbes
         # du détail ; les miniatures restent épurées (la forme est le message).
-        pad_left = 34 if self._big else 2
-        pad_bottom = 15 if self._big else 2
+        # Géométrie : plot de (pad_left, 1) à (w-2, h-17) ; étiquettes SOUS le
+        # graphe (jamais dedans), centrées sur leur position réelle.
+        pad_left = 40 if self._big else 2
+        plot_left, plot_top = pad_left, 1
         plot_w = w - pad_left - 2
-        plot_h = h - pad_bottom - 2
+        plot_h = h - 17 - plot_top
 
         def _xy(f: float, g: float) -> QPointF:
-            x = pad_left + plot_w * math.log(f / F_MIN) / log_span
-            y = pad_bottom + plot_h / 2 - (g / EQ_DISPLAY_RANGE) * (plot_h / 2 - 1)
-            return QPointF(max(pad_left, min(w - 2.0, x)), max(2.0, min(pad_bottom + plot_h - 1.0, y)))
+            x = plot_left + plot_w * math.log(f / F_MIN) / log_span
+            y = plot_top + plot_h / 2 - (g / EQ_DISPLAY_RANGE) * (plot_h / 2 - 1)
+            return QPointF(max(plot_left, min(w - 2.0, x)), max(2.0, min(plot_top + plot_h - 1.0, y)))
 
         painter.setPen(QPen(QColor(CARD_BORDER), 1))
-        painter.drawRect(pad_left, 1, plot_w, plot_h)
+        painter.drawRect(plot_left, plot_top, plot_w, plot_h)
         painter.setPen(QPen(QColor(CARD_HOVER), 1))
-        painter.drawLine(pad_left, pad_bottom + plot_h // 2, pad_left + plot_w, pad_bottom + plot_h // 2)
+        painter.drawLine(plot_left, plot_top + plot_h // 2, plot_left + plot_w, plot_top + plot_h // 2)
         painter.setPen(QPen(QColor(EQ_CURVE_YELLOW), 1.8))
         painter.drawPolyline(QPolygonF([_xy(f, g) for f, g in self._points]))
 
@@ -207,11 +209,19 @@ class EqCurveWidget(QWidget):
             painter.font().setPixelSize(9)
             painter.setPen(QPen(QColor(MUTED), 1))
             for freq, label in ((100, "100 Hz"), (1000, "1k"), (10000, "10k")):
-                x = pad_left + plot_w * math.log(freq / F_MIN) / log_span
-                painter.drawText(QPointF(x - 12, h - 3), label)
+                x = plot_left + plot_w * math.log(freq / F_MIN) / log_span
+                painter.drawText(
+                    QRectF(x - 30, h - 15, 60, 13),
+                    Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom,
+                    label,
+                )
             for gain, label in ((EQ_DISPLAY_RANGE, "+15"), (0, "0"), (-EQ_DISPLAY_RANGE, "−15")):
-                y = pad_bottom + plot_h / 2 - (gain / EQ_DISPLAY_RANGE) * (plot_h / 2 - 1)
-                painter.drawText(QPointF(2, y + 3), f"{label} dB")
+                y = plot_top + plot_h / 2 - (gain / EQ_DISPLAY_RANGE) * (plot_h / 2 - 1)
+                painter.drawText(
+                    QRectF(2, y - 7, plot_left - 6, 14),
+                    Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+                    f"{label} dB",
+                )
 
 
 class TransferCurveWidget(QWidget):
@@ -232,17 +242,20 @@ class TransferCurveWidget(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         w, h = self.width(), self.height()
         in_min, in_max = -60.0, 0.0
-        pad_left, pad_bottom = 34, 15
+        # Géométrie identique à l'EQ en grand : étiquettes SOUS le graphe,
+        # centrées sur leur position réelle (correctif du décalage).
+        pad_left = 40
+        plot_left, plot_top = pad_left, 1
         plot_w = w - pad_left - 2
-        plot_h = h - pad_bottom - 2
+        plot_h = h - 17 - plot_top
 
         def _xy(x: float, y: float) -> QPointF:
-            px = pad_left + plot_w * (x - in_min) / (in_max - in_min)
-            py = pad_bottom + plot_h * (1.0 - (y - in_min) / (in_max - in_min))
-            return QPointF(max(pad_left, min(w - 2.0, px)), max(2.0, min(pad_bottom + plot_h - 1.0, py)))
+            px = plot_left + plot_w * (x - in_min) / (in_max - in_min)
+            py = plot_top + plot_h * (1.0 - (y - in_min) / (in_max - in_min))
+            return QPointF(max(plot_left, min(w - 2.0, px)), max(2.0, min(plot_top + plot_h - 1.0, py)))
 
         painter.setPen(QPen(QColor(CARD_BORDER), 1))
-        painter.drawRect(pad_left, 1, plot_w, plot_h)
+        painter.drawRect(plot_left, plot_top, plot_w, plot_h)
         # référence unité (y = x) en sourdine
         painter.setPen(QPen(QColor(CARD_HOVER), 1))
         painter.drawLine(_xy(in_min, in_min), _xy(in_max, in_max))
@@ -254,10 +267,19 @@ class TransferCurveWidget(QWidget):
         painter.font().setPixelSize(9)
         painter.setPen(QPen(QColor(MUTED), 1))
         for value in (in_min, -30, 0):
-            px = pad_left + plot_w * (value - in_min) / (in_max - in_min)
-            painter.drawText(QPointF(px - 10, h - 3), f"{value:g}")
-            py = pad_bottom + plot_h * (1.0 - (value - in_min) / (in_max - in_min))
-            painter.drawText(QPointF(2, py + 3), f"{value:g}")
+            px = plot_left + plot_w * (value - in_min) / (in_max - in_min)
+            painter.drawText(
+                QRectF(px - 25, h - 15, 50, 13),
+                Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom,
+                f"{value:g}",
+            )
+            py = plot_top + plot_h * (1.0 - (value - in_min) / (in_max - in_min))
+            label_y = max(py, 9)  # l'étiquette du haut ne doit pas être coupée
+            painter.drawText(
+                QRectF(2, label_y - 7, plot_left - 6, 14),
+                Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+                f"{value:g}",
+            )
 
 
 class PresetCard(QFrame):
