@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Optional
 
 from PySide6.QtCore import QPointF, QSettings, Qt
-from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap, QPolygonF
+from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import (
     QApplication,
     QFrame,
@@ -175,6 +175,7 @@ class EqCurveWidget(QWidget):
     def __init__(self, preset, width: int = 96, height: int = 48, big: bool = False) -> None:
         super().__init__()
         self._points = eq_curve_db(preset, n_points=120 if big else 48)
+        self._big = big
         self.setFixedSize(width, height)
 
     def paintEvent(self, event) -> None:  # noqa: N802 (API Qt)
@@ -182,20 +183,35 @@ class EqCurveWidget(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         w, h = self.width(), self.height()
         log_span = math.log(F_MAX / F_MIN)
+        # Retour utilisateur : échelles avec unités sur les grandes courbes
+        # du détail ; les miniatures restent épurées (la forme est le message).
+        pad_left = 34 if self._big else 2
+        pad_bottom = 15 if self._big else 2
+        plot_w = w - pad_left - 2
+        plot_h = h - pad_bottom - 2
 
         def _xy(f: float, g: float) -> QPointF:
-            x = w * math.log(f / F_MIN) / log_span
-            y = h / 2 - (g / EQ_DISPLAY_RANGE) * (h / 2 - 2)
-            return QPointF(max(1.0, min(w - 1.0, x)), max(2.0, min(h - 2.0, y)))
+            x = pad_left + plot_w * math.log(f / F_MIN) / log_span
+            y = pad_bottom + plot_h / 2 - (g / EQ_DISPLAY_RANGE) * (plot_h / 2 - 1)
+            return QPointF(max(pad_left, min(w - 2.0, x)), max(2.0, min(pad_bottom + plot_h - 1.0, y)))
 
-        # cadre + axe 0 dB
         painter.setPen(QPen(QColor(CARD_BORDER), 1))
-        painter.drawRect(0, 0, w - 1, h - 1)
+        painter.drawRect(pad_left, 1, plot_w, plot_h)
         painter.setPen(QPen(QColor(CARD_HOVER), 1))
-        painter.drawLine(0, h // 2, w, h // 2)
-        # la courbe
+        painter.drawLine(pad_left, pad_bottom + plot_h // 2, pad_left + plot_w, pad_bottom + plot_h // 2)
         painter.setPen(QPen(QColor(EQ_CURVE_YELLOW), 1.8))
         painter.drawPolyline(QPolygonF([_xy(f, g) for f, g in self._points]))
+
+        if self._big:
+            painter.setFont(QFont("Sans"))
+            painter.font().setPixelSize(9)
+            painter.setPen(QPen(QColor(MUTED), 1))
+            for freq, label in ((100, "100 Hz"), (1000, "1k"), (10000, "10k")):
+                x = pad_left + plot_w * math.log(freq / F_MIN) / log_span
+                painter.drawText(QPointF(x - 12, h - 3), label)
+            for gain, label in ((EQ_DISPLAY_RANGE, "+15"), (0, "0"), (-EQ_DISPLAY_RANGE, "−15")):
+                y = pad_bottom + plot_h / 2 - (gain / EQ_DISPLAY_RANGE) * (plot_h / 2 - 1)
+                painter.drawText(QPointF(2, y + 3), f"{label} dB")
 
 
 class TransferCurveWidget(QWidget):
@@ -216,20 +232,32 @@ class TransferCurveWidget(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         w, h = self.width(), self.height()
         in_min, in_max = -60.0, 0.0
+        pad_left, pad_bottom = 34, 15
+        plot_w = w - pad_left - 2
+        plot_h = h - pad_bottom - 2
 
         def _xy(x: float, y: float) -> QPointF:
-            px = w * (x - in_min) / (in_max - in_min)
-            py = h * (1.0 - (y - in_min) / (in_max - in_min))
-            return QPointF(max(1.0, min(w - 1.0, px)), max(1.0, min(h - 1.0, py)))
+            px = pad_left + plot_w * (x - in_min) / (in_max - in_min)
+            py = pad_bottom + plot_h * (1.0 - (y - in_min) / (in_max - in_min))
+            return QPointF(max(pad_left, min(w - 2.0, px)), max(2.0, min(pad_bottom + plot_h - 1.0, py)))
 
         painter.setPen(QPen(QColor(CARD_BORDER), 1))
-        painter.drawRect(0, 0, w - 1, h - 1)
+        painter.drawRect(pad_left, 1, plot_w, plot_h)
         # référence unité (y = x) en sourdine
         painter.setPen(QPen(QColor(CARD_HOVER), 1))
         painter.drawLine(_xy(in_min, in_min), _xy(in_max, in_max))
-        # la courbe
         painter.setPen(QPen(QColor(self._color), 1.8))
         painter.drawPolyline(QPolygonF([_xy(x, y) for x, y in self._points]))
+
+        # échelles avec unités (retour utilisateur milestone 1.3)
+        painter.setFont(QFont("Sans"))
+        painter.font().setPixelSize(9)
+        painter.setPen(QPen(QColor(MUTED), 1))
+        for value in (in_min, -30, 0):
+            px = pad_left + plot_w * (value - in_min) / (in_max - in_min)
+            painter.drawText(QPointF(px - 10, h - 3), f"{value:g}")
+            py = pad_bottom + plot_h * (1.0 - (value - in_min) / (in_max - in_min))
+            painter.drawText(QPointF(2, py + 3), f"{value:g}")
 
 
 class PresetCard(QFrame):
