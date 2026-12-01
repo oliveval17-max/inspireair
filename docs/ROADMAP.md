@@ -628,3 +628,19 @@ Suite de la section « BandPilot : projet complémentaire découvert » :
   BandPilot. Aucun développement avant la certification à l'oreille.
 - **README** : section « Écosystème » ajoutée, avec le lien vers BandPilot
   et la distinction piloter/fournir des tranches.
+
+## Premier test d'interopérabilité lancé : .chn transmis à BandPilot (1er décembre 2026)
+
+- Le preset grosse caisse « Kick 22 » a été exporté en `.chn` (12 lignes :
+  3 d'en-tête + 9 lignes OSC — config nom/couleur, gate, compresseur 9
+  paramètres, 4 bandes EQ) et **transmis en privé au concepteur de
+  BandPilot** pour test d'import dans son logiciel.
+- Cadrage assumé : c'est un **test de format**, pas une publication — le
+  fichier de travail est validé sur le kit FMR ; la version définitivement
+  certifiée (séance d'écoute à venir) sera transmise ensuite.
+- Point technique signalé au testeur : l'export omet volontairement la
+  ligne `/preamp` (gain + fader jamais exportés, sécurité cross-setup) —
+  donc le HPF à 30 Hz n'y figure pas ; gate/comp/EQ, si.
+- Attente du retour : ce que BandPilot lit, ignore, ou interprète mal —
+  premier exercice réel du circuit « retours à deux portes » avec un tiers,
+  et première validation d'interopérabilité avant le milestone 2.
