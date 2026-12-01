@@ -576,3 +576,31 @@ communautaire bénévole).
   discrete`, vague 2) si le valideur transmet ses valeurs finales affinées
   à l'oreille — portée par la mention « Validé par un tiers de la
   communauté InspireAir » (convention CNIL/RGPD ci-dessus).
+
+## GUI milestone 1.3 : « Mes tranches » + courbes calculées (1er décembre 2026)
+
+Feu vert utilisateur sur trois propositions actées ensemble :
+
+1. **« Mes tranches »** — bouton normal en bas du panneau latéral (les gros
+   boutons restent réservés à Pousser/Annuler) : la bibliothèque personnelle
+   où l'utilisateur sauvegardera ses propres réglages par instrument. Stockage
+   **hors dépôt** (`~/.local/share/inspireair/mes-tranches/`, XDG) : les
+   standards restent versionnés Git et jamais pollués. Même taxonomie
+   (Instrument → Élément → Style). État vide explicite — la sauvegarde des
+   réglages depuis la console arrive avec la connexion (milestone 2).
+2. **Mini-courbe d'EQ dans les cartes** (~96×48 px, à droite de l'encart) —
+   **dessinée par calcul** à partir des données du preset (pas d'image
+   stockée : la courbe EST celle du preset, et « Mes tranches » en profite
+   automatiquement). Échelle log 20 Hz–20 kHz, ±15 dB, jaune X-Air Edit
+   (#ffd54a) : coup d'œil pédagogique sur ce qu'on va charger.
+3. **Courbes du gate et du compresseur : en vue détail, pas sur les cartes** —
+   la carte répond à UNE question (la signature tonale = l'EQ) ; le détail
+   (grand) affiche la courbe de transfert du compresseur (ligne coudée,
+   métaphore VST) et le couloir du gate. Courbes visibles dans les deux
+   modes (ce sont des visualisations de données, pas des explications).
+
+Implémentation : logique pure dans `gui/library.py` (`_band_gain_db`,
+`eq_curve_db`, `comp_curve_points`, `gate_curve_points`, `personal_root`,
+`scan_personal_library`) ; widgets Qt `EqCurveWidget` / `TransferCurveWidget`
+dans `gui/app.py`. Approximation visuelle (réponse polynomiale), pas une
+simulation DSP — suffisant pour le coup d'œil.

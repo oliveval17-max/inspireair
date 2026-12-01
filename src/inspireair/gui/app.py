@@ -8,13 +8,14 @@ Lancement : ``inspireair-gui`` (après ``pip install -e ".[gui]"``).
 """
 from __future__ import annotations
 
+import math
 import sys
 from functools import partial
 from pathlib import Path
 from typing import Optional
 
-from PySide6.QtCore import QSettings, Qt
-from PySide6.QtGui import QIcon, QPainter, QPixmap
+from PySide6.QtCore import QPointF, QSettings, Qt
+from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import (
     QApplication,
     QFrame,
@@ -33,15 +34,23 @@ from PySide6.QtWidgets import (
 )
 
 from inspireair.gui.library import (
+    EQ_DISPLAY_RANGE,
+    F_MAX,
+    F_MIN,
     ICON_PATH,
     SECTIONS,
+    comp_curve_points,
+    display_path,
+    eq_curve_db,
     format_freq,
     format_raw_processing,
     format_ratio,
+    gate_curve_points,
     other_mode,
-    display_path,
+    personal_root,
     preset_title as _preset_title,
     scan_library as _scan_library,
+    scan_personal_library,
     watermark_side,
 )
 
@@ -114,6 +123,11 @@ QPushButton#ModeButton {{
     border: 1px solid {CARD_BORDER}; border-radius: 10px; padding: 3px 14px;
 }}
 QPushButton#ModeButton:hover {{ border-color: {AZUR}; color: {TEXT}; }}
+QPushButton#MesTranches {{
+    background-color: {CARD}; color: {AZUR_LIGHT}; font-weight: 600;
+    border: 1px solid {CARD_BORDER}; border-radius: 8px; padding: 8px 12px;
+}}
+QPushButton#MesTranches:hover {{ border-color: {AZUR}; }}
 """
 
 
@@ -148,10 +162,81 @@ class WatermarkPage(QWidget):
         painter.drawPixmap(x, y, scaled)
 
 
+EQ_CURVE_YELLOW = "#ffd54a"  # continuité visuelle avec X-Air Edit (acté)
+
+
+class EqCurveWidget(QWidget):
+    """Miniature de la courbe d'égalisation, dessinée par calcul.
+
+    Pas d'image stockée : la courbe EST celle du preset (écrelle log de
+    fréquences 20 Hz–20 kHz, échelle ±15 dB). Jaune X-Air Edit (acté).
+    """
+
+    def __init__(self, preset, width: int = 96, height: int = 48, big: bool = False) -> None:
+        super().__init__()
+        self._points = eq_curve_db(preset, n_points=120 if big else 48)
+        self.setFixedSize(width, height)
+
+    def paintEvent(self, event) -> None:  # noqa: N802 (API Qt)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        w, h = self.width(), self.height()
+        log_span = math.log(F_MAX / F_MIN)
+
+        def _xy(f: float, g: float) -> QPointF:
+            x = w * math.log(f / F_MIN) / log_span
+            y = h / 2 - (g / EQ_DISPLAY_RANGE) * (h / 2 - 2)
+            return QPointF(max(1.0, min(w - 1.0, x)), max(2.0, min(h - 2.0, y)))
+
+        # cadre + axe 0 dB
+        painter.setPen(QPen(QColor(CARD_BORDER), 1))
+        painter.drawRect(0, 0, w - 1, h - 1)
+        painter.setPen(QPen(QColor(CARD_HOVER), 1))
+        painter.drawLine(0, h // 2, w, h // 2)
+        # la courbe
+        painter.setPen(QPen(QColor(EQ_CURVE_YELLOW), 1.8))
+        painter.drawPolyline(QPolygonF([_xy(f, g) for f, g in self._points]))
+
+
+class TransferCurveWidget(QWidget):
+    """Courbe de transfert (compresseur ou gate) pour la vue détail.
+
+    Axes entrée/sortie en dB (−60 → 0) ; diagonale de référence en sourdine.
+    """
+
+    def __init__(self, points: list[tuple[float, float]], color: str,
+                 width: int = 260, height: int = 130) -> None:
+        super().__init__()
+        self._points = points
+        self._color = color
+        self.setFixedSize(width, height)
+
+    def paintEvent(self, event) -> None:  # noqa: N802 (API Qt)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        w, h = self.width(), self.height()
+        in_min, in_max = -60.0, 0.0
+
+        def _xy(x: float, y: float) -> QPointF:
+            px = w * (x - in_min) / (in_max - in_min)
+            py = h * (1.0 - (y - in_min) / (in_max - in_min))
+            return QPointF(max(1.0, min(w - 1.0, px)), max(1.0, min(h - 1.0, py)))
+
+        painter.setPen(QPen(QColor(CARD_BORDER), 1))
+        painter.drawRect(0, 0, w - 1, h - 1)
+        # référence unité (y = x) en sourdine
+        painter.setPen(QPen(QColor(CARD_HOVER), 1))
+        painter.drawLine(_xy(in_min, in_min), _xy(in_max, in_max))
+        # la courbe
+        painter.setPen(QPen(QColor(self._color), 1.8))
+        painter.drawPolyline(QPolygonF([_xy(x, y) for x, y in self._points]))
+
+
 class PresetCard(QFrame):
     """Une carte de preset, cliquable — pas d'icône, texte sobre (acté)."""
 
-    def __init__(self, title: str, subtitle: str, notes: str, on_click) -> None:
+    def __init__(self, title: str, subtitle: str, notes: str, on_click,
+                 curve_widget: Optional[QWidget] = None) -> None:
         super().__init__()
         self.setObjectName("Card")
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -176,8 +261,16 @@ class PresetCard(QFrame):
         notes_label.setStyleSheet(f"color: {TEXT}; font-size: 13px; border: none;")
         layout.addWidget(title_label)
         layout.addWidget(subtitle_label)
-        if notes:
-            layout.addWidget(notes_label)
+        if notes or curve_widget is not None:
+            # Notes à gauche, mini-courbe d'EQ à droite (milestone 1.3, acté) :
+            # le coup d'œil voit ce qu'on va charger.
+            row = QHBoxLayout()
+            row.setSpacing(10)
+            if notes:
+                row.addWidget(notes_label, stretch=1)
+            if curve_widget is not None:
+                row.addWidget(curve_widget, 0, Qt.AlignmentFlag.AlignVCenter)
+            layout.addLayout(row)
         self._on_click = on_click
 
     def mouseReleaseEvent(self, event) -> None:  # noqa: N802 (API Qt)
@@ -292,6 +385,18 @@ class InspireAirWindow(QMainWindow):
         layout.addWidget(self.nav, stretch=1)
 
         layout.addSpacing(8)
+        # « Mes tranches » (milestone 1.3, acté) : bouton normal — les gros
+        # boutons restent réservés à Pousser/Annuler.
+        self.btn_mes_tranches = QPushButton("Mes tranches")
+        self.btn_mes_tranches.setObjectName("MesTranches")
+        self.btn_mes_tranches.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_mes_tranches.setToolTip(
+            f"Vos réglages sauvegardés par instrument — hors dépôt, dans {personal_root()}"
+        )
+        self.btn_mes_tranches.clicked.connect(self.open_personal)
+        layout.addWidget(self.btn_mes_tranches)
+
+        layout.addSpacing(8)
         self.btn_push = QPushButtonBig("Pousser")
         self.btn_push.setToolTip("Disponible dès la connexion à la console (prochaine étape).")
         self.btn_undo = QPushButtonBig("Annuler", undo=True)
@@ -307,6 +412,73 @@ class InspireAirWindow(QMainWindow):
         credits.setWordWrap(True)
         layout.addWidget(credits)
         return side
+
+    # --- Fabrique de cartes ---------------------------------------------------
+    def _make_card(self, section: str, path: Path, preset) -> PresetCard:
+        subtitle = " · ".join(
+            part for part in (
+                preset.element,
+                preset.variant or "",
+                preset.tessiture or "",
+                preset.style,
+            ) if part
+        )
+        # Mode Pro : les notes pédagogiques cèdent la place — cartes sèches.
+        notes = "" if self.mode == "pro" else (preset.notes or "")
+        # Mini-courbe d'EQ si la tranche en a une (EQ ou HPF actif).
+        curve = None
+        if preset.eq or (preset.hpf is not None and preset.hpf.on):
+            curve = EqCurveWidget(preset)
+        return PresetCard(
+            _preset_title(path, preset), subtitle, notes,
+            lambda p=path, pr=preset, t=_preset_title(path, preset): self.open_detail(section, p, pr, t),
+            curve_widget=curve,
+        )
+
+    # --- Vue « Mes tranches » (milestone 1.3, acté) --------------------------
+    def open_personal(self) -> None:
+        """La bibliothèque personnelle, même taxonomie, hors dépôt."""
+        self._last_view = ("personal",)
+        self._current_section = ""
+        self.set_breadcrumb([("Accueil", self._go_home), ("Mes tranches", None)])
+        self.nav.blockSignals(True)
+        self.nav.setCurrentRow(-1)
+        self.nav.blockSignals(False)
+
+        while self.section_layout.count():
+            item = self.section_layout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+
+        title = QLabel("Mes tranches")
+        title.setObjectName("Title")
+        self.section_layout.addWidget(title)
+
+        library = scan_personal_library()
+        total = sum(len(v) for v in library.values())
+        if total == 0:
+            empty = QLabel(
+                "Aucune tranche sauvegardée pour l'instant.\n\n"
+                "La sauvegarde de vos propres réglages depuis la console arrivera "
+                "avec la connexion (milestone 2). Vos tranches resteront hors dépôt, "
+                "dans :\n" + str(personal_root()) + "\n\n"
+                "Les standards InspireAir ne sont jamais pollués par vos essais — "
+                "et vos tranches gardent leur propre espace."
+            )
+            empty.setWordWrap(True)
+            empty.setStyleSheet(f"color: {MUTED};")
+            self.section_layout.addWidget(empty)
+        else:
+            for section, presets in library.items():
+                if not presets:
+                    continue
+                head = QLabel(section)
+                head.setObjectName("H2")
+                self.section_layout.addWidget(head)
+                for path, preset in presets:
+                    self.section_layout.addWidget(self._make_card(section, path, preset))
+        self.section_layout.addStretch(1)
+        self.stack.setCurrentIndex(self.PAGE_SECTION)
 
     # --- Pages --------------------------------------------------------------
     def _build_home_page(self) -> QWidget:
@@ -462,21 +634,7 @@ class InspireAirWindow(QMainWindow):
             self.section_layout.addWidget(empty)
         self._last_view = ("section", section)
         for path, preset in presets:
-            subtitle = " · ".join(
-                part for part in (
-                    preset.element,
-                    preset.variant or "",
-                    preset.tessiture or "",
-                    preset.style,
-                ) if part
-            )
-            # Mode Pro : les notes pédagogiques cèdent la place — cartes sèches.
-            notes = "" if self.mode == "pro" else (preset.notes or "")
-            card = PresetCard(
-                _preset_title(path, preset), subtitle, notes,
-                lambda p=path, pr=preset, t=_preset_title(path, preset): self.open_detail(section, p, pr, t),
-            )
-            self.section_layout.addWidget(card)
+            self.section_layout.addWidget(self._make_card(section, path, preset))
         self.section_layout.addStretch(1)
         self.stack.setCurrentIndex(self.PAGE_SECTION)
 
@@ -505,6 +663,18 @@ class InspireAirWindow(QMainWindow):
         meta_label = QLabel(meta)
         meta_label.setStyleSheet(f"color: {MUTED};")
         self.detail_layout.addWidget(meta_label)
+
+        # Courbes pédagogiques (milestone 1.3, acté) — visibles dans les deux
+        # modes : ce sont des visualisations de données, pas des explications.
+        if preset.eq or (preset.hpf is not None and preset.hpf.on):
+            self.detail_layout.addWidget(QLabel("Courbe d'égalisation :"))
+            self.detail_layout.addWidget(EqCurveWidget(preset, width=420, height=140, big=True))
+        if preset.comp is not None and preset.comp.on:
+            self.detail_layout.addWidget(QLabel("Courbe de transfert du compresseur :"))
+            self.detail_layout.addWidget(TransferCurveWidget(comp_curve_points(preset.comp), AZUR_LIGHT))
+        if preset.gate is not None and preset.gate.on:
+            self.detail_layout.addWidget(QLabel("Couloir du gate (fermé = entrée − plage) :"))
+            self.detail_layout.addWidget(TransferCurveWidget(gate_curve_points(preset.gate), "#a78bfa"))
 
         if self.mode == "pro":
             # Données brutes, mêmes valeurs que le YAML, sans explications.

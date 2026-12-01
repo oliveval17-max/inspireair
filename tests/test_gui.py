@@ -249,6 +249,44 @@ def test_fil_dariane_cliquable(window):
 
 
 @pytest.mark.skipif(not _QT_DISPONIBLE, reason="PySide6 indisponible ici")
+def test_mes_tranches_bouton_et_vue_vide(window):
+    """Milestone 1.3 : bouton « Mes tranches » + vue personnelle avec état
+    vide explicite (la sauvegarde console arrive au milestone 2)."""
+    assert window.btn_mes_tranches.text() == "Mes tranches"
+    window.open_personal()
+    assert window.stack.currentIndex() == InspireAirWindow.PAGE_SECTION
+    assert "Mes tranches" in window.breadcrumb_text()
+    texts = [
+        window.section_layout.itemAt(i).widget().text()
+        for i in range(window.section_layout.count())
+        if window.section_layout.itemAt(i).widget()
+    ]
+    assert any("Aucune tranche sauvegardée" in t for t in texts)
+
+
+@pytest.mark.skipif(not _QT_DISPONIBLE, reason="PySide6 indisponible ici")
+def test_mini_courbe_dans_les_cartes(window):
+    """Milestone 1.3 : les cartes avec EQ/HPF portent leur mini-courbe."""
+    from inspireair.gui.app import EqCurveWidget
+
+    window.open_section("Batterie")
+    page = window.stack.widget(InspireAirWindow.PAGE_SECTION)
+    assert page.findChildren(EqCurveWidget), "les cartes batterie doivent avoir une courbe"
+
+
+@pytest.mark.skipif(not _QT_DISPONIBLE, reason="PySide6 indisponible ici")
+def test_courbes_dans_la_vue_detail(window):
+    """Milestone 1.3 : le détail affiche courbe EQ + transfert comp + gate."""
+    from inspireair.gui.app import EqCurveWidget, TransferCurveWidget
+
+    path, preset = window.library["Batterie"][0]
+    window.open_detail("Batterie", path, preset, "Test")
+    page = window.stack.widget(InspireAirWindow.PAGE_DETAIL)
+    assert page.findChildren(EqCurveWidget), "courbe EQ attendue en détail"
+    assert page.findChildren(TransferCurveWidget), "courbes comp/gate attendues en détail"
+
+
+@pytest.mark.skipif(not _QT_DISPONIBLE, reason="PySide6 indisponible ici")
 def test_clic_reel_sur_crumb_section(window):
     """Bug constaté : le crumb « Batterie » du détail restait muet — la lambda
     connectée à clicked() recevait le booléen du signal à la place de la
@@ -266,6 +304,78 @@ def test_clic_reel_sur_crumb_section(window):
             break
     assert window.stack.currentIndex() == InspireAirWindow.PAGE_SECTION
     assert window.breadcrumb_text() == "Accueil › Batterie"
+
+
+def test_dossier_personnel_hors_depot():
+    """« Mes tranches » vit hors du dépôt (XDG) — les standards ne sont jamais
+    pollués par les réglages personnels (milestone 1.3, acté)."""
+    import pathlib
+
+    from inspireair.gui.library import personal_root, scan_personal_library
+
+    root = personal_root()
+    assert "inspireair" in str(root)
+    assert "mes-tranches" in str(root)
+    assert not str(root).startswith(str(pathlib.Path.cwd()))  # hors dépôt
+    # Avec XDG_DATA_HOME surchargé, la racine suit
+    import os
+    old = os.environ.get("XDG_DATA_HOME")
+    try:
+        os.environ["XDG_DATA_HOME"] = "/tmp/xdg-test"
+        assert str(personal_root()).startswith("/tmp/xdg-test")
+    finally:
+        if old is None:
+            os.environ.pop("XDG_DATA_HOME", None)
+        else:
+            os.environ["XDG_DATA_HOME"] = old
+    # Scan d'un dossier vide/inexistant : sections présentes, aucun preset
+    personal = scan_personal_library()
+    assert all(len(v) == 0 for v in personal.values())
+
+
+def test_courbe_eq_calculée():
+    """Miniature EQ : la courbe suit le preset (HPF coupe le grave, boost
+    de présence vers 3,2 kHz) — calcul, pas image stockée."""
+    from inspireair.gui.library import eq_curve_db
+
+    _path, preset = next(
+        (p, pr) for p, pr in scan_library()["Voix"]
+        if pr.element == "Lead" and pr.tessiture == "Homme"
+    )
+    points = eq_curve_db(preset, n_points=64)
+    assert len(points) == 64
+    freqs = [f for f, _ in points]
+    assert freqs[0] == 20.0 and abs(freqs[-1] - 20000.0) < 1.0  # log 20 Hz → 20 kHz
+    gains = dict()  # proximité par index
+    by_f = points
+    # à ~40 Hz (sous la coupure HPF à 100 Hz) : nettement atténué
+    g40 = min((g for f, g in by_f if 35 <= f <= 45), default=None)
+    assert g40 is not None and g40 < -5.0
+    # vers 3,2 kHz (bande +2.5) : au-dessus de zéro
+    g3k = max((g for f, g in by_f if 2800 <= f <= 3800), default=None)
+    assert g3k is not None and g3k > 1.0
+
+
+def test_courbe_compresseur():
+    """Transfert comp : unité sous seuil, pente 1/ratio au-dessus, makeup."""
+    from inspireair.model import Comp
+    from inspireair.gui.library import comp_curve_points
+
+    comp = Comp(on=True, thr=-18.0, ratio=3.0, knee=2.0, mgain=2.0)
+    pts = dict(comp_curve_points(comp))
+    assert pts[-60.0] == -58.0  # unité + makeup
+    assert abs(pts[0.0] - (-18.0 + 18.0 / 3.0 + 2.0)) < 0.5  # -18+6+2 = -10
+
+
+def test_courbe_gate():
+    """Couloir du gate : fermé = entrée − plage, ouvert = 1:1."""
+    from inspireair.model import Gate
+    from inspireair.gui.library import gate_curve_points
+
+    gate = Gate(on=True, thr=-28.0, range=18.0)
+    pts = dict(gate_curve_points(gate))
+    assert pts[-60.0] == -78.0  # fermé
+    assert pts[0.0] == 0.0      # ouvert
 
 
 def test_chemin_affiche_relatif_au_depot():

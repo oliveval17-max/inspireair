@@ -4,6 +4,8 @@ Sans aucune dépendance Qt : testable partout, même sans PySide6.
 """
 from __future__ import annotations
 
+import math
+import os
 from pathlib import Path
 from typing import Any
 
@@ -39,12 +41,12 @@ def _card_sort_key(path: Path) -> tuple[int, int, str]:
     return (1, numbers[0], path.stem)
 
 
-def scan_library() -> dict[str, list[tuple[Path, Any]]]:
-    """Lit le dossier presets/ et range les presets par section taxonomique."""
+def scan_library(root: Path = PRESETS_ROOT) -> dict[str, list[tuple[Path, Any]]]:
+    """Lit un dossier de presets et range les presets par section taxonomique."""
     library: dict[str, list[tuple[Path, Any]]] = {name: [] for name in SECTIONS}
-    if not PRESETS_ROOT.exists():
+    if not root.exists():
         return library
-    paths = list(PRESETS_ROOT.rglob("*.yaml")) + list(PRESETS_ROOT.rglob("*.yml"))
+    paths = list(root.rglob("*.yaml")) + list(root.rglob("*.yml"))
     for path in sorted(paths, key=_card_sort_key):
         try:
             preset = load_preset(path)
@@ -52,6 +54,21 @@ def scan_library() -> dict[str, list[tuple[Path, Any]]]:
             continue
         library.setdefault(preset.instrument, []).append((path, preset))
     return library
+
+
+# --- Bibliothèque personnelle (« Mes tranches », milestone 1.3) --------------
+# Hors dépôt (XDG) : les standards restent versionnés Git, les réglages
+# personnels vivent sur la machine de l'utilisateur — jamais pollués.
+
+def personal_root() -> Path:
+    """Dossier des tranches sauvegardées par l'utilisateur (hors dépôt)."""
+    base = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
+    return Path(base) / "inspireair" / "mes-tranches"
+
+
+def scan_personal_library() -> dict[str, list[tuple[Path, Any]]]:
+    """La même taxonomie, appliquée aux tranches personnelles."""
+    return scan_library(root=personal_root())
 
 
 def display_path(path: Path) -> str:
@@ -131,3 +148,90 @@ def format_raw_processing(preset) -> list[str]:
             f"genou {c.knee:g} dB gain {c.mgain:+g} dB mix {c.mix:g} %"
         )
     return lines
+
+
+# --- Courbes calculées (milestone 1.3, acté : feu vert utilisateur) ----------
+# Pas d'images stockées : la miniature EST la courbe du preset, calculée à
+# partir des données. Approximation visuelle (réponse polynomiale), pas une
+# simulation DSP — suffisant pour un coup d'œil pédagogique.
+
+F_MIN, F_MAX = 20.0, 20000.0
+EQ_DISPLAY_RANGE = 15.0  # ± dB affiché sur la miniature
+
+
+def _band_gain_db(band_type: str, freq: float, gain: float, q: float, f: float) -> float:
+    """Réponse en dB d'une bande à la fréquence f (approximation visuelle)."""
+    if band_type in ("PEQ", "VEQ"):
+        sigma = 1.0 / (q * 1.2)
+        d = math.log(f / freq)
+        return gain * math.exp(-0.5 * (d / sigma) ** 2)
+    if band_type == "HShv":
+        if f >= freq:
+            return gain
+        d = math.log(freq / f)
+        return gain / (1.0 + 1.5 * d * d)
+    if band_type == "LShv":
+        if f <= freq:
+            return gain
+        d = math.log(f / freq)
+        return gain / (1.0 + 1.5 * d * d)
+    if band_type == "LCut":
+        if f >= freq:
+            return 0.0
+        return -18.0 * math.log2(freq / f)
+    if band_type == "HCut":
+        if f <= freq:
+            return 0.0
+        return -18.0 * math.log2(f / freq)
+    return 0.0
+
+
+def eq_curve_db(preset, n_points: int = 64, fmin: float = F_MIN, fmax: float = F_MAX) -> list[tuple[float, float]]:
+    """Courbe d'égalisation globale [(fréquence, dB), ...], HPF inclus."""
+    points: list[tuple[float, float]] = []
+    for i in range(n_points):
+        f = fmin * (fmax / fmin) ** (i / (n_points - 1))
+        g = 0.0
+        if preset.hpf is not None and preset.hpf.on:
+            g += _band_gain_db("LCut", preset.hpf.freq, 0.0, 1.0, f)
+        for band in preset.eq or []:
+            g += _band_gain_db(band.type, band.freq, band.gain, band.q, f)
+        points.append((f, g))
+    return points
+
+
+def comp_curve_points(comp, n_points: int = 32, in_min: float = -60.0, in_max: float = 0.0) -> list[tuple[float, float]]:
+    """Courbe de transfert du compresseur [(entrée dB, sortie dB), ...].
+
+    Unité sous le seuil, genou doux, pente 1/ratio au-dessus, makeup ajouté.
+    """
+    thr, knee, ratio = comp.thr, comp.knee, comp.ratio
+    x1, y1 = thr - knee / 2, thr - knee / 2
+    x2 = thr + knee / 2
+    y2 = thr + (knee / 2) / ratio
+    points: list[tuple[float, float]] = []
+    for i in range(n_points):
+        x = in_min + (in_max - in_min) * i / (n_points - 1)
+        if x <= x1:
+            y = x
+        elif x >= x2:
+            y = thr + (x - thr) / ratio
+        else:
+            t = (x - x1) / knee
+            smooth = t * t * (3 - 2 * t)  # smoothstep : genou doux
+            y = y1 + (y2 - y1) * smooth
+        points.append((x, y + comp.mgain))
+    return points
+
+
+def gate_curve_points(gate, n_points: int = 32, in_min: float = -60.0, in_max: float = 0.0) -> list[tuple[float, float]]:
+    """Couloir du gate : fermé = entrée − plage, ouvert = entrée (1:1)."""
+    points: list[tuple[float, float]] = []
+    for i in range(n_points):
+        x = in_min + (in_max - in_min) * i / (n_points - 1)
+        if x <= gate.thr:
+            y = x - gate.range
+        else:
+            y = x
+        points.append((x, y))
+    return points
