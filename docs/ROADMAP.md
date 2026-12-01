@@ -303,8 +303,9 @@ de la future GUI :
 
 ### BandPilot : projet complémentaire découvert (FB, fin novembre 2026)
 
-- **Contact établi** : Hervé (herve8940) présente BandPilot sur le groupe FB
-  et propose d'échanger — réponse publique + contact en privé initiés.
+- **Contact établi** : un membre de la communauté (pseudonyme herve8940)
+  présente BandPilot sur le groupe FB et propose d'échanger — réponse
+  publique + contact en privé initiés.
 - **Ce qu'est BandPilot** (v3.0.4, gratuit, open source, 5 langues) : pilote
   X-Air/M-Air depuis PC ou tablette Android — balance guidée (les entrées
   inutilisées passent au silence, **gains préampli et 48 V conservés**),
@@ -387,21 +388,21 @@ Enseignements :
 
 Suite au même post FB (commentaires supplémentaires) :
 
-- **Michel Carreau** : recherche une **reverb courte et discrète**, introuvable
+- **Un sonorisateur de la communauté** : recherche une **reverb courte et discrète**, introuvable
   à son goût sur X-Air — première demande **FX** de la communauté ; abonde la
   vague 2 (presets de processeurs `/fx/`). Réponse donnée avec une recette
   manuelle (Plate, decay 1,2–1,5 s, pre-delay 10–20 ms, filtres 200 Hz/6–7 kHz,
   retour bas) et l'annonce que la vague 2 couvrira ce besoin.
-- **Frédéric Hugon** : travaille « essentiellement sur la Xair18 », demande à
+- **Un candidat bêta-testeur** : travaille « essentiellement sur la Xair18 », demande à
   être tenu au courant → **candidat bêta-testeur** ; confirmation utile : la
   X-Air 18 parle le même protocole OSC (port 10024), les presets seront
   directement compatibles.
-- **Morgan Colet** : a demandé « un git ? » — **lien GitHub déjà partagé
+- **Un membre du groupe** : a demandé « un git ? » — **lien GitHub déjà partagé
   publiquement** en réponse (première diffusion du dépôt sur le groupe).
 - Le bug de sauvegarde/écrasement de X-Air Edit (voir « Enquête classée ») a
   été annoncé sur le groupe par l'utilisateur ; rapport FR/EN disponibles.
-- Enthousiasme simple : Mickael le Saux, Fabrice Charpentier (« merci pour les
-  amateurs »), Marc Bolouvi ; un MP entrant annoncé (Rbmfinistere Bannalec) ;
+- Enthousiasme simple : trois membres du groupe (« merci pour les
+  amateurs ») ; un MP entrant annoncé (pseudonyme) ;
   une demande hors périmètre (PDF construction du studio — affaire personnelle).
 
 ### Première objection sérieuse : « à quoi bon ? » (FB, fin novembre 2026)
@@ -536,3 +537,41 @@ hauteur de pitch et donc toutes les fréquences de travail de la tranche.
 non validés affaiblirait le positionnement « remplacer la page blanche,
 pas l'écoute » — l'argument qui a répondu à l'objection de la communauté.
 Le coût d'attente est faible (séance à ~15 jours).
+
+## Confidentialité : convention CNIL/RGPD (décision du 1er décembre 2026)
+
+Décision du porteur de projet, actée avec l'agent : **InspireAir ne
+constitue pas un fichier de noms et de prénoms** (RGPD/CNIL : les
+prénoms + noms sont des données personnelles ; une bibliothèque publique
+qui en contiendrait créerait des obligations sans fin pour un projet
+communautaire bénévole).
+
+**Option stricte actée** — le dépôt entier est anonymisé :
+
+1. **Presets (fichiers distribués)** : champ `author` limité aux
+   pseudonymes (`oliveval17-max`) ou mentions collectives — jamais de
+   prénom + nom.
+2. **Mention de validation tierce** : « **Validé par un tiers de la
+   communauté InspireAir** » (+ date éventuelle) — le signal de confiance
+   revient au collectif, sans donnée personnelle.
+3. **ROADMAP (journal public)** : les membres de la communauté sont
+   désignés par des rôles (« un sonorisateur de la communauté », « un
+   candidat bêta-testeur »...) ; anonymisation rétroactive effectuée le
+   1er décembre 2026.
+4. **Exception assumée : attributions publiées** — les crédits vers des
+   œuvres déjà publiées par leurs auteurs restent (P. Maillot, K. Mitchell,
+   pseudonyme herve8940, oliveval17-max, Mistral) : ce sont des références
+   publiques de travaux existants, pas un fichier de la communauté.
+
+## Premier standard FX validé par un tiers (1er décembre 2026)
+
+- Le sonorisateur de la communauté qui recherchait une **reverb courte et
+  discrète** (vague 2 FX, fin novembre) a appliqué la recette standardisée
+  (Plate, decay 1,2–1,5 s, pre-delay 10–20 ms, filtres 200 Hz/6–7 kHz,
+  retour bas) et **confirme à l'oreille : « c'est parfait »**.
+- **Première validation externe du projet** : circuit
+  standardisation mathématique → oreille d'un tiers → confirmation.
+- La recette deviendra le premier preset FX du dépôt (`reverb-courte-
+  discrete`, vague 2) si le valideur transmet ses valeurs finales affinées
+  à l'oreille — portée par la mention « Validé par un tiers de la
+  communauté InspireAir » (convention CNIL/RGPD ci-dessus).
