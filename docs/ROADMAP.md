@@ -604,3 +604,27 @@ Implémentation : logique pure dans `gui/library.py` (`_band_gain_db`,
 `scan_personal_library`) ; widgets Qt `EqCurveWidget` / `TransferCurveWidget`
 dans `gui/app.py`. Approximation visuelle (réponse polynomiale), pas une
 simulation DSP — suffisant pour le coup d'œil.
+
+## BandPilot : contact direct et interopérabilité (1er décembre 2026)
+
+Suite de la section « BandPilot : projet complémentaire découvert » :
+
+- **Contact direct établi** : échange privé avec le concepteur de BandPilot
+  (pseudonyme herve8940). L'utilisateur a complimenté le projet et indiqué
+  sa table (XR18) ; le concepteur a demandé si les presets InspireAir
+  pouvaient s'intégrer dans BandPilot.
+- **L'utilisateur a référencé BandPilot le premier** dans son git ; le
+  concepteur répondra par un lien réciproque **« quand on sera sûr que
+  c'est totalement fonctionnel »** — même prudence que la nôtre
+  (rien de promu avant validation), bon signe pour la collaboration.
+- **Complémentarité confirmée de part et d'autre** : BandPilot = interface
+  délibérément simple pour piloter le déroulé (balance guidée, retours) ;
+  InspireAir = bibliothèque de tranches de départ, pas de mixage — « le mix
+  se fait grâce à l'humain, InspireAir est juste un guide pour bien
+  démarrer » (formulation de l'utilisateur, à réutiliser).
+- **Interopérabilité à tester après la séance d'écoute** : BandPilot est
+  « full compatible presets Mixing Station et X-Air » ; notre export `.chn`
+  fournit le pont naturel. Test : export des standards certifiés → import
+  BandPilot. Aucun développement avant la certification à l'oreille.
+- **README** : section « Écosystème » ajoutée, avec le lien vers BandPilot
+  et la distinction piloter/fournir des tranches.

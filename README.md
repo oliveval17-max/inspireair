@@ -132,6 +132,18 @@ format de référence XAirSetScene/XAirGetScene (P. Maillot / K. Mitchell) et
 une scène `.scn` authentique — un contrôle grandeur nature contre votre
 console reste recommandé (les presets d'exemple passent `--dry-run`).
 
+## Écosystème
+
+InspireAir ne remplace pas la page blanche, pas l'écoute — et pas les autres
+outils non plus. Un projet complémentaire de la communauté : 
+
+- [BandPilot](https://github.com/herve8940/BandPilot) — pilotage du déroulé de
+  balance (balance guidée, retours par musicien partageables par QR, setlist,
+  rack d'effets). Là où BandPilot **pilote** la balance, InspireAir fournit
+  les **tranches de départ** documentées : le mix, lui, reste une affaire
+  d'oreille humaine. Interopérabilité à tester une fois les standards
+  certifiés (export `.chn` commun).
+
 ## Licence
 
 [MIT](LICENSE)
