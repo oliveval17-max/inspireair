@@ -131,3 +131,17 @@ def test_export_import_roundtrip_strip_form() -> None:
     assert values["gate"]["thr"] == -74.5
     assert values["comp"]["ratio"] == 4.0
     assert values["eq"][3]["type"] == "HShv" and values["eq"][3]["freq"] == 9350.0
+
+
+def test_export_switches_textuels_on_off() -> None:
+    """Correctif interop (retour du concepteur de BandPilot, 1er décembre) :
+    le format strip réel de X-Air Edit écrit les commutateurs gate/dyn en
+    ON/OFF textuel — pas en 0/1 filaire. /eq était déjà correct."""
+    preset = finalize_preset(chn_to_preset_values(CHN_REAL_HIHAT, channel=10))
+    lines = preset_to_chn_lines(preset, 10)
+    gate_line = next(line for line in lines if line.startswith("/gate "))
+    dyn_line = next(line for line in lines if line.startswith("/dyn "))
+    eq_line = next(line for line in lines if line.startswith("/eq "))
+    assert gate_line.split()[1] == "ON", gate_line
+    assert dyn_line.split()[1] == "ON", dyn_line
+    assert eq_line.split()[1] == "ON", eq_line

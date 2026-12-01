@@ -300,14 +300,17 @@ def preset_to_chn_lines(preset: Preset, channel: int) -> list[str]:
         lines.append(f"/config/color {preset.config.color}")
     if preset.gate:
         gate = preset.gate
+        # Correctif interop (retour du concepteur de BandPilot) : X-Air Edit
+        # écrit le commutateur en ON/OFF textuel, pas en 0/1 filaire —
+        # cf. l'export réel certifié (/gate ON GATE ...).
         lines.append(
-            f"/gate {_num(float(gate.on))} GATE {_num(gate.thr)} {_num(gate.range)}"
+            f"/gate {'ON' if gate.on else 'OFF'} GATE {_num(gate.thr)} {_num(gate.range)}"
             f" {_num(gate.attack)} {_num(gate.hold)} {_num(gate.release)} SELF"
         )
     if preset.comp:
         comp = preset.comp
         lines.append(
-            f"/dyn {_num(float(comp.on))} COMP PEAK LOG {_num(comp.thr)} {_num(comp.ratio)}"
+            f"/dyn {'ON' if comp.on else 'OFF'} COMP PEAK LOG {_num(comp.thr)} {_num(comp.ratio)}"
             f" {_num(comp.knee)} {_num(comp.mgain)} {_num(comp.attack)} {_num(comp.hold)}"
             f" {_num(comp.release)} {_num(comp.mix)} SELF OFF"
         )
