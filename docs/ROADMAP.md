@@ -656,3 +656,32 @@ Suite de la section « BandPilot : projet complémentaire découvert » :
   sonorisateur). Les deux projets se rejoignent via le format `.chn`,
   pont d'interopérabilité entre bibliothèque de tranches et application
   de déroulé.
+
+## Interopérabilité .chn : état exact après les premiers échanges (2 décembre 2026)
+
+Précision importante : la validation d'interopérabilité repose sur le
+**message du concepteur de BandPilot** (« Ça fonctionne ») après import de
+notre Kick 22 dans son logiciel. Une capture d'écran BandPilot montrant un
+preset chargé a d'abord été interprétée à tort comme notre preset importé :
+elle montrait en réalité le **fichier `.chn` personnel du concepteur**
+affiché dans son application.
+
+- **Sens InspireAir → BandPilot : validé.** Notre Kick 22 exporté au format
+  strip X-Air Edit a été importé avec succès par le concepteur.
+- **Coquille attrapée par le concepteur** (premier exercice réel du circuit
+  « retours à deux portes ») : l'export écrivait les commutateurs `/gate` et
+  `/dyn` en filaire `0/1` au lieu du `ON/OFF` textuel du strip réel X-Air
+  Edit (`/eq` était déjà correct). Corrigé le jour même, test de régression
+  ajouté, fichier re-exporté et vérifié par aller-retour complet (toutes
+  valeurs identiques, HPF absent par conception).
+- **Sens BandPilot → InspireAir : en test, partiel.** Le concepteur a
+  transmis son `.chn` personnel au **format hiérarchique** (`/preamp/hpon`,
+  `/gate/on`, `/dyn/ratio`…), différent du strip agrégé certifié. Import en
+  test sandbox : **HPF + 4 EQ complets** ; gate/comp **partiellement lus**
+  (mode, range, attack, release ignorés) ; **seuils gate/comp absents de
+  son fichier** (question posée au concepteur : normal ou tronqué ?).
+- **Validation à deux sens : non acquise** — seul le sens sortant est
+  certifié à ce stade.
+- **Lacune modèle identifiée** : le filtre side-chain du gate réel
+  (`/gate/filter`, ex. `ON 5.0 4k52`) n'est pas modélisé dans notre Preset —
+  futur champ possible, à décider à part.
