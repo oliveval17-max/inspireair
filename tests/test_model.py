@@ -64,7 +64,7 @@ def test_gate_sent_last_and_headamp_excluded() -> None:
 
     items = preset_to_osc(sample_preset(), 2)
     addresses = [a for a, _ in items]
-    last_of = lambda base: max(i for i, a in enumerate(addresses) if a.startswith(base))  # noqa: E731
+    last_of = lambda base: max(i for i, a in enumerate(addresses) if a.startswith(base))
     assert last_of("/ch/02/preamp/hp") < last_of("/ch/02/eq/") < last_of("/ch/02/dyn/") < last_of("/ch/02/gate/")
     assert addresses[-1] == "/ch/02/gate/release"
     assert all(not a.startswith("/headamp") for a in addresses)
@@ -148,3 +148,20 @@ def test_eq_q_minimum_console() -> None:
     with pytest.raises(PresetError):
         EqBand(q=0.2).validated()
     EqBand(q=0.3).validated()
+
+
+def test_eq_bande_en_doublon_rejetee() -> None:
+    """Deux bandes du même numéro s'écraseraient silencieusement au push."""
+    with pytest.raises(PresetError, match="doublon"):
+        Preset(
+            instrument="Batterie",
+            element="Caisse claire",
+            style="Rock punchy",
+            eq=[EqBand(band=1), EqBand(band=1, freq=2000.0)],
+        ).validated()
+
+
+def test_describe_ratio_non_entier() -> None:
+    preset = sample_preset()
+    preset.comp.ratio = 1.1
+    assert "ratio 1.1:1" in preset.describe()

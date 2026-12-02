@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional, Protocol
+from typing import Any, Protocol
 
 import yaml
 
@@ -24,15 +24,15 @@ DEFAULT_SNAPSHOT_DIR = Path.home() / ".inspireair" / "snapshots"
 class CapturingClient(Protocol):
     host: str
 
-    def capture(self, channel: int, nodes: Optional[list[str]] = None) -> dict[str, list[Any]]: ...
+    def capture(self, channel: int, nodes: list[str] | None = None) -> dict[str, list[Any]]: ...
 
 
-def undo_path(channel: int, directory: Optional[Path] = None) -> Path:
+def undo_path(channel: int, directory: Path | None = None) -> Path:
     base = Path(directory) if directory else DEFAULT_SNAPSHOT_DIR
     return base / f"undo-ch{channel:02d}.yaml"
 
 
-def capture_snapshot(client: CapturingClient, channel: int, directory: Optional[Path] = None) -> Path:
+def capture_snapshot(client: CapturingClient, channel: int, directory: Path | None = None) -> Path:
     """Capture l'état courant du canal et l'écrit dans le fichier undo."""
     replies = client.capture(channel)
     values = snapshot_to_preset_values(replies, channel_prefix(channel), include_eq_on=True)
@@ -55,7 +55,7 @@ def load_snapshot(path: Path) -> dict[str, Any]:
     return payload
 
 
-def restore_items(path: Path, channel: Optional[int] = None) -> list[OscItem]:
+def restore_items(path: Path, channel: int | None = None) -> list[OscItem]:
     """Construit la liste OSC pour rejouer le snapshot (gate en dernier)."""
     payload = load_snapshot(path)
     ch = int(channel if channel is not None else payload.get("channel", 0))
@@ -104,7 +104,7 @@ def compare_preset(
     preset: Preset,
     replies: dict[str, list[Any]],
     channel: int,
-    blocks: Optional[set[str]] = None,
+    blocks: set[str] | None = None,
 ) -> list[str]:
     """Écarts entre ce que le preset enverrait et l'état capturé de la console.
 

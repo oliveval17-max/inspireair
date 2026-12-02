@@ -5,8 +5,8 @@ et aller-retour encode/decode quantifié.
 import pytest
 
 from inspireair.codecs import decode_value, encode_value
-from inspireair.oscmap import preset_to_osc
 from inspireair.model import Comp, EqBand, Gate, Hpf, Preset
+from inspireair.oscmap import preset_to_osc
 
 
 def test_known_wire_pairs() -> None:
@@ -91,3 +91,10 @@ def test_eq_type_is_case_insensitive() -> None:
     assert encode_value("eq", "type", "VEQ4") == 3
     with pytest.raises(Exception, match="type EQ inconnu"):
         encode_value("eq", "type", "Bogus")
+
+
+def test_ratio_decode_hors_plage_borne() -> None:
+    """Un wire hors 0..11 (console boguée, snapshot corrompu) est borné,
+    pas IndexError."""
+    assert decode_value("dyn", "ratio", 99) == 100.0
+    assert decode_value("dyn", "ratio", -3) == 1.1

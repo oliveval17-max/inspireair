@@ -9,18 +9,28 @@ inspireair/
 │   ├── schema/            schéma JSON (validation des fichiers de preset)
 │   ├── taxonomy.py        sections / éléments / variantes / facettes
 │   ├── oscmap.py          preset -> adresses OSC X-Air (ordre : gate en dernier)
+│   ├── codecs.py          grandeurs réelles <-> valeurs filaires 0..1
 │   ├── client.py          client UDP (push, grab, ping /info)
 │   ├── storage.py         lecture/écriture JSON+YAML, validation par schéma
+│   ├── snapshot.py        snapshot undo, restauration, comparaison
+│   ├── kit.py             kits multi-canaux (canal -> preset)
 │   ├── xae_import.py      import/export .chn/.scn X-Air Edit
-│   └── cli.py             interface en ligne de commande
-│                          (show / validate / push / grab / import / export)
-├── presets/               la bibliothèque, en YAML lisible et versionnable
+│   ├── cli.py             interface en ligne de commande
+│   │                      (show / validate / push / grab / import / export /
+│   │                       undo / compare / kit)
+│   ├── gui/               interface PySide6 (app.py, logique pure dans library.py)
+│   ├── presets/           la bibliothèque, en YAML lisible et versionnable
+│   │                      (embarquée dans le paquet : dispo après pip install)
+│   ├── kits/              exemples de kits multi-canaux
+│   └── assets/branding/   icônes officielles (GUI, filigrane)
 ├── docs/                  cette documentation
 └── tests/
 ```
 
-La GUI catalogue (Tauri, PyQt ou Gtk — à choisir) s'appuiera uniquement sur le
-noyau : c'est le même objet `Preset` que lit le CLI et que pousse le client OSC.
+La GUI (PySide6, LGPL — décision actée, voir `gui/__init__.py`) s'appuie
+uniquement sur le noyau : c'est le même objet `Preset` que lit le CLI et que
+poussera le client OSC. La logique pure (scan de bibliothèque, courbes,
+formatage) vit dans `gui/library.py`, sans dépendance Qt, testable partout.
 
 ## Règles d'architecture arrêtées en conception
 
@@ -132,5 +142,5 @@ réelle. La liste des ratios est 0-based (wire 7 = 5.0), confirmé par
   exportés (hors modèle de preset, v1).
 - Adresses OSC à re-vérifier empiriquement contre le firmware de la console
   (protocole non officiel ; cartographie communautaire de référence).
-- Le mode « Kit complet » (de nombreuses tranches en un envoi) attend
-  l'interface : `push` s'applique à un canal à la fois pour l'instant.
+- Le mode « Kit complet » existe en CLI (`inspireair kit`, undo par canal) ;
+  le push et l'undo depuis la GUI attendent la connexion console (milestone 2).

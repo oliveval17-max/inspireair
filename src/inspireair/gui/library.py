@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import math
 import os
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -22,9 +23,11 @@ SECTIONS = [
     "Divers",
 ]
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-ICON_PATH = REPO_ROOT / "assets" / "branding" / "inspireair-icon.png"
-PRESETS_ROOT = REPO_ROOT / "presets"
+# Bibliothèque, kits et icône vivent dans le paquet : mêmes chemins en
+# checkout dev (src/inspireair) qu'après un pip install (site-packages).
+PACKAGE_ROOT = Path(__file__).resolve().parents[1]
+ICON_PATH = PACKAGE_ROOT / "assets" / "branding" / "inspireair-icon.png"
+PRESETS_ROOT = PACKAGE_ROOT / "presets"
 
 
 def _card_sort_key(path: Path) -> tuple[int, int, str]:
@@ -50,7 +53,8 @@ def scan_library(root: Path = PRESETS_ROOT) -> dict[str, list[tuple[Path, Any]]]
     for path in sorted(paths, key=_card_sort_key):
         try:
             preset = load_preset(path)
-        except Exception:
+        except Exception as exc:  # noqa: BLE001 — tout preset illisible est écarté, avec avertissement
+            print(f"preset ignoré ({path}) : {exc}", file=sys.stderr)
             continue
         library.setdefault(preset.instrument, []).append((path, preset))
     return library

@@ -19,11 +19,11 @@ eq f 0.265 -> 124.7 Hz, eq q 0.464789 -> ~2.0.
 from __future__ import annotations
 
 import math
-from typing import Callable, Union
+from collections.abc import Callable
 
-from .model import COMP_RATIOS, EQ_TYPES, EQ_TYPE_ALIASES, PresetError
+from .model import COMP_RATIOS, EQ_TYPE_ALIASES, EQ_TYPES, PresetError
 
-CodecValue = Union[float, int, str]
+CodecValue = float | int | str
 
 LN_1000 = 6.907755278982137          # ln(20000/20)
 LN_HPF = 2.995732273553991           # ln(400/20)
@@ -71,7 +71,8 @@ def _ratio_encode(value: float) -> int:
 
 
 def _ratio_decode(wire: float) -> float:
-    return COMP_RATIOS[int(round(wire))]
+    index = min(max(round(wire), 0), len(COMP_RATIOS) - 1)
+    return COMP_RATIOS[index]
 
 
 def _eq_type_encode(value: CodecValue) -> int:
@@ -84,7 +85,7 @@ def _eq_type_encode(value: CodecValue) -> int:
 
 
 def _eq_type_decode(wire: float) -> str:
-    return EQ_TYPES[int(round(wire))]
+    return EQ_TYPES[round(wire)]
 
 
 def _hpf_encode(value: float) -> float:

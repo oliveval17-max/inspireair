@@ -25,7 +25,7 @@ from __future__ import annotations
 import re
 import shlex
 from dataclasses import asdict, replace
-from typing import Any, Optional
+from typing import Any
 
 from .model import Comp, Gate, Hpf, Preset
 
@@ -89,7 +89,7 @@ def _is_number(raw: str) -> bool:
         return False
 
 
-def _channel_of(address: str, channel: int) -> Optional[str]:
+def _channel_of(address: str, channel: int) -> str | None:
     match = CHANNEL_RE.match(address)
     if not match:
         return None
@@ -321,5 +321,5 @@ def preset_to_chn_lines(preset: Preset, channel: int) -> list[str]:
     return lines
 
 
-def rename_element(preset: Preset, element: str, instrument: Optional[str] = None) -> Preset:
+def rename_element(preset: Preset, element: str, instrument: str | None = None) -> Preset:
     return replace(preset, element=element, instrument=instrument or preset.instrument)

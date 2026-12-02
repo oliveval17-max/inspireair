@@ -32,8 +32,16 @@ inspireair-gui = "inspireair.gui.app:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools]
+include-package-data = true
+
 [tool.setuptools.package-data]
-inspireair = ["schema/*.json"]
+inspireair = [
+  "schema/*.json",
+  "presets/**/*.yaml",
+  "kits/*.yaml",
+  "assets/branding/*",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

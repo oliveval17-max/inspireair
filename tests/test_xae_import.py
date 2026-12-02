@@ -1,4 +1,3 @@
-from inspireair.model import Preset
 from inspireair.xae_import import chn_to_preset_values, finalize_preset, preset_to_chn_lines
 
 CHN_SAMPLE = """
@@ -162,7 +161,7 @@ def test_xr_float_notation_k_decimales_variables() -> None:
 def test_import_produit_un_fichier_valide(tmp_path):
     """Le preset importé, sauvegardé puis revalidé par le schéma, ne doit pas
     échouer sur des blocs absents sérialisés en null."""
-    from inspireair.storage import schema_errors, save_preset
+    from inspireair.storage import save_preset, schema_errors
 
     preset = finalize_preset(chn_to_preset_values(CHN_SAMPLE, channel=3))
     out = save_preset(preset, tmp_path / "importe.yaml")

@@ -10,7 +10,7 @@ import os
 import pytest
 
 # --- Logique pure (sans Qt) -------------------------------------------------
-from inspireair.gui.library import (  # noqa: E402
+from inspireair.gui.library import (
     ICON_PATH,
     SECTIONS,
     format_freq,
@@ -85,7 +85,7 @@ def test_mode_pro_donnees_brutes():
     """Mode Pro : valeurs brutes sans explications, conformes au YAML."""
     from inspireair.gui.library import format_raw_processing
 
-    path, preset = scan_library()["Batterie"][0]
+    _path, preset = scan_library()["Batterie"][0]
     lines = format_raw_processing(preset)
     assert lines and all(isinstance(line, str) for line in lines)
     joined = "\n".join(lines)
@@ -122,9 +122,9 @@ def test_preset_title_avec_config():
 # --- Fenêtre Qt (skippée sans PySide6 / sans libGL) --------------------------
 try:
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    from PySide6.QtWidgets import QApplication  # noqa: E402,F401
+    from PySide6.QtWidgets import QApplication
 
-    from inspireair.gui.app import InspireAirWindow  # noqa: E402
+    from inspireair.gui.app import InspireAirWindow
 
     _QT_DISPONIBLE = True
 except ImportError:
@@ -135,7 +135,7 @@ pytestmark_qt = pytest.mark.skipif(not _QT_DISPONIBLE, reason="PySide6 indisponi
 
 @pytest.fixture(scope="module")
 def window():
-    app = QApplication.instance() or QApplication([])
+    QApplication.instance() or QApplication([])
     return InspireAirWindow()
 
 
@@ -346,7 +346,6 @@ def test_courbe_eq_calculée():
     assert len(points) == 64
     freqs = [f for f, _ in points]
     assert freqs[0] == 20.0 and abs(freqs[-1] - 20000.0) < 1.0  # log 20 Hz → 20 kHz
-    gains = dict()  # proximité par index
     by_f = points
     # à ~40 Hz (sous la coupure HPF à 100 Hz) : nettement atténué
     g40 = min((g for f, g in by_f if 35 <= f <= 45), default=None)
@@ -358,8 +357,8 @@ def test_courbe_eq_calculée():
 
 def test_courbe_compresseur():
     """Transfert comp : unité sous seuil, pente 1/ratio au-dessus, makeup."""
-    from inspireair.model import Comp
     from inspireair.gui.library import comp_curve_points
+    from inspireair.model import Comp
 
     comp = Comp(on=True, thr=-18.0, ratio=3.0, knee=2.0, mgain=2.0)
     pts = dict(comp_curve_points(comp))
@@ -369,8 +368,8 @@ def test_courbe_compresseur():
 
 def test_courbe_gate():
     """Couloir du gate : fermé = entrée − plage, ouvert = 1:1."""
-    from inspireair.model import Gate
     from inspireair.gui.library import gate_curve_points
+    from inspireair.model import Gate
 
     gate = Gate(on=True, thr=-28.0, range=18.0)
     pts = dict(gate_curve_points(gate))

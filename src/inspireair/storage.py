@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import yaml
 from jsonschema import Draft202012Validator
@@ -22,7 +22,7 @@ def load_raw(path: str | Path) -> dict[str, Any]:
     else:
         data = json.loads(text)
     if not isinstance(data, dict):
-        raise ValueError(f"{path} : contenu de preset invalide (objet attendu)")
+        raise TypeError(f"{path} : contenu de preset invalide (objet attendu)")
     return data
 
 
@@ -53,7 +53,7 @@ def _validator() -> Draft202012Validator:
     return Draft202012Validator(schema)
 
 
-def schema_errors(path: str | Path, data: Optional[dict[str, Any]] = None) -> list[str]:
+def schema_errors(path: str | Path, data: dict[str, Any] | None = None) -> list[str]:
     """Renvoie les erreurs de schéma (liste vide si le preset est valide)."""
     if data is None:
         data = load_raw(path)

@@ -23,9 +23,15 @@ def load_kit(path: Path) -> list[tuple[int, Preset]]:
     base = Path(path).parent
     plan: list[tuple[int, Preset]] = []
     for entry in data["entries"]:
-        channel = int(entry["channel"])
+        try:
+            channel = int(entry["channel"])
+            preset_path = str(entry["preset"])
+        except (KeyError, TypeError):
+            raise ValueError(
+                f"entrée kit invalide (clés 'channel' et 'preset' attendues) dans {path}"
+            ) from None
         if not 1 <= channel <= 18:
             raise ValueError(f"canal {channel} hors plage 1-18 dans {path}")
-        preset = load_preset(base / str(entry["preset"]))
+        preset = load_preset(base / preset_path)
         plan.append((channel, preset))
     return plan
