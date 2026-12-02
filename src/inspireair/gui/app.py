@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from inspireair import __version__
 from inspireair.gui.library import (
     EQ_DISPLAY_RANGE,
     F_MAX,
@@ -771,7 +772,7 @@ class InspireAirWindow(QMainWindow):
         )
         self.mode_button.clicked.connect(self.toggle_mode)
         bar.addPermanentWidget(self.mode_button)
-        bar.addPermanentWidget(QLabel("InspireAir 0.1.0"))
+        bar.addPermanentWidget(QLabel(f"InspireAir {__version__}"))
 
     # --- Bascule Novice / Pro (milestone 1.2, validée) ----------------------
     def toggle_mode(self) -> None:
