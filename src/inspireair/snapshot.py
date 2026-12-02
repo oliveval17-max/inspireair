@@ -35,7 +35,7 @@ def undo_path(channel: int, directory: Optional[Path] = None) -> Path:
 def capture_snapshot(client: CapturingClient, channel: int, directory: Optional[Path] = None) -> Path:
     """Capture l'état courant du canal et l'écrit dans le fichier undo."""
     replies = client.capture(channel)
-    values = snapshot_to_preset_values(replies, channel_prefix(channel))
+    values = snapshot_to_preset_values(replies, channel_prefix(channel), include_eq_on=True)
     payload = {
         "channel": channel,
         "host": client.host,
@@ -69,7 +69,12 @@ def restore_items(path: Path, channel: Optional[int] = None) -> list[OscItem]:
             **payload["values"],
         }
     ).validated()
-    return preset_to_osc(preset, ch)
+    items = preset_to_osc(preset, ch)
+    eq_on = payload["values"].get("eq_on")
+    if eq_on is False:
+        eq_on_address = f"{channel_prefix(ch)}/eq/on"
+        items = [(address, 0 if address == eq_on_address else value) for address, value in items]
+    return items
 
 
 def capture_leaf_values(replies: dict[str, list[Any]], prefix: str) -> dict[str, Any]:

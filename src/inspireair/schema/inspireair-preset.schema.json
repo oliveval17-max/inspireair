@@ -59,7 +59,7 @@
           },
           "freq": { "type": "number", "minimum": 20, "maximum": 20000 },
           "gain": { "type": "number", "minimum": -15, "maximum": 15 },
-          "q": { "type": "number", "minimum": 0.1, "maximum": 10 }
+          "q": { "type": "number", "minimum": 0.3, "maximum": 10 }
         }
       }
     },

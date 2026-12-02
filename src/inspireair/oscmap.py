@@ -113,13 +113,17 @@ def capture_nodes(channel: int) -> list[str]:
     return nodes
 
 
-def snapshot_to_preset_values(replies: dict[str, list[Any]], prefix: str) -> dict[str, Any]:
+def snapshot_to_preset_values(
+    replies: dict[str, list[Any]], prefix: str, include_eq_on: bool = False
+) -> dict[str, Any]:
     """Décode les réponses de nœud (listes positionnelles) en dictionnaire de preset.
 
     - le « trim » du preamp (position 1) est volontairement ignoré : c'est le
       gain d'entrée, jamais aspiré ni repoussé par InspireAir ;
     - le mode du gate, sa clef (keysrc), et les champs sources de config sont
-      capturés à titre informatif mais n'entrent pas dans le preset.
+      capturés à titre informatif mais n'entrent pas dans le preset ;
+    - l'état ON/OFF global de l'EQ (eq_on) n'entre pas dans un preset mais
+      peut être demandé (include_eq_on) pour la fidélité du snapshot undo.
     """
     preset_values: dict[str, Any] = {}
     eq_bands: list[dict[str, Any]] = []
@@ -194,8 +198,8 @@ def snapshot_to_preset_values(replies: dict[str, list[Any]], prefix: str) -> dic
             )
             preset_values["comp"] = comp
         elif rel == "eq":
-            preset_values["eq_on"] = bool(entry.get("on", False))
+            if include_eq_on:
+                preset_values["eq_on"] = bool(entry.get("on", False))
     if eq_bands:
         preset_values["eq"] = sorted(eq_bands, key=lambda b: b["band"])
-    preset_values.pop("eq_on", None)
     return preset_values

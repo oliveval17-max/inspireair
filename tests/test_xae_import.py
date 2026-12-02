@@ -145,3 +145,26 @@ def test_export_switches_textuels_on_off() -> None:
     assert gate_line.split()[1] == "ON", gate_line
     assert dyn_line.split()[1] == "ON", dyn_line
     assert eq_line.split()[1] == "ON", eq_line
+
+
+def test_xr_float_notation_k_decimales_variables() -> None:
+    """La notation k est décimale : les chiffres après k sont la fraction
+    (1k6 = 1600 Hz, 4k5 = 4500 Hz, 4k52 = 4520 Hz, 9k35 = 9350 Hz)."""
+    from inspireair.xae_import import _xr_float
+
+    assert _xr_float("1k6") == 1600.0
+    assert _xr_float("4k5") == 4500.0
+    assert _xr_float("4k52") == 4520.0
+    assert _xr_float("9k35") == 9350.0
+    assert _xr_float("4k") == 4000.0
+
+
+def test_import_produit_un_fichier_valide(tmp_path):
+    """Le preset importé, sauvegardé puis revalidé par le schéma, ne doit pas
+    échouer sur des blocs absents sérialisés en null."""
+    from inspireair.storage import schema_errors, save_preset
+
+    preset = finalize_preset(chn_to_preset_values(CHN_SAMPLE, channel=3))
+    out = save_preset(preset, tmp_path / "importe.yaml")
+    assert schema_errors(out) == []
+    assert "gate:" not in out.read_text(encoding="utf-8") or "gate: null" not in out.read_text(encoding="utf-8")
