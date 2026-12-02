@@ -32,6 +32,10 @@ pip install .
 inspireair --help
 ```
 
+La bibliothèque de presets, les exemples de kits et l'icône sont embarqués
+dans le paquet : l'interface graphique fonctionne aussi hors dépôt, et vos
+propres tranches restent dans `~/.local/share/inspireair/` (« Mes tranches »).
+
 ## Interface graphique (aperçu développeur)
 
 La fenêtre InspireAir (PySide6, LGPL) : fenêtre unique à vues empilées,
@@ -48,17 +52,17 @@ inspireair-gui
 ## Usage CLI
 
 ```bash
-inspireair show presets/batterie/grosse-caisse-micro-unique-funk-sec.yaml
-inspireair validate presets/voix/lead-femme-rock-punchy.yaml
-inspireair push presets/batterie/caisse-claire-top-rock-punchy.yaml \
+inspireair show src/inspireair/presets/batterie/grosse-caisse-micro-unique-funk-sec.yaml
+inspireair validate src/inspireair/presets/voix/lead-femme-rock-punchy.yaml
+inspireair push src/inspireair/presets/batterie/caisse-claire-top-rock-punchy.yaml \
     --host 192.168.1.100 --channel 2 --blocks hpf,eq,comp,gate
 inspireair grab --host 192.168.1.100 --channel 2 -o ma-balance.yaml \
     --instrument Batterie --element "Caisse claire" --style "Rock punchy"
 inspireair import scene.xchn -o scene-importee.yaml
 inspireair undo --host 192.168.1.100 --channel 2
-inspireair compare presets/batterie/caisse-claire-top-rock-punchy.yaml \
+inspireair compare src/inspireair/presets/batterie/caisse-claire-top-rock-punchy.yaml \
     --host 192.168.1.100 --channel 2
-inspireair kit kits/exemple-kit-batterie.yaml --host 192.168.1.100
+inspireair kit src/inspireair/kits/exemple-kit-batterie.yaml --host 192.168.1.100
 ```
 
 - `push` : applique un preset sur un canal (ordre d'envoi garanti :

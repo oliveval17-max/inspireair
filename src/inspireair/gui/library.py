@@ -23,9 +23,11 @@ SECTIONS = [
     "Divers",
 ]
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-ICON_PATH = REPO_ROOT / "assets" / "branding" / "inspireair-icon.png"
-PRESETS_ROOT = REPO_ROOT / "presets"
+# Bibliothèque, kits et icône vivent dans le paquet : mêmes chemins en
+# checkout dev (src/inspireair) qu'après un pip install (site-packages).
+PACKAGE_ROOT = Path(__file__).resolve().parents[1]
+ICON_PATH = PACKAGE_ROOT / "assets" / "branding" / "inspireair-icon.png"
+PRESETS_ROOT = PACKAGE_ROOT / "presets"
 
 
 def _card_sort_key(path: Path) -> tuple[int, int, str]:

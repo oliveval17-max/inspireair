@@ -18,8 +18,11 @@ inspireair/
 │   ├── cli.py             interface en ligne de commande
 │   │                      (show / validate / push / grab / import / export /
 │   │                       undo / compare / kit)
-│   └── gui/               interface PySide6 (app.py, logique pure dans library.py)
-├── presets/               la bibliothèque, en YAML lisible et versionnable
+│   ├── gui/               interface PySide6 (app.py, logique pure dans library.py)
+│   ├── presets/           la bibliothèque, en YAML lisible et versionnable
+│   │                      (embarquée dans le paquet : dispo après pip install)
+│   ├── kits/              exemples de kits multi-canaux
+│   └── assets/branding/   icônes officielles (GUI, filigrane)
 ├── docs/                  cette documentation
 └── tests/
 ```

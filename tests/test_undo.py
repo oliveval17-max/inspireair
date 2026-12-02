@@ -89,7 +89,7 @@ def test_compare_respecte_les_blocs_demandes() -> None:
 
 
 def test_load_kit_plan(tmp_path: Path) -> None:
-    preset_path = Path(__file__).resolve().parents[1] / "presets" / "batterie"
+    preset_path = Path(__file__).resolve().parents[1] / "src" / "inspireair" / "presets" / "batterie"
     source = next(preset_path.glob("grosse-caisse-*.yaml"))
     kit_file = tmp_path / "kit.yaml"
     kit_file.write_text(

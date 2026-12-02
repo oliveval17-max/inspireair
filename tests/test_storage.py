@@ -4,7 +4,7 @@ import pytest
 
 from inspireair.storage import load_preset, save_preset, schema_errors
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1] / "src" / "inspireair"
 
 
 @pytest.mark.parametrize(
