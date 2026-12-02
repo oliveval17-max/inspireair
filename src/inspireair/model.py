@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict, dataclass, replace
-from typing import Any, Optional
+from typing import Any
 
 BLOCKS = ("config", "hpf", "eq", "comp", "gate")
 
@@ -45,10 +45,10 @@ class Hpf:
     freq: float = 100.0
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "Hpf":
+    def from_dict(cls, data: dict[str, Any]) -> Hpf:
         return cls(on=bool(data.get("on", True)), freq=float(data.get("freq", 100.0)))
 
-    def validated(self) -> "Hpf":
+    def validated(self) -> Hpf:
         _check("hpf.freq", self.freq, 20.0, 400.0)
         return self
 
@@ -63,7 +63,7 @@ class Gate:
     release: float = 120.0
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "Gate":
+    def from_dict(cls, data: dict[str, Any]) -> Gate:
         return cls(
             on=bool(data.get("on", True)),
             thr=float(data.get("thr", -28.0)),
@@ -73,7 +73,7 @@ class Gate:
             release=float(data.get("release", 120.0)),
         )
 
-    def validated(self) -> "Gate":
+    def validated(self) -> Gate:
         _check("gate.thr", self.thr, -80.0, 0.0)
         _check("gate.range", self.range, 3.0, 60.0)
         _check("gate.attack", self.attack, 0.0, 120.0)
@@ -91,7 +91,7 @@ class EqBand:
     q: float = 1.0
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "EqBand":
+    def from_dict(cls, data: dict[str, Any]) -> EqBand:
         return cls(
             band=int(data.get("band", 1)),
             type=str(data.get("type", "PEQ")),
@@ -100,7 +100,7 @@ class EqBand:
             q=float(data.get("q", 1.0)),
         )
 
-    def validated(self) -> "EqBand":
+    def validated(self) -> EqBand:
         self.type = EQ_TYPE_ALIASES.get(self.type, self.type)
         if self.band not in (1, 2, 3, 4):
             raise PresetError(f"eq.band = {self.band} invalide (attendu 1 à 4)")
@@ -125,7 +125,7 @@ class Comp:
     mix: float = 100.0
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "Comp":
+    def from_dict(cls, data: dict[str, Any]) -> Comp:
         return cls(
             on=bool(data.get("on", True)),
             thr=float(data.get("thr", -16.0)),
@@ -138,7 +138,7 @@ class Comp:
             mix=float(data.get("mix", data.get("wdm", 100.0))),
         )
 
-    def validated(self) -> "Comp":
+    def validated(self) -> Comp:
         _check("comp.thr", self.thr, -60.0, 0.0)
         if not any(abs(self.ratio - allowed) < 0.01 for allowed in COMP_RATIOS):
             raise PresetError(
@@ -162,13 +162,13 @@ class ChannelConfig:
     color: int = 0
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ChannelConfig":
+    def from_dict(cls, data: dict[str, Any]) -> ChannelConfig:
         return cls(
             name=str(data.get("name", "")),
             color=int(data.get("color", 0)),
         )
 
-    def validated(self) -> "ChannelConfig":
+    def validated(self) -> ChannelConfig:
         if len(self.name) > 12:
             raise PresetError("config.name trop long (12 caractères maximum)")
         _check("config.color", self.color, 0, 15)
@@ -180,22 +180,22 @@ class Preset:
     instrument: str
     element: str
     style: str
-    variant: Optional[str] = None
-    tessiture: Optional[str] = None
-    notes: Optional[str] = None
-    author: Optional[str] = None
+    variant: str | None = None
+    tessiture: str | None = None
+    notes: str | None = None
+    author: str | None = None
     version: str = "1"
-    config: Optional[ChannelConfig] = None
-    hpf: Optional[Hpf] = None
-    gate: Optional[Gate] = None
-    eq: Optional[list[EqBand]] = None
-    comp: Optional[Comp] = None
+    config: ChannelConfig | None = None
+    hpf: Hpf | None = None
+    gate: Gate | None = None
+    eq: list[EqBand] | None = None
+    comp: Comp | None = None
 
     def blocks(self) -> set[str]:
         return {name for name in BLOCKS if getattr(self, name)}
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "Preset":
+    def from_dict(cls, data: dict[str, Any]) -> Preset:
         try:
             instrument = str(data["instrument"])
             element = str(data["element"])
@@ -225,7 +225,7 @@ class Preset:
     def to_json(self, indent: int = 2) -> str:
         return json.dumps(self.to_dict(), ensure_ascii=False, indent=indent)
 
-    def validated(self) -> "Preset":
+    def validated(self) -> Preset:
         if self.tessiture is not None and self.tessiture not in TESSITURES:
             raise PresetError(f"tessiture = {self.tessiture!r} invalide, attendu parmi {TESSITURES}")
         for attr, obj_name in (("config", "config"), ("hpf", "hpf"), ("gate", "gate"), ("comp", "comp")):
@@ -234,9 +234,12 @@ class Preset:
                 obj.validated()
         if self.eq:
             self.eq = [b.validated() for b in self.eq]
+            band_numbers = [b.band for b in self.eq]
+            if len(set(band_numbers)) != len(band_numbers):
+                raise PresetError("eq : numéro de bande en doublon (bandes 1 à 4)")
         return self
 
-    def keep_blocks(self, blocks: Optional[set[str]]) -> "Preset":
+    def keep_blocks(self, blocks: set[str] | None) -> Preset:
         """Renvoie une copie ne contenant que les blocs demandés (aucun = tout garder)."""
         if not blocks:
             return self
@@ -268,7 +271,7 @@ class Preset:
         if self.comp is not None:
             parts.append(
                 f"Compresse les passages trop forts (seuil {self.comp.thr:.0f} dB, "
-                f"ratio {self.comp.ratio:.0f}:1) et les équilibre"
+                f"ratio {self.comp.ratio:g}:1) et les équilibre"
                 + (f" avec +{self.comp.mgain:.0f} dB de compensation" if self.comp.mgain > 0 else "")
                 + "."
             )

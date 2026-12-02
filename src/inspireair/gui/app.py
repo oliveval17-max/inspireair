@@ -12,7 +12,6 @@ import math
 import sys
 from functools import partial
 from pathlib import Path
-from typing import Optional
 
 from PySide6.QtCore import QPointF, QRectF, QSettings, Qt
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPixmap, QPolygonF
@@ -24,8 +23,8 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QMainWindow,
-    QScrollArea,
     QPushButton,
+    QScrollArea,
     QSizePolicy,
     QStackedWidget,
     QStatusBar,
@@ -43,15 +42,19 @@ from inspireair.gui.library import (
     display_path,
     eq_curve_db,
     format_freq,
-    format_raw_processing,
     format_ratio,
+    format_raw_processing,
     gate_curve_points,
     other_mode,
     personal_root,
-    preset_title as _preset_title,
-    scan_library as _scan_library,
     scan_personal_library,
     watermark_side,
+)
+from inspireair.gui.library import (
+    preset_title as _preset_title,
+)
+from inspireair.gui.library import (
+    scan_library as _scan_library,
 )
 
 # --- Palette de référence (issue de l'icône baptisée, ROADMAP) -------------
@@ -64,19 +67,6 @@ TEXT = "#e8f0fa"
 MUTED = "#8aa0b8"
 AZUR = "#0ea5e9"
 AZUR_LIGHT = "#67e8f9"
-
-# --- Taxonomie affichée dans le panneau latéral ----------------------------
-SECTIONS = [
-    "Batterie",
-    "Percussions",
-    "Guitares",
-    "Claviers",
-    "Cuivres & Vents",
-    "Voix",
-    "Divers",
-]
-
-REPO_ROOT = Path(__file__).resolve().parents[3]
 
 DARK_QSS = f"""
 QMainWindow, QWidget {{ background-color: {BG_MID}; color: {TEXT}; }}
@@ -131,7 +121,7 @@ QPushButton#MesTranches:hover {{ border-color: {AZUR}; }}
 """
 
 
-def _icon_pixmap() -> Optional[QPixmap]:
+def _icon_pixmap() -> QPixmap | None:
     """Le filigrane : l'icône baptisée, transparence ≤ 8 % (mesuré : 7 %)."""
     if not ICON_PATH.exists():
         return None
@@ -141,11 +131,11 @@ def _icon_pixmap() -> Optional[QPixmap]:
 class WatermarkPage(QWidget):
     """Une vue empilée avec le logo en filigrane discret en fond d'image."""
 
-    def __init__(self, parent: Optional[QWidget] = None) -> None:
+    def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._pixmap = _icon_pixmap()
 
-    def paintEvent(self, event) -> None:  # noqa: N802 (API Qt)
+    def paintEvent(self, event) -> None:
         super().paintEvent(event)
         if self._pixmap is None or self._pixmap.isNull():
             return
@@ -178,7 +168,7 @@ class EqCurveWidget(QWidget):
         self._big = big
         self.setFixedSize(width, height)
 
-    def paintEvent(self, event) -> None:  # noqa: N802 (API Qt)
+    def paintEvent(self, event) -> None:
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         w, h = self.width(), self.height()
@@ -237,7 +227,7 @@ class TransferCurveWidget(QWidget):
         self._color = color
         self.setFixedSize(width, height)
 
-    def paintEvent(self, event) -> None:  # noqa: N802 (API Qt)
+    def paintEvent(self, event) -> None:
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         w, h = self.width(), self.height()
@@ -286,7 +276,7 @@ class PresetCard(QFrame):
     """Une carte de preset, cliquable — pas d'icône, texte sobre (acté)."""
 
     def __init__(self, title: str, subtitle: str, notes: str, on_click,
-                 curve_widget: Optional[QWidget] = None) -> None:
+                 curve_widget: QWidget | None = None) -> None:
         super().__init__()
         self.setObjectName("Card")
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -323,7 +313,7 @@ class PresetCard(QFrame):
             layout.addLayout(row)
         self._on_click = on_click
 
-    def mouseReleaseEvent(self, event) -> None:  # noqa: N802 (API Qt)
+    def mouseReleaseEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
             self._on_click()
 
@@ -479,9 +469,10 @@ class InspireAirWindow(QMainWindow):
         curve = None
         if preset.eq or (preset.hpf is not None and preset.hpf.on):
             curve = EqCurveWidget(preset)
+        title = _preset_title(path, preset)
         return PresetCard(
-            _preset_title(path, preset), subtitle, notes,
-            lambda p=path, pr=preset, t=_preset_title(path, preset): self.open_detail(section, p, pr, t),
+            title, subtitle, notes,
+            lambda p=path, pr=preset, t=title: self.open_detail(section, p, pr, t),
             curve_widget=curve,
         )
 
@@ -816,11 +807,7 @@ class QPushButtonBig(QPushButton):
         self.setEnabled(False)  # milestone 2 : connexion console
 
 
-def format_ratio(ratio: float) -> str:
-    return f"{ratio:g}:1"
-
-
-def main(argv: Optional[list[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     app = QApplication(argv if argv is not None else sys.argv)
     app.setApplicationName("InspireAir")
     if ICON_PATH.exists():

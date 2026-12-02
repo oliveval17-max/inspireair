@@ -48,7 +48,7 @@ inspireair-gui
 ## Usage CLI
 
 ```bash
-inspireair show presets/batterie/grosse-caisse-micro-unique/funk-sec.yaml
+inspireair show presets/batterie/grosse-caisse-micro-unique-funk-sec.yaml
 inspireair validate presets/voix/lead-femme-rock-punchy.yaml
 inspireair push presets/batterie/caisse-claire-top-rock-punchy.yaml \
     --host 192.168.1.100 --channel 2 --blocks hpf,eq,comp,gate

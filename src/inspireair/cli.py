@@ -289,7 +289,7 @@ def main(argv: list[str] | None = None) -> int:
     except XAirError as exc:
         print(f"Erreur console : {exc}", file=sys.stderr)
         return 1
-    except (json.JSONDecodeError, ValueError) as exc:
+    except (json.JSONDecodeError, TypeError, ValueError) as exc:
         print(f"Fichier illisible : {exc}", file=sys.stderr)
         return 1
 

@@ -1,9 +1,10 @@
 """Client OSC X-Air : push ordonné et capture de tranche par nœuds.
 
 Le port OSC officieux de la famille X-Air est 10024 (UDP), sans authentification.
-La console répond à l'IP/port source de la requête : la capture utilise donc un
-unique socket brut pour émettre et recevoir. Les réponses de nœud arrivent en
-liste positionnelle (décodée par oscmap.snapshot_to_preset_values).
+La console répond à l'IP/port source de la requête : chaque interrogation de
+nœud utilise donc un socket brut dédié, créé et fermé par `_query`. Les
+réponses de nœud arrivent en liste positionnelle (décodée par
+oscmap.snapshot_to_preset_values).
 """
 
 from __future__ import annotations
@@ -11,7 +12,7 @@ from __future__ import annotations
 import time
 from socket import AF_INET, SO_RCVTIMEO, SOCK_DGRAM, SOL_SOCKET, socket
 from struct import pack
-from typing import Any, Optional
+from typing import Any
 
 from pythonosc.osc_message_builder import OscMessageBuilder
 from pythonosc.osc_packet import OscPacket
@@ -61,7 +62,7 @@ class XAirClient:
         except XAirError:
             return False
 
-    def capture(self, channel: int, nodes: Optional[list[str]] = None) -> dict[str, list[Any]]:
+    def capture(self, channel: int, nodes: list[str] | None = None) -> dict[str, list[Any]]:
         """Interroge chaque nœud du canal et retourne {nœud: [valeurs positionnelles]}."""
         nodes = nodes if nodes is not None else capture_nodes(channel)
         results: dict[str, list[Any]] = {}

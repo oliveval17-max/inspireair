@@ -10,6 +10,7 @@ import pytest
 
 from inspireair.kit import load_kit
 from inspireair.model import Preset
+from inspireair.oscmap import snapshot_to_preset_values
 from inspireair.snapshot import (
     capture_leaf_values,
     capture_snapshot,
@@ -18,7 +19,6 @@ from inspireair.snapshot import (
     restore_items,
     undo_path,
 )
-from inspireair.oscmap import snapshot_to_preset_values
 
 FMR_REPLIES = {
     "/ch/01/config": ["Overhd G", 4, 0, 0],
@@ -119,3 +119,10 @@ def test_restore_items_rend_leq_off_si_capture_off(tmp_path: Path) -> None:
     path_on = capture_snapshot(FakeClient(FMR_REPLIES), 1, directory=tmp_path / "on")
     items_on = dict(restore_items(path_on))
     assert items_on["/ch/01/eq/on"] == 1
+
+
+def test_load_kit_entree_invalide(tmp_path: Path) -> None:
+    kit_file = tmp_path / "kit.yaml"
+    kit_file.write_text("entries:\n  - canal: 1\n    preset: x.yaml\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="entrée kit invalide"):
+        load_kit(kit_file)

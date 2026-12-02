@@ -17,12 +17,12 @@ et le gate est toujours le dernier bloc envoyé.
 
 from __future__ import annotations
 
-from typing import Any, Optional, Union
+from typing import Any
 
 from .codecs import decode_value, encode_value
-from .model import PUSH_ORDER, EqBand, Preset
+from .model import PUSH_ORDER, Preset
 
-OscValue = Union[str, float, int]
+OscValue = str | float | int
 OscItem = tuple[str, OscValue]
 
 MAX_CHANNELS = 18
@@ -47,7 +47,7 @@ def channel_prefix(channel: int) -> str:
     return "/rtn/aux"
 
 
-def preset_to_osc(preset: Preset, channel: int, blocks: Optional[set[str]] = None) -> list[OscItem]:
+def preset_to_osc(preset: Preset, channel: int, blocks: set[str] | None = None) -> list[OscItem]:
     """Construit la liste ordonnée (adresse, valeur) à envoyer à la console.
 
     Adressage niveau feuille, garantissant de ne toucher que les paramètres
@@ -197,9 +197,8 @@ def snapshot_to_preset_values(
                 }
             )
             preset_values["comp"] = comp
-        elif rel == "eq":
-            if include_eq_on:
-                preset_values["eq_on"] = bool(entry.get("on", False))
+        elif rel == "eq" and include_eq_on:
+            preset_values["eq_on"] = bool(entry.get("on", False))
     if eq_bands:
         preset_values["eq"] = sorted(eq_bands, key=lambda b: b["band"])
     return preset_values

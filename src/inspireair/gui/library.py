@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import math
 import os
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -50,7 +51,8 @@ def scan_library(root: Path = PRESETS_ROOT) -> dict[str, list[tuple[Path, Any]]]
     for path in sorted(paths, key=_card_sort_key):
         try:
             preset = load_preset(path)
-        except Exception:
+        except Exception as exc:  # noqa: BLE001 — tout preset illisible est écarté, avec avertissement
+            print(f"preset ignoré ({path}) : {exc}", file=sys.stderr)
             continue
         library.setdefault(preset.instrument, []).append((path, preset))
     return library
