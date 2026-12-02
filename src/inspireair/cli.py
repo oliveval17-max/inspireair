@@ -25,7 +25,7 @@ from .xae_import import preset_to_chn_lines
 SEPARATION = "  "
 
 
-def _parse_blocks(raw: Optional[str]) -> set[str] | None:
+def _parse_blocks(raw: str | None) -> set[str] | None:
     if not raw:
         return None
     blocks = {b.strip().lower() for b in raw.split(",") if b.strip()}

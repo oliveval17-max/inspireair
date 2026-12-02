@@ -140,3 +140,11 @@ def test_variants_and_tessiture_fields_only() -> None:
     assert VARIANTS["Grosse caisse"] == ["Micro unique", "Batte", "Résonance"]
     assert set(TESSITURES) == {"Homme", "Femme"}
     assert "Overhead" in PAIR_ELEMENTS
+
+
+def test_eq_q_minimum_console() -> None:
+    """Le Q de la console X-Air démarre à 0.3 : 0.1 passait la validation
+    mais était réduit silencieusement à 0.3 par le codec au push."""
+    with pytest.raises(PresetError):
+        EqBand(q=0.2).validated()
+    EqBand(q=0.3).validated()

@@ -37,10 +37,10 @@ def load_preset(path: str | Path, validate: bool = True) -> Preset:
 def save_preset(preset: Preset, path: str | Path, fmt: str = "yaml") -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    data = preset.to_dict()
+    data = {key: value for key, value in preset.to_dict().items() if value is not None}
     text = (
         yaml.safe_dump(data, allow_unicode=True, sort_keys=False)
-        if fmt.lower() in ("yaml", ".yml")
+        if fmt.lower().lstrip(".") in ("yaml", "yml")
         else json.dumps(data, ensure_ascii=False, indent=2)
     )
     path.write_text(text + "\n", encoding="utf-8")

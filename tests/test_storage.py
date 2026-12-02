@@ -59,3 +59,11 @@ def test_schema_accepts_grab_nulls() -> None:
         "hpf": {"on": True, "freq": 233.3},
     }
     assert schema_errors("<grab>", data) == []
+
+
+def test_save_preset_fmt_yml_ecrit_du_yaml(tmp_path: Path) -> None:
+    """fmt='yml' (sans point) doit écrire du YAML, pas du JSON."""
+    preset = load_preset(ROOT / "presets" / "divers" / "tranche-neutre.yaml")
+    out = save_preset(preset, tmp_path / "x.yml", fmt="yml")
+    assert out.read_text(encoding="utf-8").lstrip().startswith("instrument:")
+    assert load_preset(out) == preset

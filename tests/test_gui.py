@@ -427,3 +427,13 @@ def test_elements_toms_corriges():
     assert list(basse.values()) == ["Tom basse 14"]
     basse16 = {k: v for k, v in elements.items() if k.startswith("tom-basse-16")}
     assert list(basse16.values()) == ["Tom basse 16"]
+
+
+@pytest.mark.skipif(not _QT_DISPONIBLE, reason="PySide6 indisponible ici")
+def test_bascule_mode_depuis_mes_tranches(window):
+    """Depuis la vue « Mes tranches », la bascule Novice/Pro ne doit pas
+    lever d'IndexError et doit re-rendre la vue personnelle."""
+    window.open_personal()
+    window.toggle_mode()
+    assert window.stack.currentIndex() == InspireAirWindow.PAGE_SECTION
+    assert "Mes tranches" in window.breadcrumb_text()

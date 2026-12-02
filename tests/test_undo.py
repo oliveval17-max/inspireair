@@ -106,3 +106,16 @@ def test_load_kit_rejete_kit_vide(tmp_path: Path) -> None:
     kit_file.write_text("entries: []\n", encoding="utf-8")
     with pytest.raises(ValueError, match="entries"):
         load_kit(kit_file)
+
+
+def test_restore_items_rend_leq_off_si_capture_off(tmp_path: Path) -> None:
+    """Le snapshot undo mémorise l'état ON/OFF global de l'EQ et le restitue :
+    un push a forcé /eq/on 1, l'undo doit pouvoir rendre l'EQ globalement off."""
+    replies_off = {**FMR_REPLIES, "/ch/01/eq": [0]}
+    path = capture_snapshot(FakeClient(replies_off), 1, directory=tmp_path)
+    items = dict(restore_items(path))
+    assert items["/ch/01/eq/on"] == 0
+
+    path_on = capture_snapshot(FakeClient(FMR_REPLIES), 1, directory=tmp_path / "on")
+    items_on = dict(restore_items(path_on))
+    assert items_on["/ch/01/eq/on"] == 1

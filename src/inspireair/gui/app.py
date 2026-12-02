@@ -792,6 +792,8 @@ class InspireAirWindow(QMainWindow):
             if self._last_view[0] == "detail":
                 _, section, path, preset, title = self._last_view
                 self.open_detail(section, path, preset, title)
+            elif self._last_view[0] == "personal":
+                self.open_personal()
             else:
                 self.open_section(self._last_view[1])
 

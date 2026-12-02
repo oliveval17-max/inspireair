@@ -108,7 +108,7 @@ class EqBand:
             raise PresetError(f"eq.type = {self.type!r} invalide, attendu parmi {EQ_TYPES}")
         _check("eq.freq", self.freq, 20.0, 20000.0)
         _check("eq.gain", self.gain, -15.0, 15.0)
-        _check("eq.q", self.q, 0.1, 10.0)
+        _check("eq.q", self.q, 0.3, 10.0)
         return self
 
 

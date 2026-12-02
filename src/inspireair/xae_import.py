@@ -70,10 +70,10 @@ def _xr_float(raw: str) -> float:
         i = lower.index("k")
         ival = int(raw[:i]) if raw[:i] else 0
         dec = raw[i + 1 :]
-        value = ival * 1000.0
+        value = float(ival)
         if dec:
-            value += int(dec) * 10 ** (len(dec) - 1)
-        return value
+            value += int(dec) / 10 ** len(dec)
+        return value * 1000.0
     return float(raw)
 
 
