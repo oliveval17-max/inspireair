@@ -65,9 +65,14 @@ la scène `.scn` d'exemple authentique :
 
 ### Adresses interdites
 
-Aucune adresse `/headamp`, `/preamp/trim` (gain préampli) ni `/mix/*`
-(fader, mute) n'est jamais émise par `XAirClient.push`, qui refuse
-explicitement ces préfixes. La capture ignore symétriquement le champ `trim`
+Aucune adresse `/headamp`, `…/preamp/trim` (gain préampli), `…/mix/*`
+(fader, mute) ni `…/config/insrc|rtnsrc` (source d'entrée) n'est jamais émise
+par `XAirClient.push` : `client.forbidden_reason()` analyse chaque adresse
+segment par segment, quel que soit le préfixe de canal (`/ch/NN`,
+`/rtn/aux`), refuse aussi les écritures de nœud entier (`…/preamp`,
+`…/config`) et contrôle toute la liste avant le premier envoi. Seul
+`…/dyn/mix` (dosage du compresseur) est autorisé. Couvert par
+`tests/test_client.py`, qui vérifie aussi toute la bibliothèque livrée. La capture ignore symétriquement le champ `trim`
 du nœud preamp : c'est la garantie anti-larsen et anti-saut de niveau.
 
 ### Cas multi-canaux (variantes et paires)
