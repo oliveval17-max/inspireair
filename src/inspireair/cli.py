@@ -20,6 +20,7 @@ from .model import BLOCKS, Preset, PresetError
 from .oscmap import channel_prefix, preset_to_osc, snapshot_to_preset_values
 from .snapshot import capture_snapshot, compare_preset, restore_items, undo_path
 from .storage import load_preset, save_preset, schema_errors
+from .taxonomy import TESSITURES
 from .xae_import import preset_to_chn_lines
 
 SEPARATION = "  "
@@ -232,7 +233,7 @@ def build_parser() -> argparse.ArgumentParser:
     grab.add_argument("--element", default=None, help="élément (défaut : Canal N)")
     grab.add_argument("--style", default="Balance capturée", help="caractère (ex. Funk sec)")
     grab.add_argument("--variant", default=None, help="variante (ex. Top, Top+Bottom)")
-    grab.add_argument("--tessiture", default=None, choices=("Homme", "Femme"))
+    grab.add_argument("--tessiture", default=None, choices=TESSITURES)
     grab.set_defaults(func=cmd_grab)
 
     und = sub.add_parser("undo", help="restaure l'état du canal sauvegardé avant le dernier push")

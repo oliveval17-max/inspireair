@@ -14,6 +14,8 @@ import json
 from dataclasses import asdict, dataclass, replace
 from typing import Any
 
+from .taxonomy import TESSITURES
+
 BLOCKS = ("config", "hpf", "eq", "comp", "gate")
 
 PUSH_ORDER = ("config", "hpf", "eq", "comp", "gate")
@@ -25,8 +27,6 @@ EQ_TYPE_ALIASES = {"VEQ4": "VEQ", "VEQ6": "VEQ", "HPF1": "LCut", "LPF1": "HCut"}
 
 # Le ratio du compresseur X-Air est une échelle à crans fixes, pas continue.
 COMP_RATIOS = (1.1, 1.3, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 7.0, 10.0, 20.0, 100.0)
-
-TESSITURES = ("Homme", "Femme")
 
 
 class PresetError(ValueError):

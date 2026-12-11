@@ -11,17 +11,11 @@ from pathlib import Path
 from typing import Any
 
 from inspireair.storage import load_preset
+from inspireair.taxonomy import SECTION_NAMES
 
 # --- Taxonomie affichée dans le panneau latéral ----------------------------
-SECTIONS = [
-    "Batterie",
-    "Percussions",
-    "Guitares",
-    "Claviers",
-    "Cuivres & Vents",
-    "Voix",
-    "Divers",
-]
+# Source unique : inspireair.taxonomy (plus de liste recopiée ici).
+SECTIONS = SECTION_NAMES
 
 # Bibliothèque, kits et icône vivent dans le paquet : mêmes chemins en
 # checkout dev (src/inspireair) qu'après un pip install (site-packages).

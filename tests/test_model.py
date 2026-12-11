@@ -165,3 +165,22 @@ def test_describe_ratio_non_entier() -> None:
     preset = sample_preset()
     preset.comp.ratio = 1.1
     assert "ratio 1.1:1" in preset.describe()
+
+
+def test_taxonomie_source_unique() -> None:
+    """La GUI et le modèle lisent la taxonomie au même endroit."""
+    from inspireair import model, taxonomy
+    from inspireair.gui import library
+
+    assert library.SECTIONS is taxonomy.SECTION_NAMES
+    assert model.TESSITURES is taxonomy.TESSITURES
+
+
+def test_bibliotheque_conforme_a_la_taxonomie() -> None:
+    """Chaque preset livré range son instrument dans une section connue."""
+    from inspireair.gui.library import PRESETS_ROOT
+    from inspireair.storage import load_preset
+    from inspireair.taxonomy import SECTIONS
+
+    for path in PRESETS_ROOT.rglob("*.yaml"):
+        assert load_preset(path).instrument in SECTIONS, path
