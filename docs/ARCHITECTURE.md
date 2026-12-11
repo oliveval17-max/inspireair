@@ -82,7 +82,8 @@ la scène `.scn` d'exemple authentique :
 (`{p}` = `/ch/NN` ou `/rtn/aux`.)
 
 **Retour aux (canaux 17-18, `/rtn/aux`)** : entrée stéréo G/D (typiquement
-un clavier), **sans gate ni compresseur** (confirmé sur XR18). Ces blocs sont
+un clavier), **sans HPF, ni gate, ni compresseur** (confirmé sur XR18 :
+l'onglet Input d'X-Air Edit n'y montre que source, Gain et USB Trim). Ces blocs sont
 ignorés au push (signalés à l'utilisateur) et jamais interrogés à la capture
 — sinon la console ne répond pas et la sauvegarde undo échoue
 (`oscmap.unsupported_blocks`).
@@ -90,7 +91,8 @@ ignorés au push (signalés à l'utilisateur) et jamais interrogés à la captur
 ### Adresses interdites
 
 Aucune adresse `/headamp`, `…/preamp/trim` (gain préampli), `…/mix/*`
-(fader, mute) ni `…/config/insrc|rtnsrc` (source d'entrée) n'est jamais émise
+(fader, mute) ni `…/config/insrc|rtnsrc` (source d'entrée), ni rien d'autre
+que `hpon` / `hpf` sous `…/preamp` (liste blanche : couvre le gain du retour aux) n'est jamais émise
 par `XAirClient.push` : `client.forbidden_reason()` analyse chaque adresse
 segment par segment, quel que soit le préfixe de canal (`/ch/NN`,
 `/rtn/aux`), refuse aussi les écritures de nœud entier (`…/preamp`,
