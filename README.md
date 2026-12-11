@@ -41,8 +41,12 @@ propres tranches restent dans `~/.local/share/inspireair/` (« Mes tranches »).
 La fenêtre InspireAir (PySide6, LGPL) : fenêtre unique à vues empilées,
 thème sombre avec la palette de l'icône, panneau latéral par section,
 cartes de presets, fil d'Ariane, filigrane de l'icône à 7 %.
-Les boutons Pousser / Annuler sont présents mais désactivés tant que la
-connexion console n'est pas intégrée (milestone suivante).
+Connexion à la console (milestone 2) : bouton « Console… » dans la barre
+d'état (recherche automatique sur le réseau ou adresse IP, mémorisée et
+reconnectée au lancement), voyant vert/rouge, sélecteur de canal cible, et
+les deux gros boutons **Pousser** (Ctrl+Entrée) et **Annuler** (Ctrl+Z).
+En mode Novice, chaque envoi est confirmé ; en mode Pro, des cases
+permettent de choisir les blocs envoyés. Mêmes garde-fous que le CLI.
 
 ```bash
 pip install ".[gui]"

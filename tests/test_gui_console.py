@@ -1,0 +1,233 @@
+"""Milestone 2 : la fenêtre connectée à une (fausse) console.
+
+Le contrôleur tourne en mode synchrone avec une fausse XR18 : on rejoue une
+vraie séance — connexion, ouverture d'un preset, Pousser, Annuler — et les
+cas qui tournent mal. Les réglages Qt (QSettings) vont dans un dossier
+temporaire : la configuration de l'utilisateur n'est jamais touchée.
+"""
+
+from __future__ import annotations
+
+import os
+
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+
+from PySide6.QtCore import QSettings
+
+from inspireair.client import ConsoleInfo, XAirError
+from inspireair.gui.app import InspireAirWindow
+from inspireair.gui.connect_dialog import ConnectDialog
+from inspireair.gui.console import ConsoleController
+
+FMR = {
+    "config": ["Overhd G", 4, 0, 0],
+    "preamp": [0.5, 0, 1, 1, 0.82],
+    "gate": [1, 3, 0.09375, 0.7894737, 0.0416667, 0.64, 0.72, 0],
+    "dyn": [1, 0, 0, 1, 0.1833333, 7, 0.2, 0.0, 0.15, 0.46, 0.41, 1.0, 0, 0],
+    "eq": [1],
+    "eq/1": [2, 0.265, 0.5, 0.4647887],
+}
+INFO = ConsoleInfo("192.0.2.41", "XR18-Salle", "XR18", "1.19")
+
+
+class FakeXR18:
+    def __init__(self, host: str) -> None:
+        self.host = host
+        self.online = True
+        self.pushed: list[tuple[str, object]] = []
+
+    def info(self) -> ConsoleInfo:
+        if not self.online:
+            raise XAirError("pas de réponse")
+        return INFO
+
+    def ping(self) -> bool:
+        return self.online
+
+    def push(self, items):
+        self.pushed.extend(items)
+        return len(items)
+
+    def capture(self, channel, nodes=None):
+        prefix = f"/ch/{channel:02d}" if channel <= 16 else "/rtn/aux"
+        return {f"{prefix}/{node}": list(values) for node, values in FMR.items()}
+
+
+@pytest.fixture
+def setup(tmp_path):
+    QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    QSettings.setPath(QSettings.Format.NativeFormat, QSettings.Scope.UserScope, str(tmp_path / "qt"))
+    QSettings("InspireAir", "InspireAir").clear()
+    fake = FakeXR18("192.0.2.41")
+    controller = ConsoleController(
+        client_factory=lambda host: fake,
+        discover_fn=lambda: [INFO],
+        synchronous=True,
+        snapshot_dir=tmp_path / "snapshots",
+    )
+    window = InspireAirWindow(console=controller)
+    calls = {"confirm": [], "alert": [], "answer": True}
+
+    def confirm(title, text, yes_label="Oui"):
+        calls["confirm"].append(text)
+        return calls["answer"]
+
+    window.confirm = confirm
+    window.alert = lambda title, text: calls["alert"].append(text)
+    yield window, fake, calls
+    window.close()
+
+
+def open_snare(window) -> None:
+    for path, preset in window.library["Batterie"]:
+        if preset.element == "Caisse claire":
+            window.open_detail("Batterie", path, preset, "Caisse claire test")
+            return
+    raise AssertionError("caisse claire introuvable")
+
+
+def choose_channel(window, channel: int) -> None:
+    window.channel_combo.setCurrentIndex(window.channel_combo.findData(channel))
+
+
+def test_hors_connexion_boutons_inactifs(setup) -> None:
+    window, _, _ = setup
+    open_snare(window)
+    assert window.status_console.text() == "Console : non connectée"
+    assert not window.btn_push.isEnabled() and not window.btn_undo.isEnabled()
+    assert "Console…" in window.btn_push.toolTip()
+
+
+def test_connexion_voyant_et_ip_memorisee(setup) -> None:
+    window, _, _ = setup
+    window.connect_console("192.0.2.41")
+    assert window.status_console.text() == "XR18 · 192.0.2.41 · fw 1.19"
+    assert window.saved_host() == "192.0.2.41"
+    assert not window.btn_push.isEnabled()  # aucun preset ouvert
+    open_snare(window)
+    assert window.btn_push.isEnabled()
+
+
+def test_connexion_impossible(setup) -> None:
+    window, fake, _ = setup
+    fake.online = False
+    window.connect_console("192.0.2.41")
+    assert window.status_console.text() == "Console : non connectée"
+    assert "ne répond pas" in window.statusBar().currentMessage()
+    assert window.saved_host() == ""
+
+
+def test_pousser_en_novice_avec_confirmation_puis_annuler(setup) -> None:
+    window, fake, calls = setup
+    window.connect_console("192.0.2.41")
+    open_snare(window)
+    choose_channel(window, 2)
+    assert not window.btn_undo.isEnabled()  # rien à annuler sur ce canal
+
+    window.push_current()
+    assert "Canal 2" in calls["confirm"][0] and "Annuler" in calls["confirm"][0]
+    addresses = [address for address, _ in fake.pushed]
+    assert addresses and all(a.startswith("/ch/02/") for a in addresses)
+    assert addresses[-1].startswith("/ch/02/gate/")
+    assert "Canal 2 :" in window.statusBar().currentMessage()
+    assert window.btn_undo.isEnabled()
+
+    fake.pushed.clear()
+    window.undo_current()
+    assert "Remettre Canal 2" in calls["confirm"][1]
+    assert fake.pushed and "restauré" in window.statusBar().currentMessage()
+
+
+def test_pousser_refuse_par_l_utilisateur(setup) -> None:
+    window, fake, calls = setup
+    calls["answer"] = False
+    window.connect_console("192.0.2.41")
+    open_snare(window)
+    window.push_current()
+    assert calls["confirm"] and fake.pushed == []
+
+
+def test_mode_pro_sans_confirmation_et_cases_de_blocs(setup) -> None:
+    window, fake, calls = setup
+    window.connect_console("192.0.2.41")
+    window.toggle_mode()  # Pro
+    try:
+        open_snare(window)
+        assert set(window.block_checks) >= {"hpf", "eq", "gate"}
+        window.block_checks["gate"].setChecked(False)
+        window.push_current()
+        assert calls["confirm"] == []
+        addresses = [address for address, _ in fake.pushed]
+        assert addresses and not any("/gate/" in a for a in addresses)
+
+        fake.pushed.clear()
+        for check in window.block_checks.values():
+            check.setChecked(False)
+        window.push_current()
+        assert fake.pushed == [] and "Cochez au moins un bloc" in calls["alert"][-1]
+    finally:
+        window.toggle_mode()  # retour Novice
+
+
+def test_retour_aux_previent_des_blocs_ignores(setup) -> None:
+    window, fake, calls = setup
+    window.connect_console("192.0.2.41")
+    open_snare(window)
+    choose_channel(window, 17)
+    window.push_current()
+    assert "pas de comp, gate, hpf" in calls["confirm"][0]
+    assert fake.pushed and all(a.startswith("/rtn/aux/") for a, _ in fake.pushed)
+    assert "Ignorés" in window.statusBar().currentMessage()
+
+
+def test_console_perdue_pendant_l_envoi(setup) -> None:
+    window, fake, calls = setup
+    window.connect_console("192.0.2.41")
+    open_snare(window)
+    fake.online = False
+    window.push_current()
+    assert fake.pushed == [] and "ne répond pas" in calls["alert"][0]
+    assert window.status_console.text() == "Console : non connectée"
+    assert not window.btn_push.isEnabled()
+
+
+def test_dialogue_recherche_remplit_l_ip(setup) -> None:
+    window, _, _ = setup
+    dialog = ConnectDialog(window.console, "", window)
+    dialog.start_search()
+    assert dialog.results.count() == 1
+    assert dialog.host() == "192.0.2.41"
+    assert "trouvée" in dialog.search_status.text()
+
+
+def test_mode_arriere_plan_reel(tmp_path) -> None:
+    """Sans synchronous : le geste tourne dans un autre fil, le résultat revient."""
+    import time
+
+    from PySide6.QtCore import QCoreApplication, QThreadPool
+
+    QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    fake = FakeXR18("192.0.2.41")
+    controller = ConsoleController(client_factory=lambda host: fake, snapshot_dir=tmp_path)
+    events: list[str] = []
+    controller.connected.connect(lambda info: events.append(f"connected {info.model}"))
+    controller.task_done.connect(lambda kind, report: events.append(f"{kind} {report.channel}"))
+
+    def wait_for(count: int) -> None:
+        deadline = time.monotonic() + 5
+        while len(events) < count and time.monotonic() < deadline:
+            QThreadPool.globalInstance().waitForDone(50)
+            QCoreApplication.processEvents()
+
+    controller.connect_to("192.0.2.41")
+    wait_for(1)
+    from inspireair.gui.library import scan_library
+
+    _, preset = scan_library()["Batterie"][0]
+    controller.push(preset, 5)
+    wait_for(2)
+    assert events == ["connected XR18", "push 5"]
+    assert not controller.busy and fake.pushed

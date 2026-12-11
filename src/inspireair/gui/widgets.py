@@ -255,4 +255,4 @@ class QPushButtonBig(QPushButton):
             self.setProperty("variant", "undo")
         self.setFixedHeight(48)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setEnabled(False)  # milestone 2 : connexion console
+        self.setEnabled(False)  # activé dès qu'une console est connectée
