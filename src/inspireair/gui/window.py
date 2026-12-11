@@ -20,6 +20,8 @@ from PySide6.QtWidgets import (
 )
 
 from inspireair import __version__
+from inspireair.gui.actions import ConsoleActionsMixin
+from inspireair.gui.console import ConsoleController
 from inspireair.gui.library import (
     ICON_PATH,
     other_mode,
@@ -37,13 +39,18 @@ from inspireair.gui.widgets import (
 )
 
 
-class InspireAirWindow(HomeViewMixin, SectionViewMixin, DetailViewMixin, QMainWindow):
+class InspireAirWindow(
+    ConsoleActionsMixin, HomeViewMixin, SectionViewMixin, DetailViewMixin, QMainWindow
+):
     """Fenêtre unique à vues empilées : Accueil › Section › Détail du preset."""
 
     PAGE_HOME, PAGE_SECTION, PAGE_DETAIL = 0, 1, 2
 
-    def __init__(self) -> None:
+    def __init__(self, console: ConsoleController | None = None) -> None:
         super().__init__()
+        # Contrôleur console (milestone 2) : réseau en arrière-plan, mêmes
+        # services et garde-fous que le CLI. Remplaçable en test.
+        self.console = console or ConsoleController(parent=self)
         self.setWindowTitle("InspireAir")
         # Retour utilisateur : la fenêtre ne doit jamais dépasser l'écran —
         # sinon le bas est coupé et les boutons de titre deviennent inaccessibles.
@@ -96,6 +103,7 @@ class InspireAirWindow(HomeViewMixin, SectionViewMixin, DetailViewMixin, QMainWi
         self.stack.addWidget(self._build_detail_page())
 
         self._build_status_bar()
+        self._wire_console()
 
     # --- Panneau latéral ---------------------------------------------------
     def _build_sidebar(self) -> QWidget:
@@ -156,10 +164,13 @@ class InspireAirWindow(HomeViewMixin, SectionViewMixin, DetailViewMixin, QMainWi
         layout.addWidget(self.btn_mes_tranches)
 
         layout.addSpacing(8)
+        # Barre d'actions (ROADMAP) : canal cible, puis les deux gros boutons.
+        target = QLabel("Canal cible")
+        target.setStyleSheet(f"color: {MUTED}; font-size: 12px;")
+        layout.addWidget(target)
+        layout.addWidget(self._build_channel_selector())
         self.btn_push = QPushButtonBig("Pousser")
-        self.btn_push.setToolTip("Disponible dès la connexion à la console (prochaine étape).")
         self.btn_undo = QPushButtonBig("Annuler", undo=True)
-        self.btn_undo.setToolTip("Restaure l'état de la console d'avant le dernier push (prochaine étape).")
         layout.addWidget(self.btn_push)
         layout.addWidget(self.btn_undo)
 
@@ -228,8 +239,6 @@ class InspireAirWindow(HomeViewMixin, SectionViewMixin, DetailViewMixin, QMainWi
     def _build_status_bar(self) -> None:
         bar = QStatusBar()
         self.setStatusBar(bar)
-        self.status_console = QLabel("Console : non connectée")
-        bar.addWidget(self.status_console)
         self.mode_button = QPushButton(f"Mode : {'Pro' if self.mode == 'pro' else 'Novice'}")
         self.mode_button.setObjectName("ModeButton")
         self.mode_button.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -238,6 +247,7 @@ class InspireAirWindow(HomeViewMixin, SectionViewMixin, DetailViewMixin, QMainWi
             "Affichage uniquement : aucun réglage de la console n'est affecté."
         )
         self.mode_button.clicked.connect(self.toggle_mode)
+        self._build_console_status(bar)
         bar.addPermanentWidget(self.mode_button)
         bar.addPermanentWidget(QLabel(f"InspireAir {__version__}"))
 

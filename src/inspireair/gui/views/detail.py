@@ -72,6 +72,10 @@ class DetailViewMixin:
         meta_label = QLabel(meta)
         meta_label.setStyleSheet(f"color: {MUTED};")
         self.detail_layout.addWidget(meta_label)
+        # Mode Pro (acté) : choix des blocs envoyés par « Pousser ».
+        self.block_checks = {}
+        if self.mode == "pro":
+            self.detail_layout.addWidget(self.build_block_checks(preset))
 
         # Courbes pédagogiques (milestone 1.3, acté) — visibles dans les deux
         # modes : ce sont des visualisations de données, pas des explications.

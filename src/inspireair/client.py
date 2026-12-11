@@ -10,8 +10,8 @@ oscmap.snapshot_to_preset_values).
 from __future__ import annotations
 
 import time
-from socket import AF_INET, SO_RCVTIMEO, SOCK_DGRAM, SOL_SOCKET, socket
-from struct import pack
+from dataclasses import dataclass
+from socket import AF_INET, SO_BROADCAST, SOCK_DGRAM, SOL_SOCKET, socket
 from typing import Any
 
 from pythonosc.osc_message_builder import OscMessageBuilder
@@ -27,6 +27,76 @@ PREAMP_ALLOWED = frozenset({"hpon", "hpf"})
 
 class XAirError(RuntimeError):
     """Erreur de communication avec la console."""
+
+
+@dataclass(frozen=True)
+class ConsoleInfo:
+    """Identité d'une console, telle qu'elle se décrit sur le réseau."""
+
+    host: str
+    name: str = ""
+    model: str = ""
+    firmware: str = ""
+
+    def label(self) -> str:
+        """Ex. « XR18 · 192.168.1.41 · fw 1.19 »."""
+        parts = [self.model or "Console X-Air", self.host]
+        if self.firmware:
+            parts.append(f"fw {self.firmware}")
+        return " · ".join(parts)
+
+
+def parse_info(values: list[Any], host: str) -> ConsoleInfo:
+    """Décode une réponse /info ou /xinfo de la console.
+
+    Les deux réponses portent 4 chaînes ; seule la première diffère
+    (/info : version du protocole, /xinfo : adresse IP). Nom, modèle et
+    firmware sont aux positions 1, 2 et 3.
+    """
+    texts = [str(value) for value in values]
+    while len(texts) < 4:
+        texts.append("")
+    return ConsoleInfo(host=host, name=texts[1], model=texts[2], firmware=texts[3])
+
+
+def _decode_params(data: bytes) -> list[Any]:
+    values: list[Any] = []
+    for timed_msg in OscPacket(data).messages:
+        values.extend(timed_msg.message.params)
+    return values
+
+
+def discover(
+    timeout: float = 1.5,
+    port: int = DEFAULT_PORT,
+    broadcast: str = "255.255.255.255",
+) -> list[ConsoleInfo]:
+    """Cherche les consoles X-Air du réseau local (requête /xinfo diffusée).
+
+    Chaque console répond avec son nom, son modèle et son firmware ; son
+    adresse est celle d'où vient la réponse. Liste vide si personne ne répond.
+    """
+    msg = OscMessageBuilder("/xinfo").build().dgram
+    found: dict[str, ConsoleInfo] = {}
+    sock = socket(AF_INET, SOCK_DGRAM)
+    try:
+        sock.setsockopt(SOL_SOCKET, SO_BROADCAST, 1)
+        sock.settimeout(timeout)
+        sock.sendto(msg, (broadcast, port))
+        deadline = time.monotonic() + timeout
+        while (remaining := deadline - time.monotonic()) > 0:
+            sock.settimeout(remaining)
+            try:
+                data, (address, _) = sock.recvfrom(8192)
+            except OSError:
+                break
+            try:
+                found[address] = parse_info(_decode_params(data), address)
+            except Exception:  # noqa: BLE001, S112 — un paquet étranger ne doit rien casser
+                continue
+    finally:
+        sock.close()
+    return sorted(found.values(), key=lambda info: info.host)
 
 
 def forbidden_reason(address: str) -> str | None:
@@ -96,6 +166,10 @@ class XAirClient:
                 time.sleep(self.pacing)
         return len(items)
 
+    def info(self) -> ConsoleInfo:
+        """Identité de la console (modèle, nom, firmware) ; XAirError si muette."""
+        return parse_info(self._query("/info"), self.host)
+
     def ping(self) -> bool:
         """True si la console répond à un /info."""
         try:
@@ -118,9 +192,9 @@ class XAirClient:
         msg = OscMessageBuilder(address).build().dgram
         sock = socket(AF_INET, SOCK_DGRAM)
         try:
-            seconds = int(self.timeout)
-            useconds = int((self.timeout - seconds) * 1_000_000)
-            sock.setsockopt(SOL_SOCKET, SO_RCVTIMEO, pack("ll", seconds, useconds))
+            # settimeout plutôt que SO_RCVTIMEO : même comportement sous Linux
+            # et Windows (la structure timeval diffère d'un système à l'autre).
+            sock.settimeout(self.timeout)
             sock.sendto(msg, (self.host, self.port))
             try:
                 data, _ = sock.recvfrom(8192)
@@ -128,7 +202,4 @@ class XAirClient:
                 raise XAirError(f"pas de réponse de la console sur {self.host}:{self.port}") from None
         finally:
             sock.close()
-        values: list[Any] = []
-        for timed_msg in OscPacket(data).messages:
-            values.extend(timed_msg.message.params)
-        return values
+        return _decode_params(data)

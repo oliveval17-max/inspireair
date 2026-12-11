@@ -24,6 +24,9 @@ inspireair/
 │   ├── gui/               interface PySide6
 │   │   ├── app.py         point d'entrée (inspireair-gui)
 │   │   ├── window.py      fenêtre : panneau latéral, fil d'Ariane, barre d'état
+│   │   ├── actions.py     canal cible, Pousser / Annuler, cases de blocs (Pro)
+│   │   ├── console.py     contrôleur console : réseau en arrière-plan, via services
+│   │   ├── connect_dialog.py  recherche de la console / saisie de l'IP
 │   │   ├── views/         une vue par fichier : home, section, detail
 │   │   ├── widgets.py     courbes, cartes de preset, gros boutons
 │   │   ├── theme.py       palette de l'icône + feuille de style

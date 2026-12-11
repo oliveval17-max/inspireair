@@ -1,0 +1,160 @@
+"""Contrôleur console de la GUI : connexion, recherche, push et undo.
+
+Tout passe par `inspireair.services` — exactement le même code et les mêmes
+garde-fous que le CLI. Le réseau peut prendre plusieurs secondes (attente
+de réponse, une quinzaine de millisecondes entre deux messages) : chaque
+geste tourne donc dans un fil d'exécution séparé, pour que la fenêtre ne se
+fige jamais ; le résultat revient par des signaux Qt.
+
+En test, ``synchronous=True`` exécute tout sur place, avec un faux client.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
+
+from inspireair import services
+from inspireair.client import ConsoleInfo, XAirClient, XAirError, discover
+from inspireair.model import Preset, PresetError
+from inspireair.snapshot import find_undo
+
+ClientFactory = Callable[[str], Any]
+
+
+class _Task(QRunnable):
+    def __init__(self, job: Callable[[], None]) -> None:
+        super().__init__()
+        self._job = job
+
+    def run(self) -> None:
+        self._job()
+
+
+class ConsoleController(QObject):
+    """État de la connexion et gestes vers la console, sans aucun widget."""
+
+    connected = Signal(object)  # ConsoleInfo
+    disconnected = Signal(str)  # raison, à afficher
+    discovered = Signal(list)  # list[ConsoleInfo]
+    task_done = Signal(str, object)  # ("push" | "undo", PushReport)
+    task_failed = Signal(str, str)  # (geste, message à afficher)
+    busy_changed = Signal(bool)
+
+    def __init__(
+        self,
+        client_factory: ClientFactory = XAirClient,
+        *,
+        discover_fn: Callable[[], list[ConsoleInfo]] = discover,
+        synchronous: bool = False,
+        snapshot_dir: Path | None = None,
+        parent: QObject | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self._client_factory = client_factory
+        self._discover = discover_fn
+        self._synchronous = synchronous
+        self._snapshot_dir = snapshot_dir
+        self._pool = QThreadPool.globalInstance()
+        self.client: Any = None
+        self.info: ConsoleInfo | None = None
+        self.busy = False
+
+    # --- État -----------------------------------------------------------------
+    @property
+    def is_connected(self) -> bool:
+        return self.info is not None
+
+    def can_undo(self, channel: int) -> bool:
+        return find_undo(channel, self._snapshot_dir) is not None
+
+    def _run(self, job: Callable[[], None]) -> None:
+        if self._synchronous:
+            job()
+        else:
+            self._pool.start(_Task(job))
+
+    def _set_busy(self, busy: bool) -> None:
+        self.busy = busy
+        self.busy_changed.emit(busy)
+
+    # --- Connexion ------------------------------------------------------------
+    def connect_to(self, host: str) -> None:
+        host = host.strip()
+        if not host:
+            self.disconnected.emit("Aucune adresse IP saisie.")
+            return
+        self._set_busy(True)
+
+        def job() -> None:
+            try:
+                client = self._client_factory(host)
+                info = services.connect_console(client)
+            except (services.ServiceError, OSError, ValueError) as exc:
+                self.client, self.info = None, None
+                self.disconnected.emit(str(exc))
+            else:
+                self.client, self.info = client, info
+                self.connected.emit(info)
+            finally:
+                self._set_busy(False)
+
+        self._run(job)
+
+    def disconnect(self) -> None:
+        self.client, self.info = None, None
+        self.disconnected.emit("Déconnecté.")
+
+    def search(self) -> None:
+        """Recherche des consoles sur le réseau ; résultat par `discovered`."""
+
+        def job() -> None:
+            try:
+                found = self._discover()
+            except OSError:
+                found = []
+            self.discovered.emit(found)
+
+        self._run(job)
+
+    # --- Gestes ---------------------------------------------------------------
+    def push(self, preset: Preset, channel: int, blocks: set[str] | None = None) -> None:
+        self._gesture(
+            "push",
+            lambda: services.push_preset(
+                self.client, preset, channel, blocks, snapshot_dir=self._snapshot_dir
+            ),
+        )
+
+    def undo(self, channel: int) -> None:
+        self._gesture(
+            "undo",
+            lambda: services.undo_channel(self.client, channel, snapshot_dir=self._snapshot_dir),
+        )
+
+    def _gesture(self, kind: str, action: Callable[[], Any]) -> None:
+        if self.busy:
+            return
+        if not self.is_connected:
+            self.task_failed.emit(kind, "Aucune console connectée.")
+            return
+        self._set_busy(True)
+
+        def job() -> None:
+            try:
+                report = action()
+            except services.ConsoleUnreachable as exc:
+                self.client, self.info = None, None
+                self.task_failed.emit(kind, str(exc))
+                self.disconnected.emit(str(exc))
+            except (services.ServiceError, XAirError, PresetError, OSError, ValueError) as exc:
+                self.task_failed.emit(kind, str(exc))
+            else:
+                self.task_done.emit(kind, report)
+            finally:
+                self._set_busy(False)
+
+        self._run(job)

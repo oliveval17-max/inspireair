@@ -84,6 +84,23 @@ de GUI.
   « Conception oliveval17-max avec Mistral et Claude — d'après le travail de
   P. Maillot (X32-Behringer) et K. Mitchell ».
 
+### Milestone 2 : connexion console (décisions du 11 décembre 2026)
+
+- **Connexion** : recherche automatique sur le réseau (requête `/xinfo`
+  diffusée) + adresse IP saisissable ; la dernière console est mémorisée et
+  reconnectée au lancement. Voyant vert/rouge et « XR18 · IP · fw » dans la
+  barre d'état.
+- **Confirmation** : en mode Novice, chaque Pousser (et chaque Annuler) est
+  confirmé, « Non » par défaut ; en mode Pro, envoi direct (l'undo reste là).
+- **Blocs** : en mode Pro, cases à cocher (Nom/couleur, HPF, EQ, Comp, Gate)
+  dans la vue détail ; en Novice, tout le preset est envoyé.
+- **Canal cible** : sélecteur au-dessus des gros boutons (Canal 1 à 16,
+  Aux G/D 17-18), mémorisé.
+- **Raccourcis** : Ctrl+Entrée = Pousser, Ctrl+Z = Annuler.
+- Le réseau tourne en arrière-plan (`gui/console.py`) : la fenêtre ne se
+  fige jamais ; tous les gestes passent par `services` (garde-fous du CLI).
+- Reste à faire : « Aspirer » et « Comparer » dans la GUI.
+
 ### Modes Novice / Pro
 
 - Même moteur, deux habillages : un interrupteur, pas deux logiciels.

@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
-from .client import XAirError, forbidden_reason
+from .client import ConsoleInfo, XAirError, forbidden_reason
 from .model import Preset
 from .oscmap import (
     OscItem,
@@ -107,6 +107,20 @@ def _save_undo(client: ConsoleClient, channel: int, snapshot_dir: Path | None) -
         raise ServiceError(
             f"Capture du snapshot undo impossible sur le canal {channel} ({exc}) "
             "— rien n'a été envoyé, par sécurité."
+        ) from None
+
+
+# --- Se connecter --------------------------------------------------------------
+
+
+def connect_console(client: Any) -> ConsoleInfo:
+    """Vérifie que la console répond et renvoie son identité (modèle, firmware)."""
+    try:
+        return client.info()
+    except XAirError:
+        raise ConsoleUnreachable(
+            f"La console {client.host} ne répond pas. Vérifie l'adresse IP, et que "
+            "l'ordinateur et la console sont sur le même réseau."
         ) from None
 
 

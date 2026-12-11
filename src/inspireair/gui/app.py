@@ -49,6 +49,7 @@ def main(argv: list[str] | None = None) -> int:
     app.setStyleSheet(DARK_QSS)
     window = InspireAirWindow()
     window.show()
+    window.autoconnect()  # dernière console connue, en arrière-plan
     return app.exec()
 
 
