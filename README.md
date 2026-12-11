@@ -150,7 +150,8 @@ outils non plus. Un projet complémentaire de la communauté :
 
 ## Licence
 
-- **Code** : [MIT](LICENSE).
+- **Code** : [GNU GPL v3 ou ultérieure](LICENSE) (GPL-3.0-or-later) — voir aussi
+  [NOTICE](NOTICE). Toute version modifiée et redistribuée doit rester libre.
 - **Presets et kits** (`src/inspireair/presets/`, `src/inspireair/kits/`) :
   [CC BY 4.0](src/inspireair/presets/LICENSE.md) — libres de réutilisation et
   d'adaptation, y compris commerciale, à condition de citer InspireAir.

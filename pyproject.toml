@@ -9,6 +9,11 @@ description = "Bibliothèque de presets de tranches pour Behringer X-Air / XR18 
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
+classifiers = [
+  "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+]
 keywords = ["osc", "behringer", "xr18", "x-air", "presets", "audio", "mixing"]
 dependencies = [
   "python-osc>=1.8",
@@ -34,6 +39,7 @@ where = ["src"]
 
 [tool.setuptools]
 include-package-data = true
+license-files = ["LICENSE", "NOTICE"]
 
 [tool.setuptools.package-data]
 inspireair = [

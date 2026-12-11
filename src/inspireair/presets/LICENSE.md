@@ -27,8 +27,8 @@ presets. Formule suggérée :
 
 ## Ce qui n'est pas concerné
 
-- Le **code** d'InspireAir reste sous licence MIT (fichier `LICENSE` à la
-  racine du dépôt).
+- Le **code** d'InspireAir est sous licence GNU GPL v3 ou ultérieure
+  (fichier `LICENSE` à la racine du dépôt).
 - Vos **tranches personnelles** (« Mes tranches », `~/.local/share/inspireair/`)
   vous appartiennent : cette licence ne s'applique qu'aux presets publiés
   dans le dépôt.

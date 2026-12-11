@@ -1,0 +1,18 @@
+InspireAir — bibliothèque de presets de tranches pour consoles Behringer X-Air
+Copyright (C) 2026 InspireAir contributors (oliveval17-max et contributeurs)
+
+Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le
+modifier selon les termes de la GNU General Public License telle que publiée
+par la Free Software Foundation, soit la version 3 de la licence, soit (à
+votre choix) toute version ultérieure.
+
+Ce programme est distribué dans l'espoir qu'il sera utile, mais SANS AUCUNE
+GARANTIE, sans même la garantie implicite de QUALITÉ MARCHANDE ou
+D'ADÉQUATION À UN USAGE PARTICULIER. Voir la GNU General Public License
+(fichier LICENSE) pour plus de détails.
+
+Exceptions :
+- presets et kits (src/inspireair/presets/, src/inspireair/kits/) :
+  Creative Commons Attribution 4.0 International (CC BY 4.0) ;
+- historique : les versions publiées jusqu'au commit 2ab2082 inclus
+  (version 0.1.1) ont été diffusées sous licence MIT ; elles le restent.
