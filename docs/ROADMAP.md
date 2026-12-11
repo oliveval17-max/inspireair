@@ -103,7 +103,13 @@ de GUI.
   2026 : un push parti sur le mauvais canal, rattrapé par Annuler) : après la
   connexion, le sélecteur affiche « 12 · Lead Guitar » au lieu de « Canal 12 »,
   la confirmation aussi ; le nom est relu après chaque envoi ou annulation.
-- Reste à faire : « Aspirer » et « Comparer » dans la GUI.
+- **Aspirer… / Comparer** (boutons normaux sous le canal cible) : Aspirer lit
+  la tranche et ouvre un dialogue de rangement (section, élément, variante,
+  tessiture, style, notes) vers « Mes tranches » (demande avant d'écraser) ;
+  Comparer liste les écarts en vraies unités (« EQ bande 2 — gain : preset
+  +3.5 dB, console +1 dB »), valeurs du preset non arrondies, 8 écarts
+  affichés et la liste complète dans « Montrer les détails ».
+- Textes standard de Qt en français (traduction qtbase_fr chargée au lancement).
 
 ### Modes Novice / Pro
 

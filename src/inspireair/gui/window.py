@@ -169,6 +169,7 @@ class InspireAirWindow(
         target.setStyleSheet(f"color: {MUTED}; font-size: 12px;")
         layout.addWidget(target)
         layout.addWidget(self._build_channel_selector())
+        layout.addLayout(self._build_secondary_actions())
         self.btn_push = QPushButtonBig("Pousser")
         self.btn_undo = QPushButtonBig("Annuler", undo=True)
         layout.addWidget(self.btn_push)

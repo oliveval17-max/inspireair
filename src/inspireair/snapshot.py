@@ -8,6 +8,7 @@ en valeurs filaires avec une tolérance d'un demi-cran (quantisation console).
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Protocol
@@ -124,12 +125,29 @@ def _node_field(address: str, prefix: str) -> tuple[str, str]:
     return parts[0], parts[1]
 
 
-def compare_preset(
+@dataclass(frozen=True)
+class WireDifference:
+    """Un écart entre le preset et la console, en valeurs filaires."""
+
+    address: str
+    node: str  # preamp, eq, dyn, gate, config
+    field: str  # f, g, thr, name...
+    band: int | None  # numéro de bande EQ, sinon None
+    wanted: Any  # ce que le preset enverrait
+    got: Any = None  # ce que la console a ; None si absent de la capture
+    epsilon: float = 0.0
+
+    @property
+    def missing(self) -> bool:
+        return self.got is None
+
+
+def compare_details(
     preset: Preset,
     replies: dict[str, list[Any]],
     channel: int,
     blocks: set[str] | None = None,
-) -> list[str]:
+) -> list[WireDifference]:
     """Écarts entre ce que le preset enverrait et l'état capturé de la console.
 
     Comparaison filaire, tolérance = demi-cran : en dessous, c'est de la
@@ -137,21 +155,44 @@ def compare_preset(
     """
     prefix = channel_prefix(channel)
     leaves = capture_leaf_values(replies, prefix)
-    diffs: list[str] = []
+    diffs: list[WireDifference] = []
     for address, wanted in preset_to_osc(preset, channel, blocks):
+        node, field = _node_field(address, prefix)
+        parts = address.removeprefix(prefix).strip("/").split("/")
+        band = int(parts[1]) if parts[0] == "eq" and len(parts) == 3 else None
         if address not in leaves:
-            diffs.append(f"{address} : absent de la capture console")
+            diffs.append(WireDifference(address, node, field, band, wanted))
             continue
         got = leaves[address]
-        node, field = _node_field(address, prefix)
         try:
             got_num = float(got)
             want_num = float(wanted)
         except (TypeError, ValueError):
-            if str(got) != str(wanted):
-                diffs.append(f"{address} : console {got!r} ≠ preset {wanted!r}")
+            if str(got).strip('"') != str(wanted):
+                diffs.append(WireDifference(address, node, field, band, wanted, got))
             continue
         epsilon = wire_epsilon(node, field)
         if abs(got_num - want_num) > epsilon:
-            diffs.append(f"{address} : console {got_num:.4f} ≠ preset {want_num:.4f} (tolérance {epsilon:.4f})")
+            diffs.append(WireDifference(address, node, field, band, wanted, got, epsilon))
     return diffs
+
+
+def compare_preset(
+    preset: Preset,
+    replies: dict[str, list[Any]],
+    channel: int,
+    blocks: set[str] | None = None,
+) -> list[str]:
+    """Version texte (CLI) de compare_details, en valeurs filaires."""
+    lines: list[str] = []
+    for diff in compare_details(preset, replies, channel, blocks):
+        if diff.missing:
+            lines.append(f"{diff.address} : absent de la capture console")
+        elif diff.epsilon:
+            lines.append(
+                f"{diff.address} : console {float(diff.got):.4f} ≠ preset "
+                f"{float(diff.wanted):.4f} (tolérance {diff.epsilon:.4f})"
+            )
+        else:
+            lines.append(f"{diff.address} : console {diff.got!r} ≠ preset {diff.wanted!r}")
+    return lines

@@ -14,6 +14,8 @@ contrôleur) : la fenêtre ne fait que demander, confirmer et afficher.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
@@ -30,10 +32,14 @@ from inspireair import services
 from inspireair.client import ConsoleInfo
 from inspireair.gui.connect_dialog import ConnectDialog
 from inspireair.gui.console import ConsoleController
+from inspireair.gui.grab_dialog import GrabDialog
+from inspireair.gui.library import personal_preset_path
 from inspireair.model import BLOCKS, Preset
+from inspireair.storage import save_preset
 
 BLOCK_LABELS = {"config": "Nom/couleur", "hpf": "HPF", "eq": "EQ", "comp": "Comp", "gate": "Gate"}
 LED_ON, LED_OFF, LED_WAIT = "#22c55e", "#ef4444", "#f59e0b"
+COMPARE_SHOWN = 8  # écarts affichés d'emblée ; la liste complète est dans les détails
 
 CHANNELS: list[tuple[str, int]] = [(f"Canal {n}", n) for n in range(1, 17)] + [
     ("Aux G/D (17-18)", 17)
@@ -67,6 +73,19 @@ class ConsoleActionsMixin:
         self.channel_combo.currentIndexChanged.connect(self._channel_changed)
         return self.channel_combo
 
+    def _build_secondary_actions(self) -> QHBoxLayout:
+        """Aspirer / Comparer : boutons normaux (les gros sont réservés à Pousser/Annuler)."""
+        row = QHBoxLayout()
+        row.setSpacing(6)
+        self.btn_grab = QPushButton("Aspirer…")
+        self.btn_compare = QPushButton("Comparer")
+        for button in (self.btn_grab, self.btn_compare):
+            button.setObjectName("MesTranches")
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            button.setEnabled(False)
+            row.addWidget(button)
+        return row
+
     def _build_console_status(self, bar) -> None:
         self.status_led = QLabel("●")
         self.status_console = QLabel("Console : non connectée")
@@ -91,6 +110,8 @@ class ConsoleActionsMixin:
         self.console.names_loaded.connect(self._on_names_loaded)
         self.btn_push.clicked.connect(self.push_current)
         self.btn_undo.clicked.connect(self.undo_current)
+        self.btn_grab.clicked.connect(self.grab_current)
+        self.btn_compare.clicked.connect(self.compare_current)
         self.stack.currentChanged.connect(lambda _index: self.refresh_actions())
         # Raccourcis dédiés (ROADMAP) : les deux seuls gestes physiques.
         QShortcut(QKeySequence("Ctrl+Return"), self, activated=self.push_current)
@@ -168,11 +189,21 @@ class ConsoleActionsMixin:
         has_preset = self.current_preset() is not None
         self.btn_push.setEnabled(ready and has_preset)
         self.btn_undo.setEnabled(ready and console.can_undo(self.selected_channel()))
+        self.btn_grab.setEnabled(ready)
+        self.btn_compare.setEnabled(ready and has_preset)
         if not console.is_connected:
             hint = "Connectez d'abord la console (bouton « Console… » en bas)."
-            self.btn_push.setToolTip(hint)
-            self.btn_undo.setToolTip(hint)
+            for button in (self.btn_push, self.btn_undo, self.btn_grab, self.btn_compare):
+                button.setToolTip(hint)
         else:
+            self.btn_grab.setToolTip(
+                f"Lit le réglage de {self.channel_label()} et le range dans « Mes tranches »."
+            )
+            self.btn_compare.setToolTip(
+                f"Montre ce qui diffère entre le preset affiché et {self.channel_label()}."
+                if has_preset
+                else "Ouvrez un preset pour le comparer à la console."
+            )
             self.btn_push.setToolTip(
                 f"Envoie le preset affiché sur {self.channel_label()} (Ctrl+Entrée)."
                 if has_preset
@@ -255,7 +286,82 @@ class ConsoleActionsMixin:
         self.statusBar().showMessage(f"Restauration de {self.channel_label()}…")
         self.console.undo(self.selected_channel())
 
+    # --- Aspirer / Comparer ---------------------------------------------------
+    def grab_current(self) -> None:
+        if not self.btn_grab.isEnabled():
+            return
+        self._grab_channel = self.selected_channel()
+        self.statusBar().showMessage(f"Lecture de {self.channel_label()}…")
+        self.console.grab(self._grab_channel)
+
+    def compare_current(self) -> None:
+        current = self.current_preset()
+        if current is None or not self.btn_compare.isEnabled():
+            return
+        self._compare_title = current[1]
+        self.statusBar().showMessage(f"Lecture de {self.channel_label()}…")
+        self.console.compare(current[0], self.selected_channel(), self.selected_blocks())
+
+    def ask_grab_details(self, captured: Preset, where: str) -> dict | None:
+        """Dialogue de rangement ; None si l'utilisateur renonce (remplaçable en test)."""
+        name = self.channel_names.get(self._grab_channel, "")
+        dialog = GrabDialog(
+            captured,
+            where,
+            section=getattr(self, "_current_section", ""),
+            element=name,
+            source=self.console.info.label() if self.console.info else "",
+            parent=self,
+        )
+        return dialog.values() if dialog.exec() else None
+
+    def _save_grabbed(self, captured: Preset) -> None:
+        where = channel_text(self._grab_channel, self.channel_names)
+        self.statusBar().clearMessage()
+        details = self.ask_grab_details(captured, where)
+        if details is None:
+            return
+        preset = replace(captured, **details)
+        path = personal_preset_path(preset)
+        if path.exists() and not self.confirm(
+            "Remplacer la tranche ?",
+            f"« Mes tranches » contient déjà {path.name}.\nLa remplacer par ce nouveau réglage ?",
+            "Remplacer",
+        ):
+            return
+        save_preset(preset, path)
+        self.open_personal()
+        self.statusBar().showMessage(f"{where} aspirée → Mes tranches › {preset.element}", 15000)
+
+    def _show_comparison(self, report) -> None:
+        where = channel_text(report.channel, self.channel_names)
+        self.statusBar().clearMessage()
+        title = getattr(self, "_compare_title", "le preset")
+        if report.identical:
+            self.inform(
+                "Comparer",
+                f"✓ {where} correspond au preset « {title} »\n"
+                "(à un demi-cran de console près).",
+            )
+            return
+        sentences = [f"• {d.sentence()}" for d in report.differences]
+        count = len(sentences)
+        text = f"{count} écart{'s' if count > 1 else ''} entre « {title} » et {where} :\n\n"
+        text += "\n".join(sentences[:COMPARE_SHOWN])
+        details = ""
+        if count > COMPARE_SHOWN:
+            rest = count - COMPARE_SHOWN
+            text += f"\n… et {rest} autre{'s' if rest > 1 else ''} (voir les détails)."
+            details = "\n".join(sentences)
+        self.inform("Comparer", text, details)
+
     def _on_task_done(self, kind: str, report) -> None:
+        if kind == "grab":
+            self._save_grabbed(report)
+            return
+        if kind == "compare":
+            self._show_comparison(report)
+            return
         where = channel_text(report.channel, self.channel_names)
         if kind == "push":
             message = f"{where} : {report.sent} réglages envoyés, état précédent sauvegardé."
@@ -268,7 +374,12 @@ class ConsoleActionsMixin:
 
     def _on_task_failed(self, kind: str, message: str) -> None:
         self.statusBar().clearMessage()
-        title = "Envoi impossible" if kind == "push" else "Annulation impossible"
+        title = {
+            "push": "Envoi impossible",
+            "undo": "Annulation impossible",
+            "grab": "Lecture impossible",
+            "compare": "Comparaison impossible",
+        }.get(kind, "Console")
         self.alert(title, message)
         self.refresh_actions()
 
@@ -283,4 +394,10 @@ class ConsoleActionsMixin:
 
     def alert(self, title: str, text: str) -> None:
         QMessageBox.warning(self, title, text)
+
+    def inform(self, title: str, text: str, details: str = "") -> None:
+        box = QMessageBox(QMessageBox.Icon.Information, title, text, parent=self)
+        if details:
+            box.setDetailedText(details)  # bouton « Montrer les détails… » (Qt en français)
+        box.exec()
 

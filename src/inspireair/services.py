@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from .client import ConsoleInfo, XAirError, forbidden_reason
+from .explain import Difference, explain_all
 from .model import Preset
 from .oscmap import (
     OscItem,
@@ -31,7 +32,14 @@ from .oscmap import (
     snapshot_to_preset_values,
     unsupported_blocks,
 )
-from .snapshot import capture_snapshot, compare_preset, find_undo, restore_items, undo_path
+from .snapshot import (
+    capture_snapshot,
+    compare_details,
+    compare_preset,
+    find_undo,
+    restore_items,
+    undo_path,
+)
 
 
 class ConsoleClient(Protocol):
@@ -224,6 +232,34 @@ def compare_channel(
     if check:
         ensure_reachable(client)
     return compare_preset(preset, client.capture(channel), channel, blocks)
+
+
+@dataclass
+class CompareReport:
+    """Résultat lisible de « Comparer » : écarts en vraies unités."""
+
+    channel: int
+    differences: list[Difference]
+
+    @property
+    def identical(self) -> bool:
+        return not self.differences
+
+
+def compare_channel_explained(
+    client: ConsoleClient,
+    preset: Preset,
+    channel: int,
+    blocks: set[str] | None = None,
+    *,
+    check: bool = True,
+) -> CompareReport:
+    """Comme compare_channel, mais chaque écart est traduit (Hz, dB, ms…)."""
+    if check:
+        ensure_reachable(client)
+    replies = client.capture(channel)
+    diffs = compare_details(preset, replies, channel, blocks)
+    return CompareReport(channel, explain_all(diffs, preset))
 
 
 def grab_channel(
