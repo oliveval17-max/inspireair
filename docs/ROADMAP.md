@@ -81,7 +81,7 @@ de GUI.
 - **Barre d'état permanente** : type de console, adresse IP, état de connexion
   (voyant vert/rouge), version d'InspireAir, mode Novice/Pro.
 - **Encart crédits** : pied de fenêtre + boîte « À propos » —
-  « Conception oliveval17-max avec Mistral — d'après le travail de
+  « Conception oliveval17-max avec Mistral et Claude — d'après le travail de
   P. Maillot (X32-Behringer) et K. Mitchell ».
 
 ### Modes Novice / Pro
@@ -512,9 +512,14 @@ Décision actée :
 2. **Quand le projet sera public** : demander l'autorisation officielle
    d'utiliser le logo Mistral AI, et ne l'intégrer qu'après accord écrit.
 
-Signature actuelle de la GUI (panneau latéral, 3 lignes centrées) :
-« Conception oliveval17-max / avec Mistral (Vibe Code) / d'après les travaux
-de P. Maillot ».
+**Ajout du 11 décembre 2026** : l'utilisateur crédite aussi **Claude
+(Anthropic)**, qui a contribué à la consolidation du noyau (garde-fou OSC,
+couche services, découpage de la GUI). Même règle : texte seul, pas de logo
+Anthropic sans autorisation.
+
+Signature actuelle de la GUI (panneau latéral, 4 lignes centrées) :
+« Conception oliveval17-max / avec Mistral (Vibe Code) / et Claude
+(Anthropic) / d'après les travaux de P. Maillot ».
 
 ## Diamètres de fûts : stratégie des variantes (décision du 29 novembre 2026)
 
@@ -565,7 +570,7 @@ communautaire bénévole).
 4. **Exception assumée : attributions publiées** — les crédits vers des
    œuvres déjà publiées par leurs auteurs restent (P. Maillot — socle
    certifié du format filaire, K. Mitchell, pseudonyme herve8940,
-   oliveval17-max, Mistral) : ce sont des références publiques de travaux
+   oliveval17-max, Mistral, Claude) : ce sont des références publiques de travaux
    existants, pas un fichier de la communauté.
 
 ## Premier standard FX validé par un tiers (1er décembre 2026)

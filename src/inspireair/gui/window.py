@@ -164,7 +164,7 @@ class InspireAirWindow(HomeViewMixin, SectionViewMixin, DetailViewMixin, QMainWi
         layout.addWidget(self.btn_undo)
 
         credits = QLabel(
-            "Conception oliveval17-max\navec Mistral (Vibe Code)\nd'après les travaux de P. Maillot"
+            "Conception oliveval17-max\navec Mistral (Vibe Code)\net Claude (Anthropic)\nd'après les travaux de P. Maillot"
         )
         credits.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         credits.setStyleSheet(f"color: {MUTED}; font-size: 11px;")
