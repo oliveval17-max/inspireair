@@ -111,6 +111,27 @@ class ConsoleController(QObject):
         self.client, self.info = None, None
         self.disconnected.emit("Déconnecté.")
 
+    def refresh_names(self) -> None:
+        """Relit les noms des tranches (bouton ↻) ; résultat par `names_loaded`."""
+        if self.busy or not self.is_connected:
+            return
+        self._set_busy(True)
+
+        def job() -> None:
+            try:
+                services.ensure_reachable(self.client)  # sinon 17 attentes de 2 s
+                names = services.read_channel_names(self.client)
+            except services.ConsoleUnreachable as exc:
+                self.client, self.info = None, None
+                self.task_failed.emit("names", str(exc))
+                self.disconnected.emit(str(exc))
+            else:
+                self.names_loaded.emit(names)
+            finally:
+                self._set_busy(False)
+
+        self._run(job)
+
     def search(self) -> None:
         """Recherche des consoles sur le réseau ; résultat par `discovered`."""
 

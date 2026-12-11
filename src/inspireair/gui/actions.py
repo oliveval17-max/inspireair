@@ -60,7 +60,23 @@ class ConsoleActionsMixin:
     console: ConsoleController
 
     # --- Construction ---------------------------------------------------------
-    def _build_channel_selector(self) -> QComboBox:
+    def _build_channel_selector(self) -> QWidget:
+        """Sélecteur de canal cible + bouton ↻ pour relire les noms des tranches."""
+        row_widget = QWidget()
+        row = QHBoxLayout(row_widget)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(6)
+        row.addWidget(self._build_channel_combo(), stretch=1)
+        self.btn_refresh = QPushButton("↻")
+        self.btn_refresh.setObjectName("MesTranches")
+        self.btn_refresh.setFixedWidth(34)
+        self.btn_refresh.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_refresh.setEnabled(False)
+        self.btn_refresh.clicked.connect(self.refresh_channel_names)
+        row.addWidget(self.btn_refresh)
+        return row_widget
+
+    def _build_channel_combo(self) -> QComboBox:
         self.channel_names: dict[int, str] = {}
         self.channel_combo = QComboBox()
         self.channel_combo.setObjectName("ChannelCombo")
@@ -147,6 +163,8 @@ class ConsoleActionsMixin:
     def _on_names_loaded(self, names: dict[int, str]) -> None:
         """Affiche le nom de chaque tranche dans le sélecteur : « 12 · Lead Guitar »."""
         self.channel_names.update(names)
+        if len(names) > 1:  # relecture complète (connexion ou bouton ↻)
+            self.statusBar().showMessage("Noms des tranches à jour.", 4000)
         for index in range(self.channel_combo.count()):
             channel = int(self.channel_combo.itemData(index))
             self.channel_combo.setItemText(index, channel_text(channel, self.channel_names))
@@ -191,6 +209,13 @@ class ConsoleActionsMixin:
         self.btn_undo.setEnabled(ready and console.can_undo(self.selected_channel()))
         self.btn_grab.setEnabled(ready)
         self.btn_compare.setEnabled(ready and has_preset)
+        self.btn_refresh.setEnabled(ready)
+        self.btn_refresh.setToolTip(
+            "Relire les noms des tranches sur la console (après un renommage "
+            "dans X-Air Edit, par exemple)."
+            if console.is_connected
+            else "Connectez d'abord la console (bouton « Console… » en bas)."
+        )
         if not console.is_connected:
             hint = "Connectez d'abord la console (bouton « Console… » en bas)."
             for button in (self.btn_push, self.btn_undo, self.btn_grab, self.btn_compare):
@@ -286,6 +311,12 @@ class ConsoleActionsMixin:
         self.statusBar().showMessage(f"Restauration de {self.channel_label()}…")
         self.console.undo(self.selected_channel())
 
+    def refresh_channel_names(self) -> None:
+        if not self.btn_refresh.isEnabled():
+            return
+        self.statusBar().showMessage("Lecture des noms des tranches…")
+        self.console.refresh_names()
+
     # --- Aspirer / Comparer ---------------------------------------------------
     def grab_current(self) -> None:
         if not self.btn_grab.isEnabled():
@@ -379,6 +410,7 @@ class ConsoleActionsMixin:
             "undo": "Annulation impossible",
             "grab": "Lecture impossible",
             "compare": "Comparaison impossible",
+            "names": "Lecture impossible",
         }.get(kind, "Console")
         self.alert(title, message)
         self.refresh_actions()

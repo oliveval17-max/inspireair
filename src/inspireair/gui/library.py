@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import math
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -60,8 +61,6 @@ def scan_library(root: Path = PRESETS_ROOT) -> dict[str, list[tuple[Path, Any]]]
 
 def slugify(text: str) -> str:
     """« Caisse claire » -> « caisse-claire » (noms de fichiers sûrs, sans accents)."""
-    import unicodedata
-
     ascii_text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
     words = "".join(c.lower() if c.isalnum() else " " for c in ascii_text).split()
     return "-".join(words) or "tranche"
