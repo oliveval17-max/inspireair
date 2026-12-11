@@ -17,8 +17,7 @@ import yaml
 from .codecs import wire_epsilon
 from .model import Preset
 from .oscmap import NODE_FIELDS, OscItem, channel_prefix, preset_to_osc, snapshot_to_preset_values
-
-DEFAULT_SNAPSHOT_DIR = Path.home() / ".inspireair" / "snapshots"
+from .paths import LEGACY_SNAPSHOT_DIR, snapshot_dir
 
 
 class CapturingClient(Protocol):
@@ -28,8 +27,26 @@ class CapturingClient(Protocol):
 
 
 def undo_path(channel: int, directory: Path | None = None) -> Path:
-    base = Path(directory) if directory else DEFAULT_SNAPSHOT_DIR
+    """Où écrire le snapshot undo du canal (dossier de données InspireAir)."""
+    base = Path(directory) if directory else snapshot_dir()
     return base / f"undo-ch{channel:02d}.yaml"
+
+
+def find_undo(channel: int, directory: Path | None = None) -> Path | None:
+    """Snapshot undo à relire pour ce canal, ou None s'il n'y en a pas.
+
+    Sans dossier explicite, l'ancien emplacement (~/.inspireair/snapshots,
+    versions ≤ 0.1.1) est consulté en secours : un push fait avant la mise à
+    jour reste annulable après.
+    """
+    path = undo_path(channel, directory)
+    if path.exists():
+        return path
+    if directory is None:
+        legacy = undo_path(channel, LEGACY_SNAPSHOT_DIR)
+        if legacy.exists():
+            return legacy
+    return None
 
 
 def capture_snapshot(client: CapturingClient, channel: int, directory: Path | None = None) -> Path:

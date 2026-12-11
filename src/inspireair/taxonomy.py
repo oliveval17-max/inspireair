@@ -6,6 +6,10 @@ Principes arrêtés en conception :
   sont des attributs du preset, pas des branches de menu ;
 - les cas multi-canaux (kick in+out, OverHead stéréo, chœurs) utilisent
   le drapeau de paire.
+
+Ce module est la source unique de la taxonomie : le modèle (validation),
+le CLI et la GUI (panneau latéral) l'importent, rien n'est recopié ailleurs.
+Sans aucune dépendance, il peut être importé par tous les autres modules.
 """
 
 SECTIONS: dict[str, list[str]] = {
@@ -35,7 +39,12 @@ SECTIONS: dict[str, list[str]] = {
     "Claviers": ["Piano acoustique", "Piano électrique", "Orgue", "Synthés"],
     "Cuivres & Vents": ["Trompette", "Trombone", "Saxophone", "Harmonica"],
     "Voix": ["Lead", "Backing", "Chœurs"],
+    # Hors catalogue d'instruments : tranches utilitaires (tranche neutre…).
+    "Divers": ["Tranche neutre"],
 }
+
+SECTION_NAMES: list[str] = list(SECTIONS)
+"""Ordre d'affichage des sections (panneau latéral de la GUI)."""
 
 VARIANTS: dict[str, list[str]] = {
     "Grosse caisse": ["Micro unique", "Batte", "Résonance"],
@@ -43,7 +52,7 @@ VARIANTS: dict[str, list[str]] = {
     "Overhead": ["Mono", "Paire A-B"],
 }
 
-TESSITURES = ["Homme", "Femme"]
+TESSITURES = ("Homme", "Femme")
 
 STYLES = [
     "Rock punchy",

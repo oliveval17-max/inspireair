@@ -1,3 +1,5 @@
+import pytest
+
 from inspireair.xae_import import chn_to_preset_values, finalize_preset, preset_to_chn_lines
 
 CHN_SAMPLE = """
@@ -167,3 +169,13 @@ def test_import_produit_un_fichier_valide(tmp_path):
     out = save_preset(preset, tmp_path / "importe.yaml")
     assert schema_errors(out) == []
     assert "gate:" not in out.read_text(encoding="utf-8") or "gate: null" not in out.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [("LCut", "LCut"), ("HCut", "HCut"), ("VEQ", "VEQ"), ("VEQ4", "VEQ"), ("HPF1", "LCut")],
+)
+def test_import_types_eq_du_modele(raw: str, expected: str) -> None:
+    """LCut / HCut / VEQ étaient ignorés à l'import (liste de types recopiée)."""
+    values = chn_to_preset_values(f"/ch/01/eq/1/type {raw}", 1)
+    assert values["eq"][0]["type"] == expected

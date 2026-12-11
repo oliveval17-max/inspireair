@@ -27,11 +27,13 @@ import shlex
 from dataclasses import asdict, replace
 from typing import Any
 
-from .model import Comp, Gate, Hpf, Preset
+from .model import EQ_TYPE_ALIASES, EQ_TYPES, Comp, Gate, Hpf, Preset
 
 CHANNEL_RE = re.compile(r"^/(ch|bus|rtn/aux)/(\d{1,2})(/.*)?$")
-EQ_TYPES = {"PEQ", "VEQ4", "VEQ6", "HShv", "LShv", "LPF1", "HPF1"}
-_EQ_TYPES_UPPER = {t.upper(): t for t in EQ_TYPES}
+# Types EQ reconnus à l'import : ceux du modèle (LCut, LShv, PEQ, VEQ, HShv,
+# HCut) + les alias X32 (VEQ4, HPF1…), ramenés au type canonique du modèle.
+_EQ_TYPES_UPPER = {name.upper(): name for name in EQ_TYPES}
+_EQ_TYPES_UPPER.update({alias.upper(): name for alias, name in EQ_TYPE_ALIASES.items()})
 GATE_MAP = {"thr": "thr", "rng": "range", "att": "attack", "hold": "hold", "rel": "release"}
 COMP_MAP = {
     "thr": "thr",
@@ -237,8 +239,8 @@ def _ingest(values: dict[str, Any], parts: list[str], raw: str) -> None:
             if band is None:
                 band = {"band": band_no}
                 eq_bands.append(band)
-            if parts[2] == "type" and raw in EQ_TYPES:
-                band["type"] = raw
+            if parts[2] == "type" and raw.upper() in _EQ_TYPES_UPPER:
+                band["type"] = _EQ_TYPES_UPPER[raw.upper()]
             elif parts[2] in ("freq", "f"):
                 band["freq"] = _xr_float(raw)
             elif parts[2] == "q":

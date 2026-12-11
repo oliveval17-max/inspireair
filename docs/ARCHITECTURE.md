@@ -12,6 +12,7 @@ inspireair/
 │   ├── codecs.py          grandeurs réelles <-> valeurs filaires 0..1
 │   ├── client.py          client UDP (push, grab, ping /info)
 │   ├── storage.py         lecture/écriture JSON+YAML, validation par schéma
+│   ├── paths.py           dossiers utilisateur (Mes tranches, snapshots undo)
 │   ├── snapshot.py        snapshot undo, restauration, comparaison
 │   ├── kit.py             kits multi-canaux (canal -> preset)
 │   ├── xae_import.py      import/export .chn/.scn X-Air Edit
@@ -65,9 +66,14 @@ la scène `.scn` d'exemple authentique :
 
 ### Adresses interdites
 
-Aucune adresse `/headamp`, `/preamp/trim` (gain préampli) ni `/mix/*`
-(fader, mute) n'est jamais émise par `XAirClient.push`, qui refuse
-explicitement ces préfixes. La capture ignore symétriquement le champ `trim`
+Aucune adresse `/headamp`, `…/preamp/trim` (gain préampli), `…/mix/*`
+(fader, mute) ni `…/config/insrc|rtnsrc` (source d'entrée) n'est jamais émise
+par `XAirClient.push` : `client.forbidden_reason()` analyse chaque adresse
+segment par segment, quel que soit le préfixe de canal (`/ch/NN`,
+`/rtn/aux`), refuse aussi les écritures de nœud entier (`…/preamp`,
+`…/config`) et contrôle toute la liste avant le premier envoi. Seul
+`…/dyn/mix` (dosage du compresseur) est autorisé. Couvert par
+`tests/test_client.py`, qui vérifie aussi toute la bibliothèque livrée. La capture ignore symétriquement le champ `trim`
 du nœud preamp : c'est la garantie anti-larsen et anti-saut de niveau.
 
 ### Cas multi-canaux (variantes et paires)
@@ -116,7 +122,8 @@ réelle. La liste des ratios est 0-based (wire 7 = 5.0), confirmé par
 ### Annuler / Comparer / Kit complet
 
 - Chaque `push` (et chaque canal d'un `kit`) capture d'abord l'état courant
-  du canal et l'écrit dans `~/.inspireair/snapshots/undo-chNN.yaml`
+  du canal et l'écrit dans `~/.local/share/inspireair/snapshots/undo-chNN.yaml`
+  (module `paths.py` ; l'ancien `~/.inspireair/snapshots/` est relu en secours)
   (`--no-undo` pour désactiver, déconseillé en live). `undo` rejoue ce
   snapshot via le même chemin de push (mêmes garde-fous).
 - `compare` compare ce que le preset enverrait à l'état capturé, **en

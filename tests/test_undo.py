@@ -126,3 +126,28 @@ def test_load_kit_entree_invalide(tmp_path: Path) -> None:
     kit_file.write_text("entries:\n  - canal: 1\n    preset: x.yaml\n", encoding="utf-8")
     with pytest.raises(ValueError, match="entrée kit invalide"):
         load_kit(kit_file)
+
+
+def test_dossiers_utilisateur_reunis(monkeypatch, tmp_path: Path) -> None:
+    """Mes tranches et snapshots undo vivent sous le même dossier XDG."""
+    from inspireair import paths
+    from inspireair.gui.library import personal_root
+
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    assert paths.data_root() == tmp_path / "inspireair"
+    assert personal_root() == tmp_path / "inspireair" / "mes-tranches"
+    assert undo_path(3) == tmp_path / "inspireair" / "snapshots" / "undo-ch03.yaml"
+
+
+def test_undo_relit_l_ancien_emplacement(monkeypatch, tmp_path: Path) -> None:
+    """Un push fait avant la mise à jour reste annulable après."""
+    from inspireair import snapshot
+
+    legacy = tmp_path / "ancien"
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg"))
+    monkeypatch.setattr(snapshot, "LEGACY_SNAPSHOT_DIR", legacy)
+    assert snapshot.find_undo(2) is None
+    old = capture_snapshot(FakeClient(FMR_REPLIES), 2, directory=legacy)
+    assert snapshot.find_undo(2) == old
+    new = capture_snapshot(FakeClient(FMR_REPLIES), 2)
+    assert snapshot.find_undo(2) == new

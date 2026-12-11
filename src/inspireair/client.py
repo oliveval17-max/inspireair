@@ -22,11 +22,44 @@ from .oscmap import OscItem, capture_nodes
 
 DEFAULT_PORT = 10024
 DEFAULT_PACING_S = 0.015
-FORBIDDEN_PREFIXES = ("/headamp", "/preamp/trim", "/mix/")
 
 
 class XAirError(RuntimeError):
     """Erreur de communication avec la console."""
+
+
+def forbidden_reason(address: str) -> str | None:
+    """Raison du refus si l'adresse touche un paramètre interdit, sinon None.
+
+    L'analyse se fait segment par segment, quel que soit le préfixe de canal
+    (/ch/NN, /rtn/aux…) : une adresse comme /ch/02/mix/fader commence par
+    /ch, pas par /mix — un simple test de préfixe la laisserait passer.
+    Un envoi au niveau d'un nœud entier (/ch/02/preamp, /ch/02/config) est
+    refusé lui aussi, car il réécrirait d'un coup les champs protégés.
+    """
+    parts = [part for part in address.split("/") if part]
+    if not parts:
+        return "adresse vide"
+    if parts[0] == "headamp":
+        return "gain d'entrée (headamp)"
+    # « mix » désigne le nœud fader/mute de la tranche (/ch/NN/mix, /lr/mix…),
+    # sauf sous /dyn où c'est le dosage wet/dry du compresseur, autorisé.
+    for index, part in enumerate(parts):
+        if part == "mix" and (index == 0 or parts[index - 1] != "dyn"):
+            return "fader / mute (mix)"
+    if "preamp" in parts:
+        rest = parts[parts.index("preamp") + 1 :]
+        if not rest:
+            return "nœud preamp entier (contient le trim)"
+        if rest[0] == "trim":
+            return "gain préampli (trim)"
+    if "config" in parts:
+        rest = parts[parts.index("config") + 1 :]
+        if not rest:
+            return "nœud config entier (contient la source d'entrée)"
+        if rest[0] in ("insrc", "rtnsrc"):
+            return "source d'entrée (insrc / rtnsrc)"
+    return None
 
 
 class XAirClient:
@@ -44,11 +77,16 @@ class XAirClient:
         self._sender = SimpleUDPClient(host, port)
 
     def push(self, items: list[OscItem]) -> int:
-        """Envoie les couples (adresse, valeur) dans l'ordre fourni."""
+        """Envoie les couples (adresse, valeur) dans l'ordre fourni.
+
+        Toute la liste est contrôlée AVANT le premier envoi : une adresse
+        interdite annule l'ensemble, la tranche n'est jamais modifiée à moitié.
+        """
+        for address, _ in items:
+            reason = forbidden_reason(address)
+            if reason:
+                raise XAirError(f"adresse interdite pour la sécurité ({reason}) : {address}")
         for address, value in items:
-            for forbidden in FORBIDDEN_PREFIXES:
-                if address.startswith(forbidden):
-                    raise XAirError(f"adresse interdite pour la sécurité : {address}")
             self._sender.send_message(address, value)
             if self.pacing:
                 time.sleep(self.pacing)

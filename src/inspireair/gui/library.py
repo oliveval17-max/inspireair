@@ -5,23 +5,17 @@ Sans aucune dépendance Qt : testable partout, même sans PySide6.
 from __future__ import annotations
 
 import math
-import os
 import sys
 from pathlib import Path
 from typing import Any
 
+from inspireair.paths import personal_root
 from inspireair.storage import load_preset
+from inspireair.taxonomy import SECTION_NAMES
 
 # --- Taxonomie affichée dans le panneau latéral ----------------------------
-SECTIONS = [
-    "Batterie",
-    "Percussions",
-    "Guitares",
-    "Claviers",
-    "Cuivres & Vents",
-    "Voix",
-    "Divers",
-]
+# Source unique : inspireair.taxonomy (plus de liste recopiée ici).
+SECTIONS = SECTION_NAMES
 
 # Bibliothèque, kits et icône vivent dans le paquet : mêmes chemins en
 # checkout dev (src/inspireair) qu'après un pip install (site-packages).
@@ -63,12 +57,6 @@ def scan_library(root: Path = PRESETS_ROOT) -> dict[str, list[tuple[Path, Any]]]
 # --- Bibliothèque personnelle (« Mes tranches », milestone 1.3) --------------
 # Hors dépôt (XDG) : les standards restent versionnés Git, les réglages
 # personnels vivent sur la machine de l'utilisateur — jamais pollués.
-
-def personal_root() -> Path:
-    """Dossier des tranches sauvegardées par l'utilisateur (hors dépôt)."""
-    base = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
-    return Path(base) / "inspireair" / "mes-tranches"
-
 
 def scan_personal_library() -> dict[str, list[tuple[Path, Any]]]:
     """La même taxonomie, appliquée aux tranches personnelles."""
