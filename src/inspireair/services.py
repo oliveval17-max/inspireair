@@ -1,0 +1,248 @@
+"""Services InspireAir : les gestes métier, communs au CLI et à la GUI.
+
+Chaque geste (pousser, annuler, comparer, aspirer, kit) est écrit UNE fois
+ici, avec ses garde-fous ; le CLI et la GUI ne font qu'appeler ces fonctions
+et afficher le résultat. Aucun print, aucun Qt : tout se teste sans console,
+avec un faux client (voir tests/test_services.py).
+
+Ordre de sécurité d'un push :
+1. la console répond (ping /info), sauf si l'appelant l'a déjà vérifié ;
+2. l'état courant du canal est sauvegardé (undo) — si c'est impossible, on
+   n'envoie rien ;
+3. la liste OSC (gate en dernier) est envoyée, après contrôle du garde-fou.
+
+Pour un kit, toutes les étapes 1-2 et le contrôle du garde-fou sont faits
+pour TOUS les canaux avant le premier envoi : un kit ne s'arrête jamais
+au milieu à cause d'une sauvegarde ratée.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Protocol
+
+from .client import XAirError, forbidden_reason
+from .model import Preset
+from .oscmap import OscItem, channel_prefix, preset_to_osc, snapshot_to_preset_values
+from .snapshot import capture_snapshot, compare_preset, find_undo, restore_items, undo_path
+
+
+class ConsoleClient(Protocol):
+    """Ce dont les services ont besoin d'un client console (XAirClient ou faux)."""
+
+    host: str
+
+    def ping(self) -> bool: ...
+
+    def push(self, items: list[OscItem]) -> int: ...
+
+    def capture(self, channel: int, nodes: list[str] | None = None) -> dict[str, list[Any]]: ...
+
+
+class ServiceError(RuntimeError):
+    """Geste refusé ou impossible ; le message est destiné à l'utilisateur."""
+
+
+class ConsoleUnreachable(ServiceError):
+    """La console ne répond pas au ping /info."""
+
+
+@dataclass
+class PushReport:
+    """Ce qui a été (ou serait, en dry-run) envoyé sur un canal."""
+
+    channel: int
+    items: list[OscItem]
+    sent: int = 0
+    undo_file: Path | None = None
+    label: str = ""
+
+    @property
+    def gate_last(self) -> bool:
+        return bool(self.items) and "/gate/" in self.items[-1][0]
+
+
+@dataclass
+class KitReport:
+    channels: list[PushReport] = field(default_factory=list)
+
+    @property
+    def sent(self) -> int:
+        return sum(report.sent for report in self.channels)
+
+    @property
+    def planned(self) -> int:
+        return sum(len(report.items) for report in self.channels)
+
+
+# --- Contrôles communs --------------------------------------------------------
+
+
+def ensure_reachable(client: ConsoleClient) -> None:
+    if not client.ping():
+        raise ConsoleUnreachable(f"La console {client.host} ne répond pas (ping /info).")
+
+
+def check_guard(items: list[OscItem]) -> None:
+    """Refuse la liste entière si une seule adresse est interdite."""
+    for address, _ in items:
+        reason = forbidden_reason(address)
+        if reason:
+            raise ServiceError(f"adresse interdite pour la sécurité ({reason}) : {address}")
+
+
+def _save_undo(client: ConsoleClient, channel: int, snapshot_dir: Path | None) -> Path:
+    try:
+        return capture_snapshot(client, channel, snapshot_dir)
+    except XAirError as exc:
+        raise ServiceError(
+            f"Capture du snapshot undo impossible sur le canal {channel} ({exc}) "
+            "— rien n'a été envoyé, par sécurité."
+        ) from None
+
+
+# --- Pousser ------------------------------------------------------------------
+
+
+def plan_push(preset: Preset, channel: int, blocks: set[str] | None = None) -> PushReport:
+    """Prévisualisation (dry-run) : ce que le push enverrait, sans console."""
+    items = preset_to_osc(preset, channel, blocks)
+    check_guard(items)
+    return PushReport(channel=channel, items=items, label=preset_label(preset))
+
+
+def push_preset(
+    client: ConsoleClient,
+    preset: Preset,
+    channel: int,
+    blocks: set[str] | None = None,
+    *,
+    undo: bool = True,
+    check: bool = True,
+    snapshot_dir: Path | None = None,
+) -> PushReport:
+    """Applique un preset sur un canal : ping, sauvegarde undo, puis envoi."""
+    report = plan_push(preset, channel, blocks)
+    if check:
+        ensure_reachable(client)
+    if undo:
+        report.undo_file = _save_undo(client, channel, snapshot_dir)
+    report.sent = client.push(report.items)
+    return report
+
+
+# --- Annuler ------------------------------------------------------------------
+
+
+def plan_undo(channel: int, snapshot_dir: Path | None = None) -> PushReport:
+    """Ce que l'undo renverrait au canal (dry-run)."""
+    path = find_undo(channel, snapshot_dir)
+    if path is None:
+        raise ServiceError(
+            f"Aucun snapshot undo pour le canal {channel} ({undo_path(channel, snapshot_dir)})."
+        )
+    items = restore_items(path, channel)
+    check_guard(items)
+    return PushReport(channel=channel, items=items, undo_file=path, label="undo")
+
+
+def undo_channel(
+    client: ConsoleClient,
+    channel: int,
+    *,
+    check: bool = True,
+    snapshot_dir: Path | None = None,
+) -> PushReport:
+    """Restaure le canal tel qu'il était avant le dernier push."""
+    report = plan_undo(channel, snapshot_dir)
+    if check:
+        ensure_reachable(client)
+    report.sent = client.push(report.items)
+    return report
+
+
+# --- Comparer / aspirer -------------------------------------------------------
+
+
+def compare_channel(
+    client: ConsoleClient,
+    preset: Preset,
+    channel: int,
+    blocks: set[str] | None = None,
+    *,
+    check: bool = True,
+) -> list[str]:
+    """Écarts (au-delà d'un demi-cran) entre le preset et l'état réel du canal."""
+    if check:
+        ensure_reachable(client)
+    return compare_preset(preset, client.capture(channel), channel, blocks)
+
+
+def grab_channel(
+    client: ConsoleClient,
+    channel: int,
+    *,
+    instrument: str = "Capture",
+    element: str | None = None,
+    style: str = "Balance capturée",
+    variant: str | None = None,
+    tessiture: str | None = None,
+    notes: str | None = None,
+) -> Preset:
+    """« Aspirer la tranche » : lit le canal et en fait un preset (jamais le trim)."""
+    values = snapshot_to_preset_values(client.capture(channel), channel_prefix(channel))
+    return Preset.from_dict(
+        {
+            "instrument": instrument,
+            "element": element or f"Canal {channel}",
+            "style": style,
+            "variant": variant,
+            "tessiture": tessiture,
+            "notes": notes,
+            **values,
+        }
+    ).validated()
+
+
+# --- Kit ----------------------------------------------------------------------
+
+
+def plan_kit(plan: list[tuple[int, Preset]], blocks: set[str] | None = None) -> KitReport:
+    """Prévisualise un kit et refuse un canal visé deux fois (l'undo s'écraserait)."""
+    seen: set[int] = set()
+    report = KitReport()
+    for channel, preset in plan:
+        if channel in seen:
+            raise ServiceError(
+                f"le canal {channel} apparaît deux fois dans le kit "
+                "(le second push écraserait le premier, et son undo aussi)."
+            )
+        seen.add(channel)
+        report.channels.append(plan_push(preset, channel, blocks))
+    return report
+
+
+def apply_kit(
+    client: ConsoleClient,
+    plan: list[tuple[int, Preset]],
+    blocks: set[str] | None = None,
+    *,
+    undo: bool = True,
+    check: bool = True,
+    snapshot_dir: Path | None = None,
+) -> KitReport:
+    """Applique un kit en deux temps : toutes les sauvegardes, puis tous les envois."""
+    report = plan_kit(plan, blocks)
+    if check:
+        ensure_reachable(client)
+    if undo:
+        for channel_report in report.channels:
+            channel_report.undo_file = _save_undo(client, channel_report.channel, snapshot_dir)
+    for channel_report in report.channels:
+        channel_report.sent = client.push(channel_report.items)
+    return report
+
+
+def preset_label(preset: Preset) -> str:
+    return f"{preset.instrument}/{preset.element}"
