@@ -38,6 +38,7 @@ class FakeXR18:
         self.host = host
         self.online = True
         self.pushed: list[tuple[str, object]] = []
+        self.names = {12: "Lead Guitar", 17: "Kybd G-D"}
 
     def info(self) -> ConsoleInfo:
         if not self.online:
@@ -52,8 +53,15 @@ class FakeXR18:
         return len(items)
 
     def capture(self, channel, nodes=None):
+        if not self.online:
+            raise XAirError("pas de réponse")
         prefix = f"/ch/{channel:02d}" if channel <= 16 else "/rtn/aux"
-        return {f"{prefix}/{node}": list(values) for node, values in FMR.items()}
+        replies = {f"{prefix}/{node}": list(values) for node, values in FMR.items()}
+        replies[f"{prefix}/config"] = [self.names.get(channel, ""), 4, 0, 0]
+        for address, value in self.pushed:  # le dernier nom envoyé l'emporte
+            if address == f"{prefix}/config/name":
+                replies[f"{prefix}/config"][0] = value
+        return replies
 
 
 @pytest.fixture
@@ -132,13 +140,15 @@ def test_pousser_en_novice_avec_confirmation_puis_annuler(setup) -> None:
     addresses = [address for address, _ in fake.pushed]
     assert addresses and all(a.startswith("/ch/02/") for a in addresses)
     assert addresses[-1].startswith("/ch/02/gate/")
-    assert "Canal 2 :" in window.statusBar().currentMessage()
+    assert "Canal 2 :" in window.statusBar().currentMessage()  # sans nom avant l'envoi
     assert window.btn_undo.isEnabled()
 
     fake.pushed.clear()
     window.undo_current()
-    assert "Remettre Canal 2" in calls["confirm"][1]
+    assert "Remettre 02 · Snare 13" in calls["confirm"][1]  # nom relu après l'envoi
     assert fake.pushed and "restauré" in window.statusBar().currentMessage()
+    assert ("/ch/02/config/name", "") in fake.pushed  # tranche sans nom : nom effacé
+    assert window.channel_combo.itemText(1) == "Canal 2"
 
 
 def test_pousser_refuse_par_l_utilisateur(setup) -> None:
@@ -178,6 +188,7 @@ def test_retour_aux_previent_des_blocs_ignores(setup) -> None:
     open_snare(window)
     choose_channel(window, 17)
     window.push_current()
+    assert "Aux G/D · Kybd G-D" in calls["confirm"][0]
     assert "pas de comp, gate, hpf" in calls["confirm"][0]
     assert fake.pushed and all(a.startswith("/rtn/aux/") for a, _ in fake.pushed)
     assert "Ignorés" in window.statusBar().currentMessage()
@@ -231,3 +242,24 @@ def test_mode_arriere_plan_reel(tmp_path) -> None:
     wait_for(2)
     assert events == ["connected XR18", "push 5"]
     assert not controller.busy and fake.pushed
+
+
+def test_noms_des_tranches_dans_le_selecteur(setup) -> None:
+    """Le sélecteur affiche « 12 · Lead Guitar » : on voit sur quoi on pousse."""
+    window, _, calls = setup
+    assert window.channel_combo.itemText(11) == "Canal 12"
+    window.connect_console("192.0.2.41")
+    assert window.channel_combo.itemText(11) == "12 · Lead Guitar"
+    assert window.channel_combo.itemText(0) == "Canal 1"  # tranche sans nom
+    assert window.channel_combo.itemText(16) == "Aux G/D · Kybd G-D"
+
+    open_snare(window)
+    choose_channel(window, 12)
+    window.push_current()
+    assert "sur 12 · Lead Guitar ?" in calls["confirm"][0]
+    assert window.statusBar().currentMessage().startswith("12 · Lead Guitar :")
+    # Le preset a renommé la tranche : le sélecteur suit la console.
+    assert window.channel_combo.itemText(11).startswith("12 · Snare")
+
+    window.console.disconnect()
+    assert window.channel_combo.itemText(11) == "Canal 12"

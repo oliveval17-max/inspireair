@@ -40,6 +40,14 @@ CHANNELS: list[tuple[str, int]] = [(f"Canal {n}", n) for n in range(1, 17)] + [
 ]
 
 
+def channel_text(channel: int, names: dict[int, str]) -> str:
+    """Libellé d'un canal : « 12 · Lead Guitar » si son nom est connu, sinon « Canal 12 »."""
+    name = names.get(channel, "")
+    if channel >= 17:
+        return f"Aux G/D · {name}" if name else "Aux G/D (17-18)"
+    return f"{channel:02d} · {name}" if name else f"Canal {channel}"
+
+
 class ConsoleActionsMixin:
     """Connexion, sélecteur de canal, Pousser / Annuler, cases de blocs Pro."""
 
@@ -47,6 +55,7 @@ class ConsoleActionsMixin:
 
     # --- Construction ---------------------------------------------------------
     def _build_channel_selector(self) -> QComboBox:
+        self.channel_names: dict[int, str] = {}
         self.channel_combo = QComboBox()
         self.channel_combo.setObjectName("ChannelCombo")
         for label, channel in CHANNELS:
@@ -79,6 +88,7 @@ class ConsoleActionsMixin:
         self.console.task_done.connect(self._on_task_done)
         self.console.task_failed.connect(self._on_task_failed)
         self.console.busy_changed.connect(lambda _busy: self.refresh_actions())
+        self.console.names_loaded.connect(self._on_names_loaded)
         self.btn_push.clicked.connect(self.push_current)
         self.btn_undo.clicked.connect(self.undo_current)
         self.stack.currentChanged.connect(lambda _index: self.refresh_actions())
@@ -113,7 +123,20 @@ class ConsoleActionsMixin:
         self.status_console.setToolTip(f"Console connectée : {info.name or info.host}")
         self.refresh_actions()
 
+    def _on_names_loaded(self, names: dict[int, str]) -> None:
+        """Affiche le nom de chaque tranche dans le sélecteur : « 12 · Lead Guitar »."""
+        self.channel_names.update(names)
+        for index in range(self.channel_combo.count()):
+            channel = int(self.channel_combo.itemData(index))
+            self.channel_combo.setItemText(index, channel_text(channel, self.channel_names))
+        self.refresh_actions()
+
     def _on_disconnected(self, reason: str) -> None:
+        # Hors connexion, les noms peuvent être périmés : retour aux numéros.
+        self.channel_names.clear()
+        for index in range(self.channel_combo.count()):
+            channel = int(self.channel_combo.itemData(index))
+            self.channel_combo.setItemText(index, channel_text(channel, {}))
         self._set_led(LED_OFF)
         self.status_console.setText("Console : non connectée")
         self.status_console.setToolTip(reason)
@@ -233,7 +256,7 @@ class ConsoleActionsMixin:
         self.console.undo(self.selected_channel())
 
     def _on_task_done(self, kind: str, report) -> None:
-        where = "Aux G/D (17-18)" if report.channel >= 17 else f"Canal {report.channel}"
+        where = channel_text(report.channel, self.channel_names)
         if kind == "push":
             message = f"{where} : {report.sent} réglages envoyés, état précédent sauvegardé."
             if report.skipped:

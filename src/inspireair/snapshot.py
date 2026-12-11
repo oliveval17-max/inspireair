@@ -91,6 +91,13 @@ def restore_items(path: Path, channel: int | None = None) -> list[OscItem]:
     if eq_on is False:
         eq_on_address = f"{channel_prefix(ch)}/eq/on"
         items = [(address, 0 if address == eq_on_address else value) for address, value in items]
+    config = payload["values"].get("config")
+    if config is not None and not config.get("name"):
+        # preset_to_osc n'envoie pas un nom vide : l'undo doit pourtant effacer
+        # le nom qu'un preset a pu poser sur une tranche qui n'en avait pas.
+        color_address = f"{channel_prefix(ch)}/config/color"
+        index = next((i for i, (a, _) in enumerate(items) if a == color_address), 0)
+        items.insert(index, (f"{channel_prefix(ch)}/config/name", ""))
     return items
 
 

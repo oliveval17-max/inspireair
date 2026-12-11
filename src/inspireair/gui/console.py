@@ -43,6 +43,8 @@ class ConsoleController(QObject):
     task_done = Signal(str, object)  # ("push" | "undo", PushReport)
     task_failed = Signal(str, str)  # (geste, message à afficher)
     busy_changed = Signal(bool)
+    # object et non dict : Qt convertirait les clés entières (canaux) en texte.
+    names_loaded = Signal(object)  # {canal: nom de tranche} lus sur la console
 
     def __init__(
         self,
@@ -99,6 +101,7 @@ class ConsoleController(QObject):
             else:
                 self.client, self.info = client, info
                 self.connected.emit(info)
+                self.names_loaded.emit(services.read_channel_names(client))
             finally:
                 self._set_busy(False)
 
@@ -154,6 +157,10 @@ class ConsoleController(QObject):
                 self.task_failed.emit(kind, str(exc))
             else:
                 self.task_done.emit(kind, report)
+                # Un preset peut renommer la tranche (bloc Nom/couleur) : relire.
+                self.names_loaded.emit(
+                    services.read_channel_names(self.client, [report.channel])
+                )
             finally:
                 self._set_busy(False)
 
