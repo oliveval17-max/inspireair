@@ -126,8 +126,12 @@ def test_channels_17_18_use_rtn_aux() -> None:
     from inspireair.oscmap import channel_prefix, preset_to_osc
 
     assert channel_prefix(17) == "/rtn/aux"
-    items = preset_to_osc(instrument_preset(), 17)
-    assert items[0][0].startswith("/rtn/aux/")
+    preset = instrument_preset()
+    preset.eq = [EqBand(band=1, freq=250.0, gain=-2.0)]
+    items = preset_to_osc(preset, 17)
+    assert items and all(address.startswith("/rtn/aux/eq") for address, _ in items)
+    # Pas de HPF sur le retour aux : un preset qui n'a que ça n'envoie rien.
+    assert preset_to_osc(instrument_preset(), 17) == []
 
 
 def instrument_preset() -> Preset:

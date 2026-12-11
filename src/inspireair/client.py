@@ -22,6 +22,7 @@ from .oscmap import OscItem, capture_nodes
 
 DEFAULT_PORT = 10024
 DEFAULT_PACING_S = 0.015
+PREAMP_ALLOWED = frozenset({"hpon", "hpf"})
 
 
 class XAirError(RuntimeError):
@@ -48,11 +49,14 @@ def forbidden_reason(address: str) -> str | None:
         if part == "mix" and (index == 0 or parts[index - 1] != "dyn"):
             return "fader / mute (mix)"
     if "preamp" in parts:
+        # Liste blanche : seul le HPF (hpon, hpf) peut être écrit dans preamp.
+        # Tout le reste — trim, gain du retour aux quel que soit son nom,
+        # inversion de phase — est refusé, y compris le nœud entier.
         rest = parts[parts.index("preamp") + 1 :]
         if not rest:
-            return "nœud preamp entier (contient le trim)"
-        if rest[0] == "trim":
-            return "gain préampli (trim)"
+            return "nœud preamp entier (contient le gain d'entrée)"
+        if rest[0] not in PREAMP_ALLOWED:
+            return f"preamp/{rest[0]} (seuls {', '.join(sorted(PREAMP_ALLOWED))} sont autorisés)"
     if "config" in parts:
         rest = parts[parts.index("config") + 1 :]
         if not rest:

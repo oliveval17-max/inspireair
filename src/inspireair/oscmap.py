@@ -38,9 +38,10 @@ NODE_FIELDS: dict[str, list[str]] = {
 }
 
 
-AUX_RETURN_UNSUPPORTED = frozenset({"gate", "comp"})
+AUX_RETURN_UNSUPPORTED = frozenset({"hpf", "gate", "comp"})
 """Blocs absents du retour aux (canaux 17-18, entrée stéréo /rtn/aux) :
-pas de gate ni de compresseur sur cette tranche (confirmé sur XR18)."""
+ni coupe-bas (HPF), ni gate, ni compresseur sur cette tranche (confirmé sur
+XR18 : l'onglet Input d'X-Air Edit n'y montre que source, Gain et USB Trim)."""
 
 
 def is_aux_return(channel: int) -> bool:
@@ -121,11 +122,12 @@ def capture_nodes(channel: int) -> list[str]:
     réponse par position via NODE_FIELDS.
     """
     prefix = channel_prefix(channel)
-    nodes = [
-        f"{prefix}/config",
-        f"{prefix}/preamp",
-        f"{prefix}/eq",
-    ]
+    nodes = [f"{prefix}/config"]
+    # Le preamp du retour aux ne porte pas de HPF (seulement son gain, jamais
+    # aspiré) : sa réponse ne suit pas l'ordre des champs des canaux 1-16.
+    if not is_aux_return(channel):
+        nodes.append(f"{prefix}/preamp")
+    nodes.append(f"{prefix}/eq")
     nodes.extend(f"{prefix}/eq/{band}" for band in range(1, 5))
     if not is_aux_return(channel):
         nodes.append(f"{prefix}/dyn")
