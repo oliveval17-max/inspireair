@@ -13,7 +13,9 @@ import os
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+# exc_type=ImportError : PySide6 installé mais Qt inutilisable (libEGL absente…)
+# doit sauter ces tests, pas planter toute la suite.
+QtWidgets = pytest.importorskip("PySide6.QtWidgets", exc_type=ImportError)
 
 from PySide6.QtCore import QSettings
 
