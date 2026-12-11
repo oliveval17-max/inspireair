@@ -39,7 +39,9 @@ include-package-data = true
 inspireair = [
   "schema/*.json",
   "presets/**/*.yaml",
+  "presets/LICENSE.md",
   "kits/*.yaml",
+  "kits/LICENSE.md",
   "assets/branding/*",
 ]
 
