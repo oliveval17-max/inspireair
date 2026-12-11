@@ -150,4 +150,7 @@ outils non plus. Un projet complémentaire de la communauté :
 
 ## Licence
 
-[MIT](LICENSE)
+- **Code** : [MIT](LICENSE).
+- **Presets et kits** (`src/inspireair/presets/`, `src/inspireair/kits/`) :
+  [CC BY 4.0](src/inspireair/presets/LICENSE.md) — libres de réutilisation et
+  d'adaptation, y compris commerciale, à condition de citer InspireAir.
