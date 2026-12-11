@@ -15,6 +15,8 @@ inspireair/
 │   ├── paths.py           dossiers utilisateur (Mes tranches, snapshots undo)
 │   ├── snapshot.py        snapshot undo, restauration, comparaison
 │   ├── kit.py             kits multi-canaux (canal -> preset)
+│   ├── services.py        gestes métier communs CLI/GUI (pousser, annuler,
+│   │                      comparer, aspirer, kit) avec leurs garde-fous
 │   ├── xae_import.py      import/export .chn/.scn X-Air Edit
 │   ├── cli.py             interface en ligne de commande
 │   │                      (show / validate / push / grab / import / export /
@@ -27,6 +29,15 @@ inspireair/
 ├── docs/                  cette documentation
 └── tests/
 ```
+
+### Couche services
+
+`services.py` porte chaque geste métier une seule fois : ping de la console,
+sauvegarde undo (rien n'est envoyé si elle échoue), contrôle du garde-fou,
+envoi. Le CLI ne fait qu'appeler ces fonctions et afficher le résultat ; la
+GUI fera de même pour ses boutons Pousser / Annuler / Comparer. Un kit est
+appliqué en deux temps — toutes les sauvegardes, puis tous les envois — et
+refuse un canal visé deux fois.
 
 La GUI (PySide6, LGPL — décision actée, voir `gui/__init__.py`) s'appuie
 uniquement sur le noyau : c'est le même objet `Preset` que lit le CLI et que

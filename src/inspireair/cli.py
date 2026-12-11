@@ -14,11 +14,10 @@ import json
 import sys
 from pathlib import Path
 
+from . import services
 from .client import DEFAULT_PORT, XAirClient, XAirError
 from .kit import load_kit
 from .model import BLOCKS, Preset, PresetError
-from .oscmap import channel_prefix, preset_to_osc, snapshot_to_preset_values
-from .snapshot import capture_snapshot, compare_preset, find_undo, restore_items, undo_path
 from .storage import load_preset, save_preset, schema_errors
 from .taxonomy import TESSITURES
 from .xae_import import preset_to_chn_lines
@@ -66,85 +65,66 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _print_items(items) -> None:
+    for address, value in items:
+        print(f"{SEPARATION}{address} {value}")
+
+
 def cmd_push(args: argparse.Namespace) -> int:
     preset = load_preset(args.path)
     blocks = _parse_blocks(args.blocks)
-    items = preset_to_osc(preset, args.channel, blocks)
     if args.dry_run:
-        print(f"[dry-run] {len(items)} messages vers {args.host} (canal {args.channel}) :")
-        for address, value in items:
-            print(f"{SEPARATION}{address} {value}")
+        report = services.plan_push(preset, args.channel, blocks)
+        print(f"[dry-run] {len(report.items)} messages vers {args.host} (canal {args.channel}) :")
+        _print_items(report.items)
         return 0
     client = XAirClient(args.host, port=args.port)
-    if not args.assume_on and not client.ping():
-        print(f"La console {args.host} ne répond pas (ping /info).", file=sys.stderr)
-        return 1
-    if not args.no_undo:
-        try:
-            undo_file = capture_snapshot(client, args.channel)
-        except XAirError as exc:
-            print(f"Capture du snapshot undo impossible ({exc}) — push annulé par sécurité.", file=sys.stderr)
-            return 1
-        print(f"Undo sauvegardé : {undo_file}")
-    count = client.push(items)
-    print(f"{count} messages envoyés vers {args.host} (canal {args.channel}).")
-    if "gate" in (blocks or preset.blocks()):
+    report = services.push_preset(
+        client, preset, args.channel, blocks, undo=not args.no_undo, check=not args.assume_on
+    )
+    if report.undo_file:
+        print(f"Undo sauvegardé : {report.undo_file}")
+    print(f"{report.sent} messages envoyés vers {args.host} (canal {args.channel}).")
+    if report.gate_last:
         print("Gate envoyé en dernier ; vérifie le rendu avant de rejouer la tranche.")
     return 0
 
 
 def cmd_grab(args: argparse.Namespace) -> int:
     client = XAirClient(args.host, port=args.port)
-    prefix = channel_prefix(args.channel)
-    results = client.capture(args.channel)
-    values = snapshot_to_preset_values(results, prefix)
-    preset = Preset.from_dict(
-        {
-            "instrument": args.instrument,
-            "element": args.element or f"Canal {args.channel}",
-            "style": args.style,
-            "variant": args.variant,
-            "tessiture": args.tessiture,
-            "notes": args.notes,
-            **values,
-        }
-    ).validated()
+    preset = services.grab_channel(
+        client,
+        args.channel,
+        instrument=args.instrument,
+        element=args.element,
+        style=args.style,
+        variant=args.variant,
+        tessiture=args.tessiture,
+        notes=args.notes,
+    )
     out = save_preset(preset, args.output, fmt=args.fmt)
     print(f"Tranche du canal {args.channel} aspirée → {out}")
     return 0
 
 
 def cmd_undo(args: argparse.Namespace) -> int:
-    path = find_undo(args.channel)
-    if path is None:
-        print(
-            f"Aucun snapshot undo pour le canal {args.channel} ({undo_path(args.channel)}).",
-            file=sys.stderr,
-        )
-        return 1
-    items = restore_items(path, args.channel)
     if args.dry_run:
-        print(f"[dry-run] {len(items)} messages pour restaurer le canal {args.channel} :")
-        for address, value in items:
-            print(f"{SEPARATION}{address} {value}")
+        report = services.plan_undo(args.channel)
+        print(f"[dry-run] {len(report.items)} messages pour restaurer le canal {args.channel} :")
+        _print_items(report.items)
         return 0
     client = XAirClient(args.host, port=args.port)
-    if not args.assume_on and not client.ping():
-        print(f"La console {args.host} ne répond pas (ping /info).", file=sys.stderr)
-        return 1
-    count = client.push(items)
-    print(f"Canal {args.channel} restauré depuis {path} ({count} messages).")
+    report = services.undo_channel(client, args.channel, check=not args.assume_on)
+    print(f"Canal {args.channel} restauré depuis {report.undo_file} ({report.sent} messages).")
     return 0
 
 
 def cmd_compare(args: argparse.Namespace) -> int:
     preset = load_preset(args.path)
     client = XAirClient(args.host, port=args.port)
-    if not args.assume_on and not client.ping():
-        print(f"La console {args.host} ne répond pas (ping /info).", file=sys.stderr)
-        return 1
-    replies = client.capture(args.channel)
-    diffs = compare_preset(preset, replies, args.channel, _parse_blocks(args.blocks))
+    diffs = services.compare_channel(
+        client, preset, args.channel, _parse_blocks(args.blocks), check=not args.assume_on
+    )
     if not diffs:
         print(f"Canal {args.channel} conforme à {args.path} (tolérance : demi-cran console).")
         return 0
@@ -158,24 +138,19 @@ def cmd_kit(args: argparse.Namespace) -> int:
     plan = load_kit(Path(args.path))
     blocks = _parse_blocks(args.blocks)
     if args.dry_run:
-        total = 0
-        for channel, preset in plan:
-            count = len(preset_to_osc(preset, channel, blocks))
-            total += count
-            print(f"[dry-run] canal {channel} ← {preset.instrument}/{preset.element} ({count} messages)")
-        print(f"[dry-run] {len(plan)} canaux, {total} messages vers {args.host}.")
+        report = services.plan_kit(plan, blocks)
+        for channel in report.channels:
+            print(f"[dry-run] canal {channel.channel} ← {channel.label} ({len(channel.items)} messages)")
+        print(f"[dry-run] {len(report.channels)} canaux, {report.planned} messages vers {args.host}.")
         return 0
     client = XAirClient(args.host, port=args.port)
-    if not args.assume_on and not client.ping():
-        print(f"La console {args.host} ne répond pas (ping /info).", file=sys.stderr)
-        return 1
-    total = 0
-    for channel, preset in plan:
-        undo_file = capture_snapshot(client, channel)
-        count = client.push(preset_to_osc(preset, channel, blocks))
-        total += count
-        print(f"canal {channel} ← {preset.instrument}/{preset.element} : {count} messages (undo : {undo_file})")
-    print(f"Kit complet : {total} messages sur {len(plan)} canaux.")
+    report = services.apply_kit(
+        client, plan, blocks, undo=not args.no_undo, check=not args.assume_on
+    )
+    for channel in report.channels:
+        undo = f" (undo : {channel.undo_file})" if channel.undo_file else ""
+        print(f"canal {channel.channel} ← {channel.label} : {channel.sent} messages{undo}")
+    print(f"Kit complet : {report.sent} messages sur {len(report.channels)} canaux.")
     return 0
 
 
@@ -263,6 +238,7 @@ def build_parser() -> argparse.ArgumentParser:
     kit.add_argument("--blocks")
     kit.add_argument("--dry-run", action="store_true")
     kit.add_argument("--assume-on", action="store_true")
+    kit.add_argument("--no-undo", action="store_true", help="pas de sauvegarde avant l'envoi (déconseillé)")
     kit.set_defaults(func=cmd_kit)
 
     imp = sub.add_parser("import", help="convertit un .chn / .scn X-Air Edit en preset")
@@ -289,6 +265,9 @@ def main(argv: list[str] | None = None) -> int:
         return args.func(args)
     except PresetError as exc:
         print(f"Preset invalide : {exc}", file=sys.stderr)
+        return 1
+    except services.ServiceError as exc:
+        print(str(exc), file=sys.stderr)
         return 1
     except XAirError as exc:
         print(f"Erreur console : {exc}", file=sys.stderr)
