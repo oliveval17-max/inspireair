@@ -124,6 +124,24 @@ def connect_console(client: Any) -> ConsoleInfo:
         ) from None
 
 
+def read_channel_names(client: Any, channels: list[int] | None = None) -> dict[int, str]:
+    """Noms des tranches sur la console ({canal: nom}), pour s'y retrouver.
+
+    Le retour aux (17-18) est une seule tranche stéréo : il est lu sous 17.
+    Un canal qui ne répond pas est simplement absent du résultat.
+    """
+    names: dict[int, str] = {}
+    for channel in channels or [*range(1, 17), 17]:
+        node = f"{channel_prefix(channel)}/config"
+        try:
+            values = client.capture(channel, [node]).get(node)
+        except (XAirError, OSError):
+            continue
+        if values:
+            names[channel] = str(values[0]).strip().strip('"')
+    return names
+
+
 # --- Pousser ------------------------------------------------------------------
 
 

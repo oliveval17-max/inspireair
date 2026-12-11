@@ -99,6 +99,10 @@ de GUI.
 - **Raccourcis** : Ctrl+Entrée = Pousser, Ctrl+Z = Annuler.
 - Le réseau tourne en arrière-plan (`gui/console.py`) : la fenêtre ne se
   fige jamais ; tous les gestes passent par `services` (garde-fous du CLI).
+- **Noms des tranches** (retour du premier essai sur console, 11 décembre
+  2026 : un push parti sur le mauvais canal, rattrapé par Annuler) : après la
+  connexion, le sélecteur affiche « 12 · Lead Guitar » au lieu de « Canal 12 »,
+  la confirmation aussi ; le nom est relu après chaque envoi ou annulation.
 - Reste à faire : « Aspirer » et « Comparer » dans la GUI.
 
 ### Modes Novice / Pro

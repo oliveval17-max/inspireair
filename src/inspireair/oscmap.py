@@ -183,7 +183,9 @@ def snapshot_to_preset_values(
             else:
                 entry[name] = value
         if rel == "config":
-            if entry.get("name", "") and entry["name"] != '"':
+            # Pour l'undo (include_eq_on), une tranche SANS nom est aussi
+            # mémorisée : sinon le nom posé par un preset ne serait jamais retiré.
+            if include_eq_on or (entry.get("name", "") and entry["name"] != '"'):
                 preset_values["config"] = {
                     "name": str(entry.get("name", "")).strip('"'),
                     "color": int(entry.get("color", 0)),
