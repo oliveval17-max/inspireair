@@ -65,6 +65,14 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _print_skipped(report) -> None:
+    if report.skipped:
+        print(
+            f"Canal {report.channel} (retour aux) : pas de {', '.join(report.skipped)} "
+            "sur cette tranche — bloc(s) ignoré(s)."
+        )
+
+
 def _print_items(items) -> None:
     for address, value in items:
         print(f"{SEPARATION}{address} {value}")
@@ -75,6 +83,7 @@ def cmd_push(args: argparse.Namespace) -> int:
     blocks = _parse_blocks(args.blocks)
     if args.dry_run:
         report = services.plan_push(preset, args.channel, blocks)
+        _print_skipped(report)
         print(f"[dry-run] {len(report.items)} messages vers {args.host} (canal {args.channel}) :")
         _print_items(report.items)
         return 0
@@ -82,6 +91,7 @@ def cmd_push(args: argparse.Namespace) -> int:
     report = services.push_preset(
         client, preset, args.channel, blocks, undo=not args.no_undo, check=not args.assume_on
     )
+    _print_skipped(report)
     if report.undo_file:
         print(f"Undo sauvegardé : {report.undo_file}")
     print(f"{report.sent} messages envoyés vers {args.host} (canal {args.channel}).")
@@ -140,6 +150,7 @@ def cmd_kit(args: argparse.Namespace) -> int:
     if args.dry_run:
         report = services.plan_kit(plan, blocks)
         for channel in report.channels:
+            _print_skipped(channel)
             print(f"[dry-run] canal {channel.channel} ← {channel.label} ({len(channel.items)} messages)")
         print(f"[dry-run] {len(report.channels)} canaux, {report.planned} messages vers {args.host}.")
         return 0
@@ -148,6 +159,7 @@ def cmd_kit(args: argparse.Namespace) -> int:
         client, plan, blocks, undo=not args.no_undo, check=not args.assume_on
     )
     for channel in report.channels:
+        _print_skipped(channel)
         undo = f" (undo : {channel.undo_file})" if channel.undo_file else ""
         print(f"canal {channel.channel} ← {channel.label} : {channel.sent} messages{undo}")
     print(f"Kit complet : {report.sent} messages sur {len(report.channels)} canaux.")

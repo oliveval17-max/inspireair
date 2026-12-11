@@ -38,6 +38,20 @@ NODE_FIELDS: dict[str, list[str]] = {
 }
 
 
+AUX_RETURN_UNSUPPORTED = frozenset({"gate", "comp"})
+"""Blocs absents du retour aux (canaux 17-18, entrée stéréo /rtn/aux) :
+pas de gate ni de compresseur sur cette tranche (confirmé sur XR18)."""
+
+
+def is_aux_return(channel: int) -> bool:
+    return channel in (17, 18)
+
+
+def unsupported_blocks(channel: int) -> frozenset[str]:
+    """Blocs qu'un canal ne possède pas (ignorés au push, jamais interrogés)."""
+    return AUX_RETURN_UNSUPPORTED if is_aux_return(channel) else frozenset()
+
+
 def channel_prefix(channel: int) -> str:
     """Préfixe OSC d'une tranche : 1-16 -> /ch/NN, 17-18 -> /rtn/aux."""
     if not 1 <= channel <= MAX_CHANNELS:
@@ -53,7 +67,12 @@ def preset_to_osc(preset: Preset, channel: int, blocks: set[str] | None = None) 
     Adressage niveau feuille, garantissant de ne toucher que les paramètres
     présents dans le preset. L'ordre suit PUSH_ORDER : gate en dernier.
     """
-    scoped = preset.keep_blocks(blocks).validated()
+    wanted = set(blocks) if blocks else set(preset.blocks())
+    wanted -= unsupported_blocks(channel)
+    # Rien de poussable sur ce canal : keep_blocks(set()) garderait tout.
+    scoped = preset.keep_blocks(wanted).validated() if wanted else None
+    if scoped is None:
+        return []
     prefix = channel_prefix(channel)
     items: list[OscItem] = []
     for block in PUSH_ORDER:
@@ -108,8 +127,9 @@ def capture_nodes(channel: int) -> list[str]:
         f"{prefix}/eq",
     ]
     nodes.extend(f"{prefix}/eq/{band}" for band in range(1, 5))
-    nodes.append(f"{prefix}/dyn")
-    nodes.append(f"{prefix}/gate")
+    if not is_aux_return(channel):
+        nodes.append(f"{prefix}/dyn")
+        nodes.append(f"{prefix}/gate")
     return nodes
 
 

@@ -138,3 +138,34 @@ def test_cli_affiche_les_erreurs_de_service(monkeypatch, tmp_path: Path, capsys)
     code = cli.main(["undo", "--host", "192.0.2.1", "--channel", "7", "--dry-run"])
     assert code == 1
     assert "Aucun snapshot undo pour le canal 7" in capsys.readouterr().err
+
+
+def test_retour_aux_sans_gate_ni_comp(tmp_path: Path, preset) -> None:
+    """Canaux 17-18 (retour aux, ex. clavier en G/D) : ni gate ni compresseur."""
+    assert preset.gate and preset.comp
+    console = FakeConsole()
+    report = services.push_preset(console, preset, 17, snapshot_dir=tmp_path)
+    assert report.skipped == ["comp", "gate"]
+    addresses = [address for address, _ in console.pushed]
+    assert addresses and not any("/gate/" in a or "/dyn/" in a for a in addresses)
+    assert all(a.startswith("/rtn/aux/") for a in addresses)
+
+
+def test_retour_aux_ne_demande_pas_gate_ni_dyn() -> None:
+    """Sinon la console ne répond pas, la sauvegarde undo échoue et le push est annulé."""
+    from inspireair.oscmap import capture_nodes
+
+    nodes = capture_nodes(18)
+    assert not any(n.endswith(("/gate", "/dyn")) for n in nodes)
+    assert any(n.endswith("/dyn") for n in capture_nodes(16))
+
+
+def test_retour_aux_rien_a_envoyer(preset) -> None:
+    with pytest.raises(services.ServiceError, match="rien à envoyer"):
+        services.plan_push(preset, 17, {"gate", "comp"})
+
+
+def test_cli_signale_les_blocs_ignores(capsys) -> None:
+    path = next(PRESETS_ROOT.glob("batterie/caisse-claire-*.yaml"))
+    assert cli.main(["push", str(path), "--host", "x", "--channel", "17", "--dry-run"]) == 0
+    assert "pas de comp, gate" in capsys.readouterr().out
