@@ -14,6 +14,7 @@ inspireair/
 │   ├── storage.py         lecture/écriture JSON+YAML, validation par schéma
 │   ├── paths.py           dossiers utilisateur (Mes tranches, snapshots undo)
 │   ├── snapshot.py        snapshot undo, restauration, comparaison
+│   ├── explain.py         écarts preset/console en langage humain (Hz, dB, ms)
 │   ├── kit.py             kits multi-canaux (canal -> preset)
 │   ├── services.py        gestes métier communs CLI/GUI (pousser, annuler,
 │   │                      comparer, aspirer, kit) avec leurs garde-fous
@@ -27,6 +28,7 @@ inspireair/
 │   │   ├── actions.py     canal cible, Pousser / Annuler, cases de blocs (Pro)
 │   │   ├── console.py     contrôleur console : réseau en arrière-plan, via services
 │   │   ├── connect_dialog.py  recherche de la console / saisie de l'IP
+│   │   ├── grab_dialog.py rangement d'une tranche aspirée (Mes tranches)
 │   │   ├── views/         une vue par fichier : home, section, detail
 │   │   ├── widgets.py     courbes, cartes de preset, gros boutons
 │   │   ├── theme.py       palette de l'icône + feuille de style

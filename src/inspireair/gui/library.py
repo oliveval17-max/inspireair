@@ -58,6 +58,22 @@ def scan_library(root: Path = PRESETS_ROOT) -> dict[str, list[tuple[Path, Any]]]
 # Hors dépôt (XDG) : les standards restent versionnés Git, les réglages
 # personnels vivent sur la machine de l'utilisateur — jamais pollués.
 
+def slugify(text: str) -> str:
+    """« Caisse claire » -> « caisse-claire » (noms de fichiers sûrs, sans accents)."""
+    import unicodedata
+
+    ascii_text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    words = "".join(c.lower() if c.isalnum() else " " for c in ascii_text).split()
+    return "-".join(words) or "tranche"
+
+
+def personal_preset_path(preset, root: Path | None = None) -> Path:
+    """Où ranger une tranche aspirée : Mes tranches/<section>/<élément-variante-style>.yaml."""
+    base = root or personal_root()
+    stem = slugify(" ".join(p for p in (preset.element, preset.variant or "", preset.style) if p))
+    return base / slugify(preset.instrument) / f"{stem}.yaml"
+
+
 def scan_personal_library() -> dict[str, list[tuple[Path, Any]]]:
     """La même taxonomie, appliquée aux tranches personnelles."""
     return scan_library(root=personal_root())

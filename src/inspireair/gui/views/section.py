@@ -89,8 +89,8 @@ class SectionViewMixin:
         if total == 0:
             empty = QLabel(
                 "Aucune tranche sauvegardée pour l'instant.\n\n"
-                "La sauvegarde de vos propres réglages depuis la console arrivera "
-                "avec le bouton « Aspirer » (prochaine étape). Vos tranches resteront hors dépôt, "
+                "Pour y ranger un réglage de la console : connectez-la, choisissez le "
+                "canal cible, puis cliquez sur « Aspirer… ». Vos tranches restent hors dépôt, "
                 "dans :\n" + str(personal_root()) + "\n\n"
                 "Les standards InspireAir ne sont jamais pollués par vos essais — "
                 "et vos tranches gardent leur propre espace."

@@ -65,7 +65,8 @@ class FakeXR18:
 
 
 @pytest.fixture
-def setup(tmp_path):
+def setup(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))  # Mes tranches de test
     QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
     QSettings.setPath(QSettings.Format.NativeFormat, QSettings.Scope.UserScope, str(tmp_path / "qt"))
     QSettings("InspireAir", "InspireAir").clear()
@@ -85,6 +86,8 @@ def setup(tmp_path):
 
     window.confirm = confirm
     window.alert = lambda title, text: calls["alert"].append(text)
+    calls["inform"] = []
+    window.inform = lambda title, text, details="": calls["inform"].append(text + details)
     yield window, fake, calls
     window.close()
 
@@ -263,3 +266,113 @@ def test_noms_des_tranches_dans_le_selecteur(setup) -> None:
 
     window.console.disconnect()
     assert window.channel_combo.itemText(11) == "Canal 12"
+
+
+# --- Aspirer / Comparer -------------------------------------------------------
+
+LEAD = {
+    "instrument": "Guitares",
+    "element": "Lead",
+    "variant": None,
+    "tessiture": None,
+    "style": "Ma balance",
+    "notes": "Marshall, SM57 au bord du cône.",
+}
+
+
+def test_aspirer_et_comparer_inactifs_hors_connexion(setup) -> None:
+    window, _, _ = setup
+    open_snare(window)
+    assert not window.btn_grab.isEnabled() and not window.btn_compare.isEnabled()
+    window.connect_console("192.0.2.41")
+    assert window.btn_grab.isEnabled() and window.btn_compare.isEnabled()
+    window._go_home()
+    assert window.btn_grab.isEnabled() and not window.btn_compare.isEnabled()
+
+
+def test_aspirer_range_la_tranche_dans_mes_tranches(setup, tmp_path) -> None:
+    from inspireair.storage import load_preset
+
+    window, _, calls = setup
+    window.connect_console("192.0.2.41")
+    choose_channel(window, 12)
+    seen = {}
+
+    def details(captured, where):
+        seen["where"], seen["blocks"] = where, captured.blocks()
+        return dict(LEAD)
+
+    window.ask_grab_details = details
+    window.grab_current()
+    path = tmp_path / "data" / "inspireair" / "mes-tranches" / "guitares" / "lead-ma-balance.yaml"
+    assert path.exists()
+    saved = load_preset(path)
+    assert (saved.instrument, saved.element, saved.notes) == ("Guitares", "Lead", LEAD["notes"])
+    assert saved.gate and saved.comp and saved.eq and saved.hpf  # tout est lu, sauf le gain
+    assert seen["where"] == "12 · Lead Guitar"
+    assert window.breadcrumb_text() == "Accueil › Mes tranches"
+    assert "aspirée" in window.statusBar().currentMessage()
+
+    # Une deuxième fois : on demande avant d'écraser.
+    calls["answer"] = False
+    path.write_text("# version précédente\n" + path.read_text(), encoding="utf-8")
+    window.grab_current()
+    assert "lead-ma-balance.yaml" in calls["confirm"][-1]
+    assert path.read_text(encoding="utf-8").startswith("# version précédente")
+
+
+def test_aspirer_abandonne(setup, tmp_path) -> None:
+    window, _, _ = setup
+    window.connect_console("192.0.2.41")
+    window.ask_grab_details = lambda captured, where: None
+    window.grab_current()
+    assert not (tmp_path / "data" / "inspireair" / "mes-tranches").exists()
+
+
+def test_comparer_explique_les_ecarts(setup) -> None:
+    window, _, calls = setup
+    window.connect_console("192.0.2.41")
+    open_snare(window)
+    choose_channel(window, 3)
+    window.compare_current()
+    text = calls["inform"][0]
+    assert "écarts entre « Caisse claire test » et Canal 3" in text
+    assert "Gate — seuil : preset -28 dB, console -72.5 dB" in text
+
+
+def test_comparer_apres_aspirer_identique(setup) -> None:
+    window, _, calls = setup
+    window.connect_console("192.0.2.41")
+    window.ask_grab_details = lambda captured, where: dict(LEAD)
+    window.grab_current()
+    from inspireair.gui.library import scan_personal_library
+
+    path, preset = scan_personal_library()["Guitares"][0]
+    window.open_detail("Guitares", path, preset, "Lead")
+    window.compare_current()
+    assert calls["inform"][-1].startswith("✓ Canal 1 correspond au preset « Lead »")
+
+
+def test_dialogue_aspirer_valeurs_et_validation(setup) -> None:
+    from inspireair.gui.grab_dialog import GrabDialog, blocks_summary
+    from inspireair.gui.library import scan_library
+
+    _, preset = scan_library()["Batterie"][0]
+    dialog = GrabDialog(preset, "12 · Lead Guitar", section="Guitares", element="Lead Guitar")
+    assert dialog.values()["instrument"] == "Guitares"
+    assert dialog.values()["element"] == "Lead Guitar"
+    assert dialog.values()["style"] == "Ma balance"
+    assert "EQ (" in blocks_summary(preset)
+    dialog.element_combo.setCurrentText("")
+    dialog._accept_if_valid()
+    assert dialog.result() == 0 and "élément" in dialog.error.text()
+
+
+def test_traduction_francaise_de_qt() -> None:
+    from PySide6.QtCore import QCoreApplication
+
+    from inspireair.gui.app import install_qt_french
+
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    if install_qt_french(app):
+        assert QCoreApplication.translate("QMessageBox", "Show Details...") != "Show Details..."

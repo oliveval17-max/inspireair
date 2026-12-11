@@ -138,6 +138,17 @@ class ConsoleController(QObject):
             lambda: services.undo_channel(self.client, channel, snapshot_dir=self._snapshot_dir),
         )
 
+    def grab(self, channel: int) -> None:
+        """« Aspirer » : lit la tranche ; le Preset revient par task_done("grab")."""
+        self._gesture("grab", lambda: services.grab_channel(self.client, channel))
+
+    def compare(self, preset: Preset, channel: int, blocks: set[str] | None = None) -> None:
+        """« Comparer » : CompareReport lisible par task_done("compare")."""
+        self._gesture(
+            "compare",
+            lambda: services.compare_channel_explained(self.client, preset, channel, blocks),
+        )
+
     def _gesture(self, kind: str, action: Callable[[], Any]) -> None:
         if self.busy:
             return
@@ -157,10 +168,11 @@ class ConsoleController(QObject):
                 self.task_failed.emit(kind, str(exc))
             else:
                 self.task_done.emit(kind, report)
-                # Un preset peut renommer la tranche (bloc Nom/couleur) : relire.
-                self.names_loaded.emit(
-                    services.read_channel_names(self.client, [report.channel])
-                )
+                if kind in ("push", "undo"):
+                    # Un preset peut renommer la tranche (bloc Nom/couleur) : relire.
+                    self.names_loaded.emit(
+                        services.read_channel_names(self.client, [report.channel])
+                    )
             finally:
                 self._set_busy(False)
 
