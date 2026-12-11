@@ -47,6 +47,9 @@ reconnectée au lancement), voyant vert/rouge, sélecteur de canal cible, et
 les deux gros boutons **Pousser** (Ctrl+Entrée) et **Annuler** (Ctrl+Z),
 plus **Aspirer…** (ranger le réglage d'un canal dans « Mes tranches ») et
 **Comparer** (écarts entre le preset affiché et la console, en Hz/dB/ms).
+En mode Pro, Pousser **et** Comparer ne portent que sur les blocs cochés.
+Le bouton **↻** à côté du canal cible relit les noms des tranches (après un
+renommage dans X-Air Edit, par exemple).
 En mode Novice, chaque envoi est confirmé ; en mode Pro, des cases
 permettent de choisir les blocs envoyés. Mêmes garde-fous que le CLI.
 

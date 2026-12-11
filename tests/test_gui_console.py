@@ -376,3 +376,46 @@ def test_traduction_francaise_de_qt() -> None:
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
     if install_qt_french(app):
         assert QCoreApplication.translate("QMessageBox", "Show Details...") != "Show Details..."
+
+
+# --- Bouton ↻ (relire les noms) -------------------------------------------------
+
+
+def test_rafraichir_les_noms_des_tranches(setup) -> None:
+    """Une tranche renommée dans X-Air Edit : ↻ met le sélecteur à jour."""
+    window, fake, _ = setup
+    assert not window.btn_refresh.isEnabled()
+    window.connect_console("192.0.2.41")
+    assert window.btn_refresh.isEnabled()
+    assert window.channel_combo.itemText(4) == "Canal 5"
+    fake.names[5] = "Bass DI"  # renommée dans X-Air Edit
+    fake.names[12] = ""  # nom effacé
+    window.refresh_channel_names()
+    assert window.channel_combo.itemText(4) == "05 · Bass DI"
+    assert window.channel_combo.itemText(11) == "Canal 12"
+    assert window.statusBar().currentMessage() == "Noms des tranches à jour."
+
+
+def test_rafraichir_console_perdue(setup) -> None:
+    window, fake, calls = setup
+    window.connect_console("192.0.2.41")
+    fake.online = False
+    window.refresh_channel_names()
+    assert "ne répond pas" in calls["alert"][0]
+    assert window.status_console.text() == "Console : non connectée"
+    assert not window.btn_refresh.isEnabled()
+
+
+def test_comparer_en_pro_ne_porte_que_sur_les_blocs_coches(setup) -> None:
+    window, _, calls = setup
+    window.connect_console("192.0.2.41")
+    window.toggle_mode()  # Pro
+    try:
+        open_snare(window)
+        for block, check in window.block_checks.items():
+            check.setChecked(block == "gate")
+        window.compare_current()
+        lines = [line for line in calls["inform"][0].splitlines() if line.startswith("•")]
+        assert lines and all(line.startswith("• Gate") for line in lines)
+    finally:
+        window.toggle_mode()
