@@ -35,8 +35,12 @@ de GUI.
 ### Framework
 
 - **PySide6** (portage officiel Qt pour Python, licence **LGPL**) — compatible
-  avec la licence MIT du projet et la distribution communautaire visée.
+  avec la licence du projet et la distribution communautaire visée.
   PyQt6 écarté (GPL/commercial : plafonnerait la diffusion).
+- **Licence du projet** (décembre 2026) : le code passe de MIT à
+  **GPL v3 ou ultérieure** — toute version modifiée et redistribuée doit
+  rester libre. Presets et kits sous **CC BY 4.0**. PySide6 (LGPL v3) et les
+  dépendances (python-osc, PyYAML, jsonschema) restent compatibles.
 
 ### Principes visuels
 
