@@ -171,7 +171,7 @@ qui « traîne » après lui est la signature acoustique de la pièce.
 ### Architecture conceptuelle
 
 ```
-Preset standard (dépôt)  ×  Profil de salle (~/.inspireair/rooms/)  →  Tranche déclinée
+Preset standard (dépôt)  ×  Profil de salle (~/.local/share/inspireair/rooms/)  →  Tranche déclinée
 ```
 
 - Le profil de salle est une liste de consignes : `fréquence, atténuation
@@ -237,7 +237,7 @@ Preset standard (dépôt)  ×  Profil de salle (~/.inspireair/rooms/)  →  Tran
    barre d'état**, l'utilisateur n'a qu'à les recopier.
 3. Le fichier preset en cause, s'il y en a un.
 4. Une capture d'écran si le problème est visuel.
-5. Facultatif : le snapshot undo (`~/.inspireair/snapshots/`), très
+5. Facultatif : le snapshot undo (`~/.local/share/inspireair/snapshots/`), très
    diagnostique.
 
 ### Cerise future : `inspireair report`

@@ -18,7 +18,7 @@ from .client import DEFAULT_PORT, XAirClient, XAirError
 from .kit import load_kit
 from .model import BLOCKS, Preset, PresetError
 from .oscmap import channel_prefix, preset_to_osc, snapshot_to_preset_values
-from .snapshot import capture_snapshot, compare_preset, restore_items, undo_path
+from .snapshot import capture_snapshot, compare_preset, find_undo, restore_items, undo_path
 from .storage import load_preset, save_preset, schema_errors
 from .taxonomy import TESSITURES
 from .xae_import import preset_to_chn_lines
@@ -115,9 +115,12 @@ def cmd_grab(args: argparse.Namespace) -> int:
 
 
 def cmd_undo(args: argparse.Namespace) -> int:
-    path = undo_path(args.channel)
-    if not path.exists():
-        print(f"Aucun snapshot undo pour le canal {args.channel} ({path}).", file=sys.stderr)
+    path = find_undo(args.channel)
+    if path is None:
+        print(
+            f"Aucun snapshot undo pour le canal {args.channel} ({undo_path(args.channel)}).",
+            file=sys.stderr,
+        )
         return 1
     items = restore_items(path, args.channel)
     if args.dry_run:

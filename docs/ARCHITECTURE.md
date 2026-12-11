@@ -12,6 +12,7 @@ inspireair/
 │   ├── codecs.py          grandeurs réelles <-> valeurs filaires 0..1
 │   ├── client.py          client UDP (push, grab, ping /info)
 │   ├── storage.py         lecture/écriture JSON+YAML, validation par schéma
+│   ├── paths.py           dossiers utilisateur (Mes tranches, snapshots undo)
 │   ├── snapshot.py        snapshot undo, restauration, comparaison
 │   ├── kit.py             kits multi-canaux (canal -> preset)
 │   ├── xae_import.py      import/export .chn/.scn X-Air Edit
@@ -121,7 +122,8 @@ réelle. La liste des ratios est 0-based (wire 7 = 5.0), confirmé par
 ### Annuler / Comparer / Kit complet
 
 - Chaque `push` (et chaque canal d'un `kit`) capture d'abord l'état courant
-  du canal et l'écrit dans `~/.inspireair/snapshots/undo-chNN.yaml`
+  du canal et l'écrit dans `~/.local/share/inspireair/snapshots/undo-chNN.yaml`
+  (module `paths.py` ; l'ancien `~/.inspireair/snapshots/` est relu en secours)
   (`--no-undo` pour désactiver, déconseillé en live). `undo` rejoue ce
   snapshot via le même chemin de push (mêmes garde-fous).
 - `compare` compare ce que le preset enverrait à l'état capturé, **en
