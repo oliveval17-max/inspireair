@@ -21,7 +21,13 @@ inspireair/
 │   ├── cli.py             interface en ligne de commande
 │   │                      (show / validate / push / grab / import / export /
 │   │                       undo / compare / kit)
-│   ├── gui/               interface PySide6 (app.py, logique pure dans library.py)
+│   ├── gui/               interface PySide6
+│   │   ├── app.py         point d'entrée (inspireair-gui)
+│   │   ├── window.py      fenêtre : panneau latéral, fil d'Ariane, barre d'état
+│   │   ├── views/         une vue par fichier : home, section, detail
+│   │   ├── widgets.py     courbes, cartes de preset, gros boutons
+│   │   ├── theme.py       palette de l'icône + feuille de style
+│   │   └── library.py     logique pure, sans Qt (testable partout)
 │   ├── presets/           la bibliothèque, en YAML lisible et versionnable
 │   │                      (embarquée dans le paquet : dispo après pip install)
 │   ├── kits/              exemples de kits multi-canaux
