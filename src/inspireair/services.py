@@ -24,7 +24,13 @@ from typing import Any, Protocol
 
 from .client import XAirError, forbidden_reason
 from .model import Preset
-from .oscmap import OscItem, channel_prefix, preset_to_osc, snapshot_to_preset_values
+from .oscmap import (
+    OscItem,
+    channel_prefix,
+    preset_to_osc,
+    snapshot_to_preset_values,
+    unsupported_blocks,
+)
 from .snapshot import capture_snapshot, compare_preset, find_undo, restore_items, undo_path
 
 
@@ -57,6 +63,8 @@ class PushReport:
     sent: int = 0
     undo_file: Path | None = None
     label: str = ""
+    skipped: list[str] = field(default_factory=list)
+    """Blocs du preset que ce canal ne possède pas (ex. gate/comp sur 17-18)."""
 
     @property
     def gate_last(self) -> bool:
@@ -109,7 +117,14 @@ def plan_push(preset: Preset, channel: int, blocks: set[str] | None = None) -> P
     """Prévisualisation (dry-run) : ce que le push enverrait, sans console."""
     items = preset_to_osc(preset, channel, blocks)
     check_guard(items)
-    return PushReport(channel=channel, items=items, label=preset_label(preset))
+    requested = set(blocks) if blocks else preset.blocks()
+    skipped = sorted(requested & unsupported_blocks(channel))
+    if not items:
+        raise ServiceError(
+            f"rien à envoyer sur le canal {channel}"
+            + (f" (pas de {', '.join(skipped)} sur cette tranche)." if skipped else ".")
+        )
+    return PushReport(channel=channel, items=items, label=preset_label(preset), skipped=skipped)
 
 
 def push_preset(

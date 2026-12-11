@@ -75,6 +75,12 @@ la scène `.scn` d'exemple authentique :
 
 (`{p}` = `/ch/NN` ou `/rtn/aux`.)
 
+**Retour aux (canaux 17-18, `/rtn/aux`)** : entrée stéréo G/D (typiquement
+un clavier), **sans gate ni compresseur** (confirmé sur XR18). Ces blocs sont
+ignorés au push (signalés à l'utilisateur) et jamais interrogés à la capture
+— sinon la console ne répond pas et la sauvegarde undo échoue
+(`oscmap.unsupported_blocks`).
+
 ### Adresses interdites
 
 Aucune adresse `/headamp`, `…/preamp/trim` (gain préampli), `…/mix/*`
