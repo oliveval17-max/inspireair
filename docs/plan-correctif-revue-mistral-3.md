@@ -18,7 +18,7 @@ surtout dans la CLI et dans des cas rares.
 |---|---|---|
 | A1 | CLI : fichier absent ou YAML cassé → message technique brut (« traceback ») au lieu d'un message clair. | Ajouter `OSError` et `yaml.YAMLError` au filet de `cli.main()`. Tests : fichier absent, YAML cassé. |
 | A2 | GUI : si la console tombe juste **après** un envoi réussi, la relecture des noms échoue hors du filet : aucun message, la fenêtre reste sur « Envoi… ». | Mettre la relecture des noms dans le filet (son échec ne doit pas annuler le succès de l'envoi : message discret « noms non relus »). Test avec une fausse console qui tombe après l'envoi. |
-| A3 | Une valeur de type d'EQ inattendue venant de la console fait planter Aspirer/Comparer (erreur non rattrapée). | Décodage protégé : valeur hors liste → erreur claire « type d'EQ inconnu reçu de la console ». Test. |
+| A3 | Une valeur de type d'EQ inattendue venant de la console fait planter Aspirer/Comparer (erreur non rattrapée). | Décodage protégé : valeur hors liste → erreur claire « type d'EQ inconnu reçu de la console ». Test. **Défense en profondeur** (remarque de Mistral) : le filet des gestes de la GUI (`ConsoleController._gesture`) reçoit en dernier recours une prise générale, qui émet toujours un message d'échec : aucune erreur imprévue ne doit laisser la fenêtre sans réponse. |
 | A4 | Un fichier de kit (CLI) peut viser les canaux 17 **et** 18, qui sont la même tranche (retour aux) : le second envoi et sa sauvegarde écrasent le premier. | `plan_kit` refuse deux canaux qui partagent la même adresse console (comparer le préfixe OSC, pas le numéro). Test. |
 | A5 | Le mot « jauge » (banni) est encore sur la carte « Ma salle » de l'accueil. | Reformuler la carte, sans « jauge » (texte proposé au mainteneur), puis **relancer `scripts/traductions.sh`** pour que les fichiers de langue ne gardent pas l'ancien texte. |
 
@@ -43,8 +43,10 @@ technique (l'historique d'annulation parle aussi de « versions ≤ 0.1.1 »).
 - C2. Comparer : 999,6 Hz s'affiche « 1000 Hz » au lieu de « 1 kHz ».
 - C3. Vue détail : un preset **sans** HPF affiche « HPF : OFF » ; afficher
   « absent » comme pour le gate et le compresseur.
-- C4. Kit : une paire stéréo posée 3 fois donne silencieusement le côté D au
-  3ᵉ canal → refuser avec un message clair.
+- C4. Kit : une paire stéréo posée **3 fois ou plus** donne silencieusement le
+  côté D au 3ᵉ canal → refuser avec un message clair. Posée une fois = côté G
+  (assumé) ; deux fois = G puis D (comportement voulu des kits livrés, cf.
+  `test_kit_une_ligne_par_canal_noms_figes`) : inchangés.
 - C5. Raccourci du menu : chemin mieux protégé (guillemets, caractères
   spéciaux) ; droits de fichier habituels.
 - C6. (Plus tard) Le schéma accepte encore « Homme/Femme » en tessiture,
@@ -63,7 +65,10 @@ technique (l'historique d'annulation parle aussi de « versions ≤ 0.1.1 »).
 - D5. Dès maintenant : contrôle en CI que les fichiers `.ts` sont **à jour
   avec le code** (relancer `scripts/traductions.sh` et échouer si quelque
   chose change). Ainsi, un oubli comme celui signalé pour A5 est détecté
-  automatiquement.
+  automatiquement. Le job CI **appelle le script lui-même** (mêmes options
+  `-locations none -no-obsolete`), puis compare avec `git diff --exit-code`
+  sur les seuls `.ts` — sinon l'outil réécrit des attributs sans rapport et
+  la CI échoue à tort.
 
 ## Lot E — « Ma salle » : décisions à prendre ensemble AVANT le code
 
@@ -98,6 +103,12 @@ Mistral relève des trous de conception justes. À trancher avec le mainteneur
 3. **Lot E** en séance de conception, avant le premier code de « Ma salle ».
    Mistral propose de relire la section amendée de
    `conception-ma-salle-stade-1.md` une fois les décisions prises.
+
+## Relecture du plan par Mistral
+
+Plan jugé fidèle, complet et bien découpé ; ordre B → A → C+D → E validé.
+Précisions intégrées ci-dessus : A3 (défense en profondeur), C4 (seuil de
+3 poses), D5 (mêmes options que le script).
 
 ## Offres de Mistral
 
