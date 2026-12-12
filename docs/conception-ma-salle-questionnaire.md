@@ -34,7 +34,7 @@ Organic simple.
 | Knauf Organic (simple) | — | — | — | — | — | — | 0,75 |
 | Knauf Organic Minéral / Twin (laine de bois + laine minérale) | — | — | — | — | — | — | > 0,85 |
 | Plaque de plâtre **perforée** (Gyptone, Prégybel), plénum 200 mm | — | — | — | — | — | — | 0,45-0,75 |
-| Plaque de plâtre **pleine**, même « phonique » (Placo Phonique, Siniat Solidroc, Prégyplac dB) | ~0,30 | ~0,10 | ~0,05 | ~0,04 | ~0,05 | ~0,05 | faible |
+| Plaque de plâtre **pleine**, même « phonique » (Placo Phonique, Siniat Solidroc, Prégyplac dB) | ~0,30 | ~0,15 | ~0,10 | ~0,05 | ~0,04 | ~0,05 | faible |
 
 Ce qu'il faut en retenir :
 
