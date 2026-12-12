@@ -62,6 +62,16 @@ def remaining_text(depth: int, kit: bool = False) -> str:
     return f"{depth} retours possibles sur ce canal, celui-ci compris."
 
 
+def kit_duration(plan: list[tuple[int, Preset]]) -> int:
+    """Durée approximative d'un envoi de kit sur une vraie console, en secondes.
+
+    Un réglage toutes les 15 ms (rythme qui ne sature pas la console), plus la
+    lecture de chaque canal pour la sauvegarde : 17 canaux ≈ 10-15 s.
+    """
+    messages = sum(len(services.plan_push(preset, channel).items) for channel, preset in plan)
+    return max(2, round(messages * 0.015 + len(plan) * 0.3 + 1))
+
+
 def undo_hint(where: str, depth: int) -> str:
     """Infobulle d'Annuler : combien de retours restent sur ce canal."""
     if depth == 0:
@@ -420,7 +430,12 @@ class ConsoleActionsMixin:
         ready = self.console.is_connected and not self.console.busy
         kit = self.last_kit()
         can_undo = bool(kit) and self.console.can_undo_kit(kit["channels"], kit.get("group"))
-        dialog.set_console_ready(ready, can_undo, len(self.kit_history()))
+        dialog.set_console_ready(
+            ready,
+            can_undo,
+            len(self.kit_history()),
+            busy=self.console.is_connected and self.console.busy,
+        )
 
     def push_kit(self) -> None:
         dialog = self.kit_dialog
@@ -454,7 +469,10 @@ class ConsoleActionsMixin:
             # En Pro, la confirmation n'apparaît qu'en cas de nom suspect.
             if not self.confirm("Pousser le kit", text, "Pousser le kit"):
                 return
-        dialog.show_status("Envoi du kit…")
+        seconds = kit_duration(plan)
+        dialog.show_status(
+            f"Envoi du kit en cours sur {canaux(len(plan))}… environ {seconds} secondes, patientez."
+        )
         self.console.push_kit(plan)
 
     def undo_kit(self) -> None:
@@ -479,7 +497,9 @@ class ConsoleActionsMixin:
         ):
             return
         if self.kit_dialog is not None:
-            self.kit_dialog.show_status("Restauration du kit…")
+            self.kit_dialog.show_status(
+                f"Restauration du kit en cours sur {canaux(len(channels))}… patientez."
+            )
         self.console.undo_kit(channels, kit.get("group"))
 
     # --- Aspirer / Comparer ---------------------------------------------------
@@ -605,6 +625,8 @@ class ConsoleActionsMixin:
             "kit": "Envoi du kit impossible",
             "kit_undo": "Annulation du kit impossible",
         }.get(kind, "Console")
+        if kind in ("kit", "kit_undo") and getattr(self, "kit_dialog", None) is not None:
+            self.kit_dialog.show_status(f"✖ {title} : {message}")  # sinon restait « en cours »
         self.alert(title, message)
         self.refresh_actions()
 

@@ -100,6 +100,7 @@ class KitDialog(QDialog):
         self.menu: list[Preset] = []  # éléments proposés pour le kit affiché
         self.names = dict(names)  # état de la console avant le prochain envoi
         self._can_push = False
+        self._busy = False  # envoi ou restauration en cours
         self.rows: dict[int, tuple[QComboBox, QLabel, QLabel]] = {}
 
         layout = QVBoxLayout(self)
@@ -323,7 +324,11 @@ class KitDialog(QDialog):
         count = len(self.plan())
         untouched = len(self.rows) - count
         self.push_button.setEnabled(self._can_push and count > 0)
-        if not self._can_push:
+        if self._busy:
+            # Retour terrain : pendant un envoi (10-15 s pour 17 canaux), la
+            # fenêtre affichait « Connectez d'abord la console » — trompeur.
+            hint = "Envoi en cours vers la console… patientez."
+        elif not self._can_push:
             hint = "Connectez d'abord la console pour pouvoir envoyer."
         elif count == 0:
             hint = "Choisissez au moins un élément à envoyer."
@@ -337,8 +342,11 @@ class KitDialog(QDialog):
         self.hint.setText(hint)
         self.push_button.setToolTip(hint)
 
-    def set_console_ready(self, ready: bool, can_undo: bool, kits: int = 0) -> None:
+    def set_console_ready(
+        self, ready: bool, can_undo: bool, kits: int = 0, *, busy: bool = False
+    ) -> None:
         self._can_push = ready
+        self._busy = busy
         self.undo_button.setEnabled(ready and can_undo)
         if can_undo:
             more = "" if kits <= 1 else f" — encore {kits - 1} kit{'s' if kits > 2 else ''} avant lui."

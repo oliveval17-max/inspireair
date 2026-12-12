@@ -732,3 +732,69 @@ def test_confirmation_d_annuler_le_kit_indique_les_kits_restants(setup) -> None:
     assert "2 kits annulables à la suite, celui-ci compris." in calls["confirm"][-1]
     dialog.undo_requested.emit()
     assert "C'est le dernier kit annulable." in calls["confirm"][-1]
+
+
+# --- Retour terrain : kit de 17 canaux sur une vraie console (≈ 10-15 s) ----------
+
+
+def test_kit_lent_affiche_envoi_en_cours_puis_kit_envoye(tmp_path, monkeypatch) -> None:
+    """Vrai mode arrière-plan, console lente : jamais « Connectez d'abord » pendant l'envoi."""
+    import threading
+    import time
+
+    from PySide6.QtCore import QCoreApplication, QThreadPool
+
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+    QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    QSettings.setPath(QSettings.Format.NativeFormat, QSettings.Scope.UserScope, str(tmp_path / "qt"))
+    QSettings("InspireAir", "InspireAir").clear()
+    gate = threading.Event()
+
+    class SlowXR18(FakeXR18):
+        def push(self, items):
+            gate.wait(5)  # la « console » ne répond que quand le test le décide
+            return super().push(items)
+
+    fake = SlowXR18("192.0.2.41")
+    fake.names = dict(DRUMS)
+    controller = ConsoleController(client_factory=lambda host: fake, snapshot_dir=tmp_path / "s")
+    window = InspireAirWindow(console=controller)
+    window.confirm = lambda *args: True
+
+    def pump(condition, seconds=5.0):
+        end = time.monotonic() + seconds
+        while not condition() and time.monotonic() < end:
+            QThreadPool.globalInstance().waitForDone(20)
+            QCoreApplication.processEvents()
+
+    window.connect_console("192.0.2.41")
+    pump(lambda: controller.is_connected)
+    dialog = open_kit(window)
+    dialog.push_requested.emit()
+    pump(lambda: controller.busy, 2)
+    QCoreApplication.processEvents()
+    assert dialog.hint.text() == "Envoi en cours vers la console… patientez."
+    assert "environ" in dialog.status.text() and "secondes" in dialog.status.text()
+    gate.set()
+    pump(lambda: "Kit envoyé" in dialog.status.text())
+    assert "Kit envoyé : 9 canaux" in dialog.status.text()
+    assert not dialog.hint.text().startswith(("Envoi en cours", "Connectez"))
+    window.close()
+
+
+def test_kit_en_echec_le_dit_dans_la_fenetre(setup) -> None:
+    window, fake, calls = setup
+    fake.names = dict(DRUMS)
+    window.connect_console("192.0.2.41")
+    dialog = open_kit(window)
+    original = fake.capture
+
+    def capture(channel, nodes=None):
+        if channel == 7:
+            raise XAirError("pas de réponse")
+        return original(channel, nodes)
+
+    fake.capture = capture
+    dialog.push_requested.emit()
+    assert dialog.status.text().startswith("✖ Envoi du kit impossible : Capture du snapshot undo")
+    assert "canal 7" in calls["alert"][-1] and fake.pushed == []
