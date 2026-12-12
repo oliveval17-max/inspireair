@@ -1,11 +1,11 @@
 name: Kit batterie Rock punchy 9 micros
 notes: >-
   Kit complet de référence (style Rock punchy) pour une batterie 22"/13"/16"
-  repiquée sur 9 canaux. Paire d'overheads A-B (Rode M3) : le même preset
-  est appliqué aux deux canaux, équidistants du centre de la caisse claire.
-  Chaque canal est sauvegardé (undo) avant son push : inspireair undo
-  --channel N pour revenir en arrière. Ajustez les faders et le gain
-  d'entrée à la main : InspireAir ne les touche jamais.
+  repiquée sur 9 canaux. Paire d'overheads A-B (Rode M3), équidistants du
+  centre de la caisse claire : mêmes réglages sur les deux canaux, nommés
+  « OH G » et « OH D ». Chaque canal est sauvegardé avant l'envoi
+  (« Annuler le kit » pour revenir en arrière). Faders et gain d'entrée
+  restent à régler à la main : InspireAir ne les touche jamais.
 entries:
   - channel: 1
     preset: ../presets/batterie/grosse-caisse-micro-unique-rock-punchy.yaml

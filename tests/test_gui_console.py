@@ -453,8 +453,11 @@ def test_kit_une_ligne_par_canal_noms_figes(setup) -> None:
         1: "Grosse caisse", 2: "Caisse claire", 3: "Charley", 4: "Tom alto 12",
         5: "Tom médium 13", 6: "Tom basse 14", 7: "Tom basse 16", 8: "Overhead", 9: "Overhead",
     }
+    # La paire d'overheads devient deux tranches nommées G et D.
+    assert dialog.element_on(8).config.name == "OH G"
+    assert dialog.element_on(9).config.name == "OH D"
     assert dialog.element_on(12) is None  # Lead Guitar : rien
-    assert dialog.hint.text() == "9 éléments à envoyer."
+    assert dialog.hint.text() == "9 canaux à envoyer, 8 non touchés."
     assert not dialog.undo_button.isEnabled()
     assert "Aucun kit envoyé" in dialog.undo_button.toolTip()
 
@@ -508,7 +511,7 @@ def test_kit_seulement_quelques_elements_et_hors_connexion(setup) -> None:
     window.connect_console("192.0.2.41")
     assert not dialog.push_button.isEnabled()
     assert dialog.hint.text() == "Choisissez au moins un élément à envoyer."
-    kick = next(p for p in dialog.elements if p.element == "Grosse caisse" and p.style == "Rock punchy")
+    kick = next(p for p in dialog.menu if p.element == "Grosse caisse" and p.style == "Rock punchy")
     dialog.choose(1, kick)
     assert dialog.push_button.isEnabled()
     dialog.push_requested.emit()
@@ -574,3 +577,66 @@ def test_titres_de_section_ne_se_superposent_pas(setup) -> None:
         assert titles == [section], titles
     kit_buttons = [b for b in page.findChildren(QtWidgets.QPushButton) if b.text() == "Kit complet…"]
     assert len(kit_buttons) == 1
+
+
+
+# --- Kit v3 : paires, libellés, tranche neutre, styles, kit libre ------------------
+
+
+def menu_labels(dialog, channel=1) -> list[str]:
+    combo = dialog.rows[channel][0]
+    return [combo.itemText(i) for i in range(combo.count())]
+
+
+def test_kit_menus_du_style_avec_rien_neutre_et_paires(setup) -> None:
+    window, _, _ = setup
+    dialog = open_kit(window)  # Rock punchy
+    labels = menu_labels(dialog)
+    assert labels[0] == "— rien (canal non touché) —"
+    assert labels[1] == "↺ Tranche neutre (remise à zéro)"
+    assert not any("Funk sec" in label for label in labels)  # style du kit seulement
+    assert "Charley · Rock punchy  « Hi-Hat »" in labels  # le Hi-Hat se reconnaît
+    assert "Overhead G · Paire A-B · Rock punchy  « OH G »" in labels
+    assert "Overhead D · Paire A-B · Rock punchy  « OH D »" in labels
+    assert dialog.rows[12][1].text() == "non touché"
+
+
+def test_kit_libre_et_styles_meles_proposent_toute_la_batterie(setup) -> None:
+    window, _, _ = setup
+    dialog = open_kit(window)
+    dialog.kit_combo.setCurrentIndex(dialog.kit_combo.findText("Exemple kit batterie"))
+    assert any("Funk sec" in label for label in menu_labels(dialog))  # styles mêlés
+    dialog.kit_combo.setCurrentIndex(dialog.kit_combo.count() - 1)
+    assert dialog.kit.free and dialog.plan() == []
+    labels = menu_labels(dialog)
+    assert any("Funk sec" in label for label in labels)
+    assert any("Rock punchy" in label for label in labels)
+
+
+def test_kit_tranche_neutre_remet_a_zero_sans_alerte(setup) -> None:
+    window, fake, calls = setup
+    fake.names = dict(DRUMS)
+    window.connect_console("192.0.2.41")
+    dialog = open_kit(window)
+    dialog.clear()
+    dialog.choose(12, dialog.neutral)  # « Lead Guitar » : remise à zéro
+    assert dialog.rows[12][1].text() == "remise à zéro" and dialog.mismatches() == []
+    dialog.push_requested.emit()
+    assert "• Tranche neutre · RAZ → 12 · Lead Guitar" in calls["confirm"][0]
+    assert "Les 16 autres canaux ne sont pas touchés." in calls["confirm"][0]
+    sent = dict(fake.pushed)
+    assert sent["/ch/12/gate/on"] == 0 and sent["/ch/12/dyn/on"] == 0
+    assert "/ch/12/config/name" not in sent  # le nom de la tranche est conservé
+
+
+def test_kit_noms_a_jour_apres_envoi(setup) -> None:
+    """Capture du 12/12 : la confirmation et les ⚠ doivent parler des mêmes noms."""
+    window, fake, calls = setup
+    fake.names = dict(DRUMS)
+    window.connect_console("192.0.2.41")
+    dialog = open_kit(window)
+    dialog.push_requested.emit()  # renomme 8 et 9 en « OH G » / « OH D »
+    assert dialog.rows[8][2].text() == "OH G" and dialog.rows[9][2].text() == "OH D"
+    assert dialog.mismatches() == []
+    dialog.push_requested.emit()
+    assert "⚠" not in calls["confirm"][1]

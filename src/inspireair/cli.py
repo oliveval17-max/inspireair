@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import services
 from .client import DEFAULT_PORT, XAirClient, XAirError
-from .kit import load_kit
+from .kit import expand_kit_plan, load_kit
 from .model import BLOCKS, Preset, PresetError
 from .storage import load_preset, save_preset, schema_errors
 from .taxonomy import TESSITURES
@@ -145,7 +145,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
 
 
 def cmd_kit(args: argparse.Namespace) -> int:
-    plan = load_kit(Path(args.path))
+    plan = expand_kit_plan(load_kit(Path(args.path)))  # paire « OH G/D » -> OH G + OH D
     blocks = _parse_blocks(args.blocks)
     if args.dry_run:
         report = services.plan_kit(plan, blocks)

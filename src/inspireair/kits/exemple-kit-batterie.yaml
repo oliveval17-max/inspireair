@@ -1,8 +1,8 @@
 name: Exemple kit batterie
 notes: >
-  Exemple de fichier kit : chaque entrée applique un preset à un canal.
-  Chemins relatifs à ce fichier. Avant chaque canal, l'état courant est
-  sauvegardé (undo) : inspireair undo --channel N pour revenir en arrière.
+  Exemple de kit aux styles mêlés (grosse caisse Funk sec, caisse claire
+  Rock punchy) : les menus proposent donc toute la bibliothèque Batterie.
+  Chaque canal est sauvegardé avant l'envoi (« Annuler le kit »).
 entries:
   - channel: 1
     preset: ../presets/batterie/grosse-caisse-micro-unique-funk-sec.yaml

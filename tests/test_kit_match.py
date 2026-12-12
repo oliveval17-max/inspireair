@@ -126,3 +126,28 @@ def test_association_noms_sans_taille_capture_du_12_decembre(rock_kit) -> None:
     assert by_element["Tom médium 13"] == [4]
     assert by_element["Tom basse 14"] == [0] and by_element["Tom basse 16"] == [0]  # non placés
     assert sorted(by_element["Overhead"]) == [9, 10]
+
+
+def test_paire_overheads_en_g_et_d(rock_kit) -> None:
+    from inspireair.kit import expand_kit_plan, split_pair
+
+    oh = next(p for _, p in rock_kit.plan if p.element == "Overhead")
+    left, right = split_pair(oh)
+    assert (left.config.name, right.config.name) == ("OH G", "OH D")
+    assert left.eq == oh.eq and left.config.color == oh.config.color  # mêmes réglages
+    assert oh.config.name == "OH G/D"  # l'original n'est pas modifié
+    expanded = expand_kit_plan(rock_kit.plan)
+    assert [p.config.name for _, p in expanded[-2:]] == ["OH G", "OH D"]
+    # Avec des tranches nommées OH G / OH D sur la console, chaque côté trouve le sien.
+    presets = [p for _, p in expanded]
+    assigned = auto_assign(presets, {3: "OH D", 4: "OH G"}, [0] * 9)
+    assert assigned[-2:] == [4, 3]
+
+
+def test_style_du_kit(rock_kit) -> None:
+    from inspireair.kit import free_kit
+
+    assert rock_kit.style == "Rock punchy"
+    exemple = next(kit for kit in list_kits() if kit.name == "Exemple kit batterie")
+    assert exemple.style is None  # Funk sec + Rock punchy : styles mêlés
+    assert free_kit().style is None and free_kit().plan == []
