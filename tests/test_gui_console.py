@@ -556,3 +556,21 @@ def test_kit_elements_non_reconnus_non_places(setup) -> None:
         9: "Overhead", 10: "Overhead", 12: "Caisse claire",
     }
     assert "Non placés" in dialog.status.text() and "Tom basse 16" in dialog.status.text()
+
+
+def test_titres_de_section_ne_se_superposent_pas(setup) -> None:
+    """Retour terrain du 12 décembre : « Voixres & Vents », « Batterie & Vents »."""
+    from PySide6.QtWidgets import QLabel
+
+    window, _, _ = setup
+    for section in ["Cuivres & Vents", "Voix", "Batterie", "Guitares", "Batterie"]:
+        window.open_section(section)
+        QtWidgets.QApplication.processEvents()
+        page = window.section_layout.parentWidget()
+        titles = [
+            label.text() for label in page.findChildren(QLabel)
+            if label.objectName() == "Title" and label.parent() is not None
+        ]
+        assert titles == [section], titles
+    kit_buttons = [b for b in page.findChildren(QtWidgets.QPushButton) if b.text() == "Kit complet…"]
+    assert len(kit_buttons) == 1
