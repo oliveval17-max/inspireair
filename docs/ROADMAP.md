@@ -128,6 +128,14 @@ de GUI.
   Correctifs : boutons désactivés enfin visibles (style :disabled) et
   confirmations ouvertes au-dessus de la fenêtre active — elles s'ouvraient
   derrière, d'où un « Pousser le kit » qui semblait ne rien faire.
+- **Kit complet, version 3** (retours du 12 décembre 2026) : paire stéréo
+  dédoublée en « Overhead G » / « Overhead D » (tranches nommées « OH G » /
+  « OH D », GUI et CLI) ; libellés des menus avec le nom donné à la tranche
+  (« Charley · Rock punchy « Hi-Hat » ») ; « ↺ Tranche neutre » dans chaque
+  menu et état « non touché » affiché ; menus limités au style d'un kit
+  homogène, toute la bibliothèque pour un kit aux styles mêlés et pour le
+  nouveau « Kit libre » ; colonne « Sur la console » mise à jour après
+  chaque envoi (la confirmation et les ⚠ utilisent les mêmes noms).
 
 ### Modes Novice / Pro
 
@@ -476,7 +484,8 @@ formule « remplacer la page blanche, pas l'écoute » résume le projet.
 
 ## Autres idées en réserve
 
-- Suffixage automatique des paires dans le moteur de kit (« OH G » / « OH D »).
+- ~~Suffixage automatique des paires dans le moteur de kit (« OH G » / « OH D »)~~ :
+  fait le 12 décembre 2026 (GUI et CLI).
 - Variantes grosse caisse Batte / Résonance ; caisse claire Top+Bottom.
 - Styles par diff : dériver « Funk sec », « Jazz ouvert » du socle Rock punchy.
 - Capture « Aspirer la tranche » en un clic dans la GUI.

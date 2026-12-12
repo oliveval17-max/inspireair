@@ -170,7 +170,10 @@ class ConsoleActionsMixin:
     def _on_names_loaded(self, names: dict[int, str]) -> None:
         """Affiche le nom de chaque tranche dans le sélecteur : « 12 · Lead Guitar »."""
         self.channel_names.update(names)
-        # Le dialogue Kit garde les noms lus à son ouverture (état avant envoi).
+        # Après un envoi ou une annulation, la colonne « Sur la console » du
+        # dialogue Kit suit l'état réel (sinon ⚠ et confirmation divergeaient).
+        if getattr(self, "kit_dialog", None) is not None:
+            self.kit_dialog.update_names(self.channel_names)
         if len(names) > 1:  # relecture complète (connexion ou bouton ↻)
             self.statusBar().showMessage("Noms des tranches à jour.", 4000)
         for index in range(self.channel_combo.count()):
@@ -340,11 +343,15 @@ class ConsoleActionsMixin:
             return
         sections = {s for kit in kits for s in kit.sections}
         elements = [p for s in sorted(sections) for _, p in self.library.get(s, [])]
+        neutral = next(
+            (p for _, p in self.library.get("Divers", []) if p.element == "Tranche neutre"), None
+        )
         self.kit_dialog = KitDialog(
             kits,
             elements,
             [channel for _, channel in CHANNELS],
-            dict(self.channel_names),  # état AVANT envoi, figé dans le dialogue
+            dict(self.channel_names),  # état de la console avant envoi
+            neutral,
             self,
         )
         self.kit_dialog.push_requested.connect(self.push_kit)
@@ -376,18 +383,21 @@ class ConsoleActionsMixin:
             return
         mismatches = dialog.mismatches()
         if self.mode == "novice" or mismatches:
+            names = dialog.names  # mêmes noms que le tableau et que les ⚠
             lines = "\n".join(
-                f"• {element_label(preset)} → {channel_text(channel, self.channel_names)}"
+                f"• {element_label(preset)} → {channel_text(channel, names)}"
                 for channel, preset in plan
             )
+            untouched = len(dialog.rows) - len(plan)
             text = (
                 f"Pousser le kit « {dialog.kit.name} » sur {canaux(len(plan))} ?\n\n{lines}\n\n"
+                f"Les {untouched} autres canaux ne sont pas touchés.\n"
                 "L'état actuel de ces canaux sera d'abord sauvegardé : « Annuler le kit » "
                 "permettra d'y revenir. Le gain d'entrée et les faders ne sont jamais modifiés."
             )
             if mismatches:
                 text += "\n\n⚠ Nom différent sur la console :\n" + "\n".join(
-                    f"• {element_label(preset)} → « {self.channel_names.get(channel, '')} »"
+                    f"• {element_label(preset)} → « {names.get(channel, '')} »"
                     for preset, channel in mismatches
                 )
             # En Pro, la confirmation n'apparaît qu'en cas de nom suspect.

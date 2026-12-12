@@ -1,16 +1,19 @@
-"""Dialogue « Kit complet », organisé PAR CANAL (retour terrain du 12 décembre 2026).
+"""Dialogue « Kit complet », organisé PAR CANAL (retours terrain du 12 décembre 2026).
 
 Une ligne par canal de la console, dans l'ordre de la table :
 
-    Canal | Sur la console (avant envoi) | Élément à envoyer          | ⚠
-    01    | Kick 22                      | Grosse caisse · …        ▾ |
-    02    | Snare 13                     | Caisse claire · Top · …  ▾ |
-    12    | Lead Guitar                  | — rien —                 ▾ |
+    Canal | Sur la console | Élément à envoyer                              |
+    01    | Kick 22       | Grosse caisse · Micro unique · Rock punchy ▾   |
+    08    | OH G/D        | Overhead G · Paire A-B · Rock punchy « OH G » ▾ |
+    12    | Lead Guitar   | — rien (canal non touché) — ▾                  | non touché
 
-Le numéro et le nom lu sur la console restent FIXES ; seul l'élément se
-choisit. « — rien — » = on ne touche pas à ce canal. Un canal ne reçoit
-qu'un élément : la notion de « canal en double » disparaît d'elle-même.
-Un même élément peut aller sur deux canaux (paire d'overheads).
+Le numéro et le nom lu sur la console restent fixes ; seul l'élément se
+choisit. Menus :
+- « — rien — » : le canal n'est pas touché (et c'est affiché) ;
+- « ↺ Tranche neutre » : remise à zéro propre (EQ plat, dynamiques coupées) ;
+- les éléments du STYLE du kit (Rock punchy…) ; « Kit libre » ou kit aux
+  styles mêlés : toute la bibliothèque de la section ;
+- une paire stéréo (« OH G/D ») apparaît en deux côtés, G et D.
 
 Le dialogue ne parle pas à la console : il émet push_requested /
 undo_requested ; la fenêtre (gui/actions.py) confirme et envoie.
@@ -33,20 +36,39 @@ from PySide6.QtWidgets import (
 )
 
 from inspireair.gui.theme import MUTED
-from inspireair.kit import KitInfo, auto_assign, name_matches
+from inspireair.kit import (
+    KitInfo,
+    auto_assign,
+    expand_kit_plan,
+    expand_pairs,
+    free_kit,
+    name_matches,
+)
 from inspireair.model import Preset
 
 WARN = "#f59e0b"
-NOTHING = "— rien —"
+NOTHING = "— rien (canal non touché) —"
+NEUTRAL_LABEL = "↺ Tranche neutre (remise à zéro)"
+
+
+def is_utility(preset: Preset) -> bool:
+    return preset.instrument == "Divers"
 
 
 def element_label(preset: Preset) -> str:
-    return " · ".join(part for part in (preset.element, preset.variant or "") if part)
+    """« Overhead G · Paire A-B » : l'élément, et le côté pour une paire."""
+    element = preset.element
+    name = preset.config.name if preset.config and preset.config.name else ""
+    if name[-2:] in (" G", " D", " L", " R") and "/" not in name:
+        element = f"{element} {name[-1]}"
+    return " · ".join(part for part in (element, preset.variant or "") if part)
 
 
 def element_choice_label(preset: Preset) -> str:
-    """Libellé du menu : élément, variante et style (deux grosses caisses diffèrent par le style)."""
-    return " · ".join(part for part in (preset.element, preset.variant or "", preset.style) if part)
+    """Libellé du menu : élément, variante, style, et le nom donné à la tranche."""
+    label = " · ".join(part for part in (element_label(preset), preset.style) if part)
+    name = preset.config.name if preset.config and preset.config.name else ""
+    return f"{label}  « {name} »" if name else label
 
 
 def channel_number(channel: int) -> str:
@@ -63,23 +85,26 @@ class KitDialog(QDialog):
         elements: list[Preset],
         channels: list[int],
         names: dict[int, str],
+        neutral: Preset | None = None,
         parent=None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle("Kit complet")
-        self.setMinimumSize(700, 520)
-        self.resize(780, 680)
-        self.kits = kits
-        self.elements = list(elements)
-        self.names = dict(names)  # lus à l'ouverture : l'état AVANT envoi, figé
+        self.setMinimumSize(760, 540)
+        self.resize(860, 700)
+        self.kits = [*kits, free_kit()]
+        self.library = list(elements)  # toute la section, avant filtrage par style
+        self.neutral = neutral
+        self.menu: list[Preset] = []  # éléments proposés pour le kit affiché
+        self.names = dict(names)  # état de la console avant le prochain envoi
         self._can_push = False
-        self.rows: dict[int, tuple[QComboBox, QLabel]] = {}
+        self.rows: dict[int, tuple[QComboBox, QLabel, QLabel]] = {}
 
         layout = QVBoxLayout(self)
         top = QHBoxLayout()
         top.addWidget(QLabel("Partir du kit :"))
         self.kit_combo = QComboBox()
-        for kit in kits:
+        for kit in self.kits:
             self.kit_combo.addItem(kit.name)
         top.addWidget(self.kit_combo, stretch=1)
         layout.addLayout(top)
@@ -95,29 +120,22 @@ class KitDialog(QDialog):
         self.grid.setHorizontalSpacing(12)
         self.grid.setVerticalSpacing(6)
         self.grid.setColumnStretch(2, 1)
-        for column, title in enumerate(("Canal", "Sur la console (avant envoi)", "Élément à envoyer")):
+        for column, title in enumerate(("Canal", "Sur la console", "Élément à envoyer")):
             head = QLabel(title)
             head.setStyleSheet(f"color: {MUTED}; font-weight: 600;")
             self.grid.addWidget(head, 0, column)
         for row, channel in enumerate(channels, start=1):
             number = QLabel(channel_number(channel))
             number.setStyleSheet("font-weight: 700;")
-            name = self.names.get(channel, "")
-            console_name = QLabel(name or ("(sans nom)" if self.names else "—"))
-            if not name:
-                console_name.setStyleSheet(f"color: {MUTED};")
+            console_name = QLabel("")
             combo = QComboBox()
-            combo.addItem(NOTHING, None)
-            for index, preset in enumerate(self.elements):
-                combo.addItem(element_choice_label(preset), index)
             combo.currentIndexChanged.connect(self.refresh)
-            warn = QLabel("")
-            warn.setStyleSheet(f"color: {WARN};")
+            state = QLabel("")
             self.grid.addWidget(number, row, 0)
             self.grid.addWidget(console_name, row, 1)
             self.grid.addWidget(combo, row, 2)
-            self.grid.addWidget(warn, row, 3)
-            self.rows[channel] = (combo, warn)
+            self.grid.addWidget(state, row, 3)
+            self.rows[channel] = (combo, state, console_name)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
@@ -158,56 +176,79 @@ class KitDialog(QDialog):
         buttons.addWidget(self.push_button)
         layout.addLayout(buttons)
 
+        self.update_names(self.names)
         self.kit_combo.currentIndexChanged.connect(self.apply_kit)
-        if kits:
-            self.apply_kit()
+        self.apply_kit()
 
-    # --- Remplissage -------------------------------------------------------------
+    # --- Menus --------------------------------------------------------------------
     @property
     def kit(self) -> KitInfo:
         return self.kits[self.kit_combo.currentIndex()]
 
-    def _index_of(self, preset: Preset) -> int:
-        """Rang de l'élément dans les menus ; ajouté s'il n'est pas dans la bibliothèque."""
-        for index, element in enumerate(self.elements):
+    def _build_menus(self) -> None:
+        """Éléments du style du kit (ou toute la section), paires en G et D."""
+        style = self.kit.style
+        pool = [p for p in self.library if style is None or p.style == style]
+        self.menu = expand_pairs(pool)
+        for combo, _, _ in self.rows.values():
+            combo.blockSignals(True)
+            combo.clear()
+            combo.addItem(NOTHING, None)
+            if self.neutral is not None:
+                combo.addItem(NEUTRAL_LABEL, "neutral")
+            for index, preset in enumerate(self.menu):
+                combo.addItem(element_choice_label(preset), index)
+            combo.blockSignals(False)
+
+    def _data_of(self, preset: Preset) -> object:
+        if self.neutral is not None and preset == self.neutral:
+            return "neutral"
+        for index, element in enumerate(self.menu):
             if element == preset:
                 return index
-        self.elements.append(preset)
-        index = len(self.elements) - 1
-        for combo, _ in self.rows.values():
+        self.menu.append(preset)  # élément du kit hors bibliothèque : ajouté au menu
+        index = len(self.menu) - 1
+        for combo, _, _ in self.rows.values():
             combo.addItem(element_choice_label(preset), index)
         return index
 
     def _set_all(self, assignments: dict[int, Preset]) -> None:
-        for combo, _ in self.rows.values():
+        for combo, _, _ in self.rows.values():
             combo.blockSignals(True)
             combo.setCurrentIndex(0)
         for channel, preset in assignments.items():
             if channel in self.rows:
                 combo = self.rows[channel][0]
-                combo.setCurrentIndex(combo.findData(self._index_of(preset)))
-        for combo, _ in self.rows.values():
+                combo.setCurrentIndex(combo.findData(self._data_of(preset)))
+        for combo, _, _ in self.rows.values():
             combo.blockSignals(False)
         self.refresh()
 
+    # --- Remplissage --------------------------------------------------------------
     def clear(self) -> None:
         self._set_all({})
         self.status.setText("")
 
     def apply_kit(self, *_args) -> None:
-        """Remplit les menus d'après le kit : canaux du fichier, puis noms de la console."""
+        """Menus du kit, puis placement : canaux du fichier, ou noms de la console."""
         self.kit_notes.setText(self.kit.notes)
-        presets = [preset for _, preset in self.kit.plan]
+        self._build_menus()
+        plan = expand_kit_plan(self.kit.plan)
+        if not plan:
+            self._set_all({})
+            self.status.setText("Kit libre : choisissez l'élément de chaque canal.")
+            return
+        presets = [preset for _, preset in plan]
         if not self.names:
-            self._set_all({channel: preset for channel, preset in self.kit.plan})
+            self._set_all({channel: preset for channel, preset in plan})
             self.status.setText("Éléments placés d'après le fichier du kit.")
             return
         # Avec les noms de la console : un élément non reconnu n'est PAS placé
         # (il écraserait un élément reconnu sur « son » canal du fichier).
         channels = auto_assign(presets, self.names, [0] * len(presets))
-        placed = {ch: p for ch, p in zip(channels, presets, strict=True) if ch in self.rows}
-        self._set_all(placed)
-        missing = [element_label(p) for ch, p in zip(channels, presets, strict=True) if ch not in self.rows]
+        pairs = list(zip(channels, presets, strict=True))
+        self._set_all({ch: p for ch, p in pairs if ch in self.rows})
+        missing = [element_label(p) for ch, p in pairs if ch not in self.rows]
         text = "Éléments placés d'après les noms de la console : vérifiez chaque ligne."
         if missing:
             text += (
@@ -220,12 +261,23 @@ class KitDialog(QDialog):
     def choose(self, channel: int, preset: Preset | None) -> None:
         """Place un élément sur un canal (None = rien)."""
         combo = self.rows[channel][0]
-        combo.setCurrentIndex(0 if preset is None else combo.findData(self._index_of(preset)))
+        combo.setCurrentIndex(0 if preset is None else combo.findData(self._data_of(preset)))
+
+    def update_names(self, names: dict[int, str]) -> None:
+        """Noms lus sur la console (à l'ouverture, puis après chaque envoi/annulation)."""
+        self.names = dict(names)
+        for channel, (_, _, label) in self.rows.items():
+            name = self.names.get(channel, "")
+            label.setText(name or ("(sans nom)" if self.names else "—"))
+            label.setStyleSheet("" if name else f"color: {MUTED};")
+        self.refresh()
 
     # --- Lecture par la fenêtre --------------------------------------------------
     def element_on(self, channel: int) -> Preset | None:
         data = self.rows[channel][0].currentData()
-        return None if data is None else self.elements[int(data)]
+        if data is None:
+            return None
+        return self.neutral if data == "neutral" else self.menu[int(data)]
 
     def plan(self) -> list[tuple[int, Preset]]:
         return [
@@ -239,30 +291,44 @@ class KitDialog(QDialog):
         return [
             (preset, channel)
             for channel, preset in self.plan()
-            if self.names.get(channel) and not name_matches(preset, self.names[channel])
+            if not is_utility(preset)
+            and self.names.get(channel)
+            and not name_matches(preset, self.names[channel])
         ]
 
     def refresh(self, *_args) -> None:
         suspicious = {channel for _, channel in self.mismatches()}
-        for channel, (_, warn) in self.rows.items():
+        for channel, (_, state, _) in self.rows.items():
+            preset = self.element_on(channel)
             if channel in suspicious:
-                preset = self.element_on(channel)
-                warn.setText("⚠ nom différent")
-                warn.setToolTip(
+                state.setText("⚠ nom différent")
+                state.setStyleSheet(f"color: {WARN};")
+                state.setToolTip(
                     f"Ce canal s'appelle « {self.names.get(channel, '')} » sur la console : "
                     f"est-ce bien {element_label(preset)} ?"
                 )
+            elif preset is None:
+                state.setText("non touché")
+                state.setStyleSheet(f"color: {MUTED};")
+                state.setToolTip("Ce canal ne recevra rien : ses réglages actuels restent.")
+            elif is_utility(preset):
+                state.setText("remise à zéro")
+                state.setStyleSheet(f"color: {MUTED};")
+                state.setToolTip("EQ plat, HPF, gate et compresseur coupés ; nom inchangé.")
             else:
-                warn.setText("")
-                warn.setToolTip("")
+                state.setText("")
+                state.setToolTip("")
         count = len(self.plan())
+        untouched = len(self.rows) - count
         self.push_button.setEnabled(self._can_push and count > 0)
         if not self._can_push:
             hint = "Connectez d'abord la console pour pouvoir envoyer."
         elif count == 0:
             hint = "Choisissez au moins un élément à envoyer."
         else:
-            hint = f"{count} élément{'s' if count > 1 else ''} à envoyer."
+            sent = f"{count} canal" if count == 1 else f"{count} canaux"
+            kept = f"{untouched} non touché" + ("s" if untouched > 1 else "")
+            hint = f"{sent} à envoyer, {kept}."
             if suspicious:
                 n = len(suspicious)
                 hint += f"  ⚠ {n} nom{'s' if n > 1 else ''} à vérifier."

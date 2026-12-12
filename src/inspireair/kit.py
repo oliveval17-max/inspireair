@@ -8,7 +8,7 @@ séparément. Chemins de presets relatifs au fichier kit.
 from __future__ import annotations
 
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -46,14 +46,79 @@ def load_kit(path: Path) -> list[tuple[int, Preset]]:
 
 @dataclass
 class KitInfo:
-    path: Path
+    path: Path | None
     name: str
     notes: str
     plan: list[tuple[int, Preset]]
+    free: bool = False  # « Kit libre » : aucun élément imposé, tous les styles
 
     @property
     def sections(self) -> set[str]:
         return {preset.instrument for _, preset in self.plan}
+
+    @property
+    def style(self) -> str | None:
+        """Le style du kit s'il est homogène (Rock punchy), sinon None (styles mêlés)."""
+        styles = {preset.style for _, preset in self.plan if preset.instrument != "Divers"}
+        return styles.pop() if len(styles) == 1 and not self.free else None
+
+
+FREE_KIT_NAME = "Kit libre — tous les styles de la bibliothèque"
+
+
+def free_kit() -> KitInfo:
+    return KitInfo(
+        None,
+        FREE_KIT_NAME,
+        "Aucun élément imposé : choisissez, canal par canal, n'importe quel élément "
+        "de la bibliothèque, tous styles confondus (ex. grosse caisse Funk sec et "
+        "caisse claire Rock punchy dans le même kit).",
+        [],
+        free=True,
+    )
+
+
+# --- Paires stéréo : « OH G/D » -> « OH G » + « OH D » -----------------------------
+
+PAIR_SIDES = (("G/D", "G", "D"), ("L/R", "L", "R"))
+
+
+def split_pair(preset: Preset) -> tuple[Preset, Preset] | None:
+    """Un preset de paire (nom « OH G/D ») en deux tranches nommées « OH G » et « OH D »."""
+    name = preset.config.name if preset.config and preset.config.name else ""
+    for both, left, right in PAIR_SIDES:
+        if name.endswith(both):
+            stem = name[: -len(both)]
+            return tuple(  # type: ignore[return-value]
+                replace(preset, config=replace(preset.config, name=f"{stem}{side}"))
+                for side in (left, right)
+            )
+    return None
+
+
+def expand_pairs(presets: list[Preset]) -> list[Preset]:
+    """Remplace chaque preset de paire par ses deux côtés (pour les menus)."""
+    out: list[Preset] = []
+    for preset in presets:
+        sides = split_pair(preset)
+        out.extend(sides if sides else (preset,))
+    return out
+
+
+def expand_kit_plan(plan: list[tuple[int, Preset]]) -> list[tuple[int, Preset]]:
+    """Dans un kit, un preset de paire posé deux fois devient côté gauche puis droit."""
+    seen: dict[str, int] = {}
+    out: list[tuple[int, Preset]] = []
+    for channel, preset in plan:
+        sides = split_pair(preset)
+        if sides is None:
+            out.append((channel, preset))
+            continue
+        key = preset.config.name
+        count = seen.get(key, 0)
+        seen[key] = count + 1
+        out.append((channel, sides[min(count, 1)]))
+    return out
 
 
 def load_kit_info(path: Path) -> KitInfo:
