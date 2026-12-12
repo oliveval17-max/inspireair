@@ -49,7 +49,8 @@ def fmr_preset() -> Preset:
 
 def test_undo_path_and_snapshot_roundtrip(tmp_path: Path) -> None:
     path = capture_snapshot(FakeClient(FMR_REPLIES), 1, directory=tmp_path)
-    assert path == undo_path(1, tmp_path) and path.exists()
+    assert path == tmp_path / "undo-ch01-0001.yaml" and path.exists()
+    assert undo_path(1, tmp_path).name == "undo-ch01.yaml"  # ancien format, lu en secours
     payload = load_snapshot(path)
     assert payload["channel"] == 1 and payload["host"] == "192.0.2.10"
     assert payload["values"]["config"] == {"name": "Overhd G", "color": 4}

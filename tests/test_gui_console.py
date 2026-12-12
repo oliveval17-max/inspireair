@@ -640,3 +640,53 @@ def test_kit_noms_a_jour_apres_envoi(setup) -> None:
     assert dialog.mismatches() == []
     dialog.push_requested.emit()
     assert "⚠" not in calls["confirm"][1]
+
+
+# --- Annuler à plusieurs niveaux ---------------------------------------------------
+
+
+def test_annuler_plusieurs_fois_retrouve_l_origine(setup) -> None:
+    window, _, _ = setup
+    window.connect_console("192.0.2.41")
+    choose_channel(window, 2)
+    for path, preset in window.library["Batterie"]:
+        if preset.style in ("Rock punchy", "Funk sec") and preset.element == "Grosse caisse":
+            window.open_detail("Batterie", path, preset, preset.style)
+            window.push_current()
+    assert window.console.undo_depth(2) == 2
+    assert "encore 2 retours possibles" in window.btn_undo.toolTip()
+
+    window.undo_current()
+    assert "Encore 1 retour possible." in window.statusBar().currentMessage()
+    assert "dernier retour possible" in window.btn_undo.toolTip()
+    window.undo_current()
+    assert "état d'origine" in window.statusBar().currentMessage()
+    assert not window.btn_undo.isEnabled()
+
+
+def test_kits_empiles_puis_refus_si_canal_retouche(setup) -> None:
+    window, fake, calls = setup
+    fake.names = dict(DRUMS)
+    window.connect_console("192.0.2.41")
+    dialog = open_kit(window)
+    dialog.push_requested.emit()
+    dialog.push_requested.emit()  # deux kits envoyés
+    assert len(window.kit_history()) == 2
+    assert "encore 1 kit avant lui" in dialog.undo_button.toolTip()
+
+    # Canal 2 retouché seul après le dernier kit : Annuler le kit refuse et explique.
+    open_snare(window)
+    choose_channel(window, 2)
+    window.push_current()
+    assert not dialog.undo_button.isEnabled()
+    assert "retouché seul" in dialog.undo_button.toolTip()
+    window.undo_kit()
+    assert "annulez d'abord ce canal" in calls["alert"][-1]
+
+    window.undo_current()  # on annule d'abord la caisse claire seule…
+    assert dialog.undo_button.isEnabled()
+    dialog.undo_requested.emit()  # … puis le 2e kit
+    assert "Encore 1 kit annulable." in dialog.status.text()
+    dialog.undo_requested.emit()  # … puis le 1er
+    assert window.kit_history() == []
+    assert not dialog.undo_button.isEnabled()

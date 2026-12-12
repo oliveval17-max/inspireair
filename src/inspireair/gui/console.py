@@ -20,7 +20,7 @@ from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
 from inspireair import services
 from inspireair.client import ConsoleInfo, XAirClient, XAirError, discover
 from inspireair.model import Preset, PresetError
-from inspireair.snapshot import find_undo
+from inspireair.snapshot import find_undo, undo_depth
 
 ClientFactory = Callable[[str], Any]
 
@@ -72,6 +72,10 @@ class ConsoleController(QObject):
 
     def can_undo(self, channel: int) -> bool:
         return find_undo(channel, self._snapshot_dir) is not None
+
+    def undo_depth(self, channel: int) -> int:
+        """Retours encore possibles sur ce canal (Annuler à plusieurs niveaux)."""
+        return undo_depth(channel, self._snapshot_dir)
 
     def _run(self, job: Callable[[], None]) -> None:
         if self._synchronous:
@@ -177,14 +181,18 @@ class ConsoleController(QObject):
             lambda: services.apply_kit(self.client, plan, snapshot_dir=self._snapshot_dir),
         )
 
-    def undo_kit(self, channels: list[int]) -> None:
+    def undo_kit(self, channels: list[int], group: str | None = None) -> None:
         self._gesture(
             "kit_undo",
-            lambda: services.undo_kit(self.client, channels, snapshot_dir=self._snapshot_dir),
+            lambda: services.undo_kit(
+                self.client, channels, group, snapshot_dir=self._snapshot_dir
+            ),
         )
 
-    def can_undo_all(self, channels: list[int]) -> bool:
-        return bool(channels) and all(self.can_undo(channel) for channel in channels)
+    def can_undo_kit(self, channels: list[int], group: str | None) -> bool:
+        if group is None:  # kit envoyé par une version précédente : sans contrôle
+            return bool(channels) and all(self.can_undo(channel) for channel in channels)
+        return services.kit_undoable(channels, group, self._snapshot_dir)
 
     def _gesture(self, kind: str, action: Callable[[], Any]) -> None:
         if self.busy:

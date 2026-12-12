@@ -136,6 +136,16 @@ de GUI.
   homogène, toute la bibliothèque pour un kit aux styles mêlés et pour le
   nouveau « Kit libre » ; colonne « Sur la console » mise à jour après
   chaque envoi (la confirmation et les ⚠ utilisent les mêmes noms).
+- **Gel des fonctions** (12 décembre 2026, décision du mainteneur) : plus de
+  nouvelles fonctions dans l'interface, pour garder son âme et sa simplicité
+  pour les débutants. On corrige et on polit d'après les retours terrain ;
+  toute idée nouvelle est d'abord proposée au mainteneur.
+- **Annuler à plusieurs niveaux** (seule exception acceptée, aucun bouton
+  ajouté) : chaque canal garde un historique de 20 sauvegardes ; Annuler le
+  remonte clic après clic (« encore N retours possibles »). Le débutant qui
+  essaie Rock punchy puis Funk sec retrouve son réglage d'origine. Annuler le
+  kit remonte de même la pile des kits, et refuse (en expliquant) si un canal
+  du kit a été retouché seul après lui.
 
 ### Modes Novice / Pro
 

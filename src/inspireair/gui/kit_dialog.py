@@ -335,14 +335,17 @@ class KitDialog(QDialog):
         self.hint.setText(hint)
         self.push_button.setToolTip(hint)
 
-    def set_console_ready(self, ready: bool, can_undo: bool) -> None:
+    def set_console_ready(self, ready: bool, can_undo: bool, kits: int = 0) -> None:
         self._can_push = ready
         self.undo_button.setEnabled(ready and can_undo)
-        self.undo_button.setToolTip(
-            "Remet tous les canaux du dernier kit comme avant son envoi."
-            if can_undo
-            else "Aucun kit envoyé pour l'instant : rien à annuler."
-        )
+        if can_undo:
+            more = "" if kits <= 1 else f" — encore {kits - 1} kit{'s' if kits > 2 else ''} avant lui."
+            tip = "Remet tous les canaux du dernier kit comme avant son envoi" + (more or ".")
+        elif kits:
+            tip = "Un canal du dernier kit a été retouché seul : annulez-le d'abord."
+        else:
+            tip = "Aucun kit envoyé pour l'instant : rien à annuler."
+        self.undo_button.setToolTip(tip)
         self.assoc_button.setEnabled(bool(self.names))
         self.refresh()
 

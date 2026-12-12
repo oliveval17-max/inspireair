@@ -86,7 +86,8 @@ inspireair kit src/inspireair/kits/exemple-kit-batterie.yaml --host 192.168.1.10
 - `grab` : la fonction « Aspirer la tranche » — lit les paramètres OSC du canal
   et les sauvegarde dans la bibliothèque, avec taxonomie en option
   (`--instrument`, `--element`, `--style`, `--variant`, `--tessiture`).
-- `undo` : restaure l'état du canal mémorisé avant le dernier push.
+- `undo` : restaure l'état du canal d'avant le dernier push ; relancé, il
+  remonte l'historique (20 retours par canal) jusqu'au réglage d'origine.
 - `compare` : explique les écarts entre un preset et l'état réel du canal,
   tolérance d'un demi-cran console (pas de différences fantômes).
 - `kit` : applique un kit multi-canaux (fichier `kits/*.yaml`, entrées
