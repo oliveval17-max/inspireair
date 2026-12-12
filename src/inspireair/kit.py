@@ -7,6 +7,8 @@ séparément. Chemins de presets relatifs au fichier kit.
 
 from __future__ import annotations
 
+import unicodedata
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +16,8 @@ import yaml
 
 from .model import Preset
 from .storage import load_preset
+
+KITS_ROOT = Path(__file__).parent / "kits"
 
 
 def load_kit(path: Path) -> list[tuple[int, Preset]]:
@@ -35,3 +39,133 @@ def load_kit(path: Path) -> list[tuple[int, Preset]]:
         preset = load_preset(base / preset_path)
         plan.append((channel, preset))
     return plan
+
+
+# --- Kits livrés (GUI) ----------------------------------------------------------
+
+
+@dataclass
+class KitInfo:
+    path: Path
+    name: str
+    notes: str
+    plan: list[tuple[int, Preset]]
+
+    @property
+    def sections(self) -> set[str]:
+        return {preset.instrument for _, preset in self.plan}
+
+
+def load_kit_info(path: Path) -> KitInfo:
+    data: Any = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    name = str(data.get("name") or Path(path).stem) if isinstance(data, dict) else Path(path).stem
+    notes = str(data.get("notes") or "").strip() if isinstance(data, dict) else ""
+    return KitInfo(Path(path), name, notes, load_kit(path))
+
+
+def list_kits(root: Path = KITS_ROOT, section: str | None = None) -> list[KitInfo]:
+    """Kits lisibles du dossier (les fichiers invalides sont ignorés), par nom."""
+    kits: list[KitInfo] = []
+    for path in sorted(Path(root).glob("*.yaml")):
+        try:
+            kit = load_kit_info(path)
+        except (ValueError, OSError, yaml.YAMLError):
+            continue
+        if section is None or section in kit.sections:
+            kits.append(kit)
+    return sorted(kits, key=lambda kit: kit.name)
+
+
+# --- Association élément -> canal d'après les noms de la console -----------------
+
+# Familles d'éléments et façons courantes de les nommer sur une console.
+FAMILIES: list[tuple[str, tuple[str, ...]]] = [
+    ("grosse caisse", ("kick", "kik", "bd", "gc", "bassdrum", "grossecaisse")),
+    ("caisse claire", ("snare", "sn", "sd", "cc", "caisseclaire", "claire")),
+    ("charley", ("hh", "hihat", "hat", "charley", "charleston", "chh")),
+    ("tom", ("tom", "tm", "floor")),
+    ("overhead", ("oh", "overhead", "overheads", "cymb", "cymbale", "cymbales")),
+    ("lead", ("vox", "voix", "chant", "voc", "vocal", "vocals")),
+]
+
+MATCH_THRESHOLD = 50
+
+
+def _tokens(text: str) -> list[str]:
+    """« Tom12 / OH G-D » -> ['tom', '12', 'oh', 'g', 'd'] (sans accents, minuscules)."""
+    ascii_text = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode()
+    out: list[str] = []
+    for raw in "".join(c.lower() if c.isalnum() else " " for c in ascii_text).split():
+        word = ""
+        for char in raw:  # « tom12 » -> « tom », « 12 »
+            if word and char.isdigit() != word[-1].isdigit():
+                out.append(word)
+                word = ""
+            word += char
+        out.append(word)
+    return out
+
+
+def _digits(text: str) -> set[str]:
+    return {token for token in _tokens(text) if token.isdigit()}
+
+
+def _family(preset: Preset) -> tuple[str, ...] | None:
+    element = " ".join(_tokens(preset.element))
+    for key, aliases in FAMILIES:
+        if key in element:
+            return aliases
+    return None
+
+
+def match_score(preset: Preset, channel_name: str) -> int:
+    """0-100 : à quel point ce nom de tranche ressemble à cet élément du kit."""
+    name_tokens = _tokens(channel_name)
+    if not name_tokens:
+        return 0
+    label = preset.config.name if preset.config and preset.config.name else ""
+    if label and _tokens(label) == name_tokens:
+        return 100
+    preset_digits = _digits(f"{preset.element} {label}")
+    name_digits = {token for token in name_tokens if token.isdigit()}
+    if preset_digits and name_digits and not preset_digits & name_digits:
+        return 0  # Tom 14 ≠ Tom 16 : les tailles se contredisent
+    aliases = _family(preset)
+    if not aliases:
+        return 0
+    joined = "".join(name_tokens)
+    if not any(alias in name_tokens or (len(alias) > 3 and alias in joined) for alias in aliases):
+        return 0
+    return MATCH_THRESHOLD + (30 if preset_digits & name_digits else 0)
+
+
+def name_matches(preset: Preset, channel_name: str) -> bool:
+    return match_score(preset, channel_name) >= MATCH_THRESHOLD
+
+
+def auto_assign(
+    presets: list[Preset], names: dict[int, str], current: list[int]
+) -> list[int]:
+    """Canal proposé pour chaque élément, d'après les noms lus sur la console.
+
+    Les meilleures correspondances passent d'abord, un canal ne sert qu'une
+    fois ; un élément sans correspondance garde son canal actuel.
+    """
+    candidates = sorted(
+        (
+            (match_score(preset, name), row, channel)
+            for row, preset in enumerate(presets)
+            for channel, name in names.items()
+        ),
+        key=lambda item: (-item[0], item[1], item[2]),
+    )
+    result: dict[int, int] = {}
+    used: set[int] = set()
+    for score, row, channel in candidates:
+        if score < MATCH_THRESHOLD:
+            break
+        if row in result or channel in used:
+            continue
+        result[row] = channel
+        used.add(channel)
+    return [result.get(row, current[row]) for row in range(len(presets))]

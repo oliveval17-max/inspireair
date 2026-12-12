@@ -110,6 +110,14 @@ de GUI.
   +3.5 dB, console +1 dB »), valeurs du preset non arrondies, 8 écarts
   affichés et la liste complète dans « Montrer les détails ».
 - Textes standard de Qt en français (traduction qtbase_fr chargée au lancement).
+- **Kit complet** (12 décembre 2026, pour la séance d'écoute du kit Rock
+  punchy) : bouton sur la page d'une section qui a des kits. Une ligne par
+  élément (case, canal cible) ; association automatique d'après les noms lus
+  sur la console (« Kick 22 », « Tom 14 », « OH G/D »… ; tailles
+  contradictoires refusées) ; ⚠ « nom différent » / « canal en double ».
+  Confirmation en Novice, et aussi en Pro si un nom est suspect. Un seul
+  envoi (toutes les sauvegardes d'abord) ; « Annuler le kit » restaure tous
+  les canaux, tout ou rien.
 
 ### Modes Novice / Pro
 

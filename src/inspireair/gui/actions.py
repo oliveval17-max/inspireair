@@ -33,7 +33,9 @@ from inspireair.client import ConsoleInfo
 from inspireair.gui.connect_dialog import ConnectDialog
 from inspireair.gui.console import ConsoleController
 from inspireair.gui.grab_dialog import GrabDialog
+from inspireair.gui.kit_dialog import KitDialog, element_label
 from inspireair.gui.library import personal_preset_path
+from inspireair.kit import list_kits
 from inspireair.model import BLOCKS, Preset
 from inspireair.storage import save_preset
 
@@ -163,6 +165,8 @@ class ConsoleActionsMixin:
     def _on_names_loaded(self, names: dict[int, str]) -> None:
         """Affiche le nom de chaque tranche dans le sélecteur : « 12 · Lead Guitar »."""
         self.channel_names.update(names)
+        if getattr(self, "kit_dialog", None) is not None:
+            self.kit_dialog.set_names(self.channel_names)
         if len(names) > 1:  # relecture complète (connexion ou bouton ↻)
             self.statusBar().showMessage("Noms des tranches à jour.", 4000)
         for index in range(self.channel_combo.count()):
@@ -202,6 +206,7 @@ class ConsoleActionsMixin:
         return self.channel_combo.currentText()
 
     def refresh_actions(self) -> None:
+        self._refresh_kit_dialog()
         console = self.console
         ready = console.is_connected and not console.busy
         has_preset = self.current_preset() is not None
@@ -317,6 +322,84 @@ class ConsoleActionsMixin:
         self.statusBar().showMessage("Lecture des noms des tranches…")
         self.console.refresh_names()
 
+    # --- Kit complet -----------------------------------------------------------
+    kit_dialog: KitDialog | None = None
+
+    def last_kit_channels(self) -> list[int]:
+        raw = self._settings.value("console/dernier_kit", "") or ""
+        return [int(part) for part in str(raw).split(",") if part.strip().isdigit()]
+
+    def open_kit_dialog(self, section: str | None = None) -> None:
+        kits = list_kits(section=section)
+        if not kits:
+            self.alert("Kit complet", "Aucun kit disponible pour cette section.")
+            return
+        self.kit_dialog = KitDialog(kits, CHANNELS, channel_text, self)
+        self.kit_dialog.set_names(self.channel_names, associate=bool(self.channel_names))
+        self.kit_dialog.push_requested.connect(self.push_kit)
+        self.kit_dialog.undo_requested.connect(self.undo_kit)
+        self.kit_dialog.finished.connect(lambda _result: setattr(self, "kit_dialog", None))
+        self._refresh_kit_dialog()
+        self.run_kit_dialog(self.kit_dialog)
+
+    def run_kit_dialog(self, dialog: KitDialog) -> None:
+        """Affiche le dialogue (remplaçable en test, où il reste ouvert sans bloquer)."""
+        dialog.exec()
+
+    def _refresh_kit_dialog(self) -> None:
+        dialog = getattr(self, "kit_dialog", None)
+        if dialog is None:
+            return
+        ready = self.console.is_connected and not self.console.busy
+        dialog.set_console_ready(ready, self.console.can_undo_all(self.last_kit_channels()))
+
+    def push_kit(self) -> None:
+        dialog = self.kit_dialog
+        plan = dialog.plan()
+        if not plan or not dialog.push_button.isEnabled():
+            return
+        try:
+            services.plan_kit(plan)
+        except services.ServiceError as exc:
+            self.alert("Envoi impossible", str(exc))
+            return
+        mismatches = dialog.mismatches()
+        if self.mode == "novice" or mismatches:
+            lines = "\n".join(
+                f"• {element_label(preset)} → {channel_text(channel, self.channel_names)}"
+                for channel, preset in plan
+            )
+            text = (
+                f"Pousser le kit « {dialog.kit.name} » sur {len(plan)} canaux ?\n\n{lines}\n\n"
+                "L'état actuel de ces canaux sera d'abord sauvegardé : « Annuler le kit » "
+                "permettra d'y revenir. Le gain d'entrée et les faders ne sont jamais modifiés."
+            )
+            if mismatches:
+                text += "\n\n⚠ Nom différent sur la console :\n" + "\n".join(
+                    f"• {element_label(preset)} → « {self.channel_names.get(channel, '')} »"
+                    for preset, channel in mismatches
+                )
+            # En Pro, la confirmation n'apparaît qu'en cas de nom suspect.
+            if not self.confirm("Pousser le kit", text, "Pousser le kit"):
+                return
+        dialog.show_status("Envoi du kit…")
+        self.console.push_kit(plan)
+
+    def undo_kit(self) -> None:
+        channels = self.last_kit_channels()
+        if not self.console.can_undo_all(channels):
+            return
+        where = ", ".join(channel_text(channel, self.channel_names) for channel in channels)
+        if self.mode == "novice" and not self.confirm(
+            "Annuler le kit",
+            f"Remettre ces {len(channels)} canaux tels qu'ils étaient avant le kit ?\n\n{where}",
+            "Restaurer",
+        ):
+            return
+        if self.kit_dialog is not None:
+            self.kit_dialog.show_status("Restauration du kit…")
+        self.console.undo_kit(channels)
+
     # --- Aspirer / Comparer ---------------------------------------------------
     def grab_current(self) -> None:
         if not self.btn_grab.isEnabled():
@@ -387,6 +470,21 @@ class ConsoleActionsMixin:
         self.inform("Comparer", text, details)
 
     def _on_task_done(self, kind: str, report) -> None:
+        if kind in ("kit", "kit_undo"):
+            channels = [c.channel for c in report.channels]
+            if kind == "kit":
+                self._settings.setValue("console/dernier_kit", ",".join(map(str, channels)))
+                message = (
+                    f"Kit envoyé : {len(channels)} canaux, {report.sent} réglages, "
+                    "état précédent sauvegardé."
+                )
+            else:
+                message = f"Kit annulé : {len(channels)} canaux restaurés."
+            self.statusBar().showMessage(message, 15000)
+            if getattr(self, "kit_dialog", None) is not None:
+                self.kit_dialog.show_status(message)
+            self.refresh_actions()
+            return
         if kind == "grab":
             self._save_grabbed(report)
             return
@@ -411,6 +509,8 @@ class ConsoleActionsMixin:
             "grab": "Lecture impossible",
             "compare": "Comparaison impossible",
             "names": "Lecture impossible",
+            "kit": "Envoi du kit impossible",
+            "kit_undo": "Annulation du kit impossible",
         }.get(kind, "Console")
         self.alert(title, message)
         self.refresh_actions()

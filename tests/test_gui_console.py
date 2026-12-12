@@ -421,3 +421,94 @@ def test_comparer_en_pro_ne_porte_que_sur_les_blocs_coches(setup) -> None:
         assert lines and all(line.startswith("• Gate") for line in lines)
     finally:
         window.toggle_mode()
+
+
+# --- Kit complet ----------------------------------------------------------------
+
+DRUMS = {1: "Kick 22", 2: "Snare 13", 3: "HiHat", 4: "Tom 12", 5: "Tom 13", 6: "Tom 14",
+         7: "Tom 16", 8: "OH G/D", 9: "OH G/D", 12: "Lead Guitar"}
+
+
+def open_kit(window):
+    window.run_kit_dialog = lambda dialog: None  # ne bloque pas en test
+    window.open_section("Batterie")
+    assert window.kit_button is not None
+    window.kit_button.click()
+    dialog = window.kit_dialog
+    dialog.kit_combo.setCurrentIndex(dialog.kit_combo.findText("Kit batterie Rock punchy 9 micros"))
+    return dialog
+
+
+def test_kit_associe_et_pousse_tout_puis_annule(setup) -> None:
+    window, fake, calls = setup
+    fake.names = dict(DRUMS)
+    window.connect_console("192.0.2.41")
+    dialog = open_kit(window)
+    assert [channel for channel, _ in dialog.plan()] == list(range(1, 10))
+    assert dialog.mismatches() == [] and dialog.push_button.isEnabled()
+    assert not dialog.undo_button.isEnabled()
+
+    dialog.push_requested.emit()
+    assert "sur 9 canaux" in calls["confirm"][0]
+    assert "• Grosse caisse · Micro unique → 01 · Kick 22" in calls["confirm"][0]
+    touched = sorted({address.split("/")[2] for address, _ in fake.pushed})
+    assert touched == [f"{n:02d}" for n in range(1, 10)]
+    assert "Kit envoyé : 9 canaux" in dialog.status.text()
+    assert window.last_kit_channels() == list(range(1, 10))
+    assert dialog.undo_button.isEnabled()
+
+    fake.pushed.clear()
+    dialog.undo_requested.emit()
+    assert "9 canaux" in calls["confirm"][1]
+    assert sorted({a.split("/")[2] for a, _ in fake.pushed}) == [f"{n:02d}" for n in range(1, 10)]
+    assert "Kit annulé" in dialog.status.text()
+
+
+def test_kit_signale_un_nom_suspect_meme_en_pro(setup) -> None:
+    window, fake, calls = setup
+    fake.names = dict(DRUMS)
+    window.connect_console("192.0.2.41")
+    window.toggle_mode()  # Pro : pas de confirmation… sauf nom suspect
+    try:
+        dialog = open_kit(window)
+        snare_row = next(i for i, (p, *_ ) in enumerate(dialog.rows) if p.element == "Caisse claire")
+        combo = dialog.rows[snare_row][2]
+        combo.setCurrentIndex(combo.findData(12))  # caisse claire sur « Lead Guitar »
+        assert dialog.rows[snare_row][3].text() == "⚠ nom différent"
+        calls["answer"] = False
+        dialog.push_requested.emit()
+        assert "⚠ Nom différent" in calls["confirm"][0] and "« Lead Guitar »" in calls["confirm"][0]
+        assert fake.pushed == []
+    finally:
+        window.toggle_mode()
+
+
+def test_kit_canal_en_double_bloque(setup) -> None:
+    window, fake, _ = setup
+    fake.names = dict(DRUMS)
+    window.connect_console("192.0.2.41")
+    dialog = open_kit(window)
+    combo = dialog.rows[1][2]
+    combo.setCurrentIndex(combo.findData(1))  # caisse claire sur le canal de la grosse caisse
+    assert dialog.duplicates() == [1]
+    assert "double" in dialog.rows[1][3].text()
+    assert not dialog.push_button.isEnabled()
+
+
+def test_kit_elements_decoches_et_hors_connexion(setup) -> None:
+    window, fake, calls = setup
+    dialog = open_kit(window)  # pas de console : on peut regarder, pas envoyer
+    assert not dialog.push_button.isEnabled() and not dialog.assoc_button.isEnabled()
+    window.connect_console("192.0.2.41")
+    assert dialog.push_button.isEnabled()
+    for _, check, _, _ in dialog.rows[3:]:
+        check.setChecked(False)  # ce soir : pas de toms ni d'overheads
+    dialog.push_requested.emit()
+    assert "sur 3 canaux" in calls["confirm"][0]
+    assert sorted({a.split("/")[2] for a, _ in fake.pushed}) == ["01", "02", "03"]
+
+
+def test_pas_de_bouton_kit_sans_kit(setup) -> None:
+    window, _, _ = setup
+    window.open_section("Guitares")
+    assert window.kit_button is None

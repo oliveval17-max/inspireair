@@ -1,10 +1,14 @@
 """Vue Section : les cartes de presets d'une section, et « Mes tranches »."""
 from __future__ import annotations
 
+from functools import partial
 from pathlib import Path
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
+    QHBoxLayout,
     QLabel,
+    QPushButton,
     QScrollArea,
     QVBoxLayout,
     QWidget,
@@ -24,6 +28,7 @@ from inspireair.gui.widgets import (
     WatermarkPage,
     clear_layout,
 )
+from inspireair.kit import list_kits
 
 
 class SectionViewMixin:
@@ -122,7 +127,21 @@ class SectionViewMixin:
 
         title = QLabel(section)
         title.setObjectName("Title")
-        self.section_layout.addWidget(title)
+        header = QHBoxLayout()
+        header.addWidget(title)
+        header.addStretch(1)
+        self.kit_button = None
+        if list_kits(section=section):
+            self.kit_button = QPushButton("Kit complet…")
+            self.kit_button.setObjectName("MesTranches")
+            self.kit_button.setCursor(Qt.CursorShape.PointingHandCursor)
+            self.kit_button.setToolTip(
+                "Pousser plusieurs éléments d'un coup, chacun sur son canal "
+                "(associés d'après les noms de la console)."
+            )
+            self.kit_button.clicked.connect(partial(self.open_kit_dialog, section))
+            header.addWidget(self.kit_button)
+        self.section_layout.addLayout(header)
         presets = self.library.get(section, [])
         if not presets:
             empty = QLabel("Aucun preset dans cette section pour l'instant — ça vient !")

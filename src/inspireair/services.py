@@ -327,5 +327,21 @@ def apply_kit(
     return report
 
 
+def undo_kit(
+    client: ConsoleClient,
+    channels: list[int],
+    *,
+    check: bool = True,
+    snapshot_dir: Path | None = None,
+) -> KitReport:
+    """Annule un kit : vérifie TOUTES les sauvegardes avant de restaurer quoi que ce soit."""
+    report = KitReport([plan_undo(channel, snapshot_dir) for channel in channels])
+    if check:
+        ensure_reachable(client)
+    for channel_report in report.channels:
+        channel_report.sent = client.push(channel_report.items)
+    return report
+
+
 def preset_label(preset: Preset) -> str:
     return f"{preset.instrument}/{preset.element}"

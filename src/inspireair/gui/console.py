@@ -170,6 +170,22 @@ class ConsoleController(QObject):
             lambda: services.compare_channel_explained(self.client, preset, channel, blocks),
         )
 
+    def push_kit(self, plan: list[tuple[int, Preset]]) -> None:
+        """Kit complet : toutes les sauvegardes, puis tous les envois (services)."""
+        self._gesture(
+            "kit",
+            lambda: services.apply_kit(self.client, plan, snapshot_dir=self._snapshot_dir),
+        )
+
+    def undo_kit(self, channels: list[int]) -> None:
+        self._gesture(
+            "kit_undo",
+            lambda: services.undo_kit(self.client, channels, snapshot_dir=self._snapshot_dir),
+        )
+
+    def can_undo_all(self, channels: list[int]) -> bool:
+        return bool(channels) and all(self.can_undo(channel) for channel in channels)
+
     def _gesture(self, kind: str, action: Callable[[], Any]) -> None:
         if self.busy:
             return
@@ -189,11 +205,14 @@ class ConsoleController(QObject):
                 self.task_failed.emit(kind, str(exc))
             else:
                 self.task_done.emit(kind, report)
-                if kind in ("push", "undo"):
-                    # Un preset peut renommer la tranche (bloc Nom/couleur) : relire.
-                    self.names_loaded.emit(
-                        services.read_channel_names(self.client, [report.channel])
+                if kind in ("push", "undo", "kit", "kit_undo"):
+                    # Un preset peut renommer les tranches (bloc Nom/couleur) : relire.
+                    touched = (
+                        [report.channel]
+                        if hasattr(report, "channel")
+                        else [c.channel for c in report.channels]
                     )
+                    self.names_loaded.emit(services.read_channel_names(self.client, touched))
             finally:
                 self._set_busy(False)
 
