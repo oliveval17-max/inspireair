@@ -32,7 +32,9 @@ class ConnectDialog(QDialog):
         intro = QLabel(
             "L'ordinateur et la console doivent être sur le même réseau. "
             "Cliquez sur « Rechercher », ou tapez l'adresse IP affichée dans "
-            "X-Air Edit (menu Setup › Network)."
+            "X-Air Edit (menu Setup › Network).\n\n"
+            "X-Air Edit n'est pas nécessaire. Le garder ouvert à côté est "
+            "toutefois conseillé : on y voit chaque changement d'InspireAir en direct."
         )
         intro.setWordWrap(True)
         intro.setStyleSheet(f"color: {MUTED};")

@@ -51,6 +51,17 @@ CHANNELS: list[tuple[str, int]] = [(f"Canal {n}", n) for n in range(1, 17)] + [
 ]
 
 
+def remaining_text(depth: int, kit: bool = False) -> str:
+    """Ce qu'il reste à annuler, pour la confirmation (« 3 retours possibles… »)."""
+    if kit:
+        if depth <= 1:
+            return "C'est le dernier kit annulable."
+        return f"{depth} kits annulables à la suite, celui-ci compris."
+    if depth <= 1:
+        return "C'est le dernier retour possible : le canal retrouvera le plus ancien état connu."
+    return f"{depth} retours possibles sur ce canal, celui-ci compris."
+
+
 def undo_hint(where: str, depth: int) -> str:
     """Infobulle d'Annuler : combien de retours restent sur ce canal."""
     if depth == 0:
@@ -328,9 +339,11 @@ class ConsoleActionsMixin:
     def undo_current(self) -> None:
         if not self.btn_undo.isEnabled():
             return
+        depth = self.console.undo_depth(self.selected_channel())
         if self.mode == "novice" and not self.confirm(
             "Annuler le dernier envoi",
-            f"Remettre {self.channel_label()} tel qu'il était avant le dernier envoi ?",
+            f"Remettre {self.channel_label()} tel qu'il était avant le dernier envoi ?\n\n"
+            + remaining_text(depth),
             "Restaurer",
         ):
             return
@@ -460,7 +473,8 @@ class ConsoleActionsMixin:
         if self.mode == "novice" and not self.confirm(
             "Annuler le kit",
             f"Remettre {'ce' if len(channels) == 1 else 'ces'} {canaux(len(channels))} "
-            f"comme avant le kit ?\n\n{where}",
+            f"comme avant le kit ?\n\n{where}\n\n"
+            + remaining_text(len(self.kit_history()), kit=True),
             "Restaurer",
         ):
             return

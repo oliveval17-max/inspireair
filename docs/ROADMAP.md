@@ -149,6 +149,14 @@ de GUI.
   essaie Rock punchy puis Funk sec retrouve son réglage d'origine. Annuler le
   kit remonte de même la pile des kits, et refuse (en expliquant) si un canal
   du kit a été retouché seul après lui.
+- **Retours terrain après installation (12 décembre 2026)** : la Tranche
+  neutre **efface le nom** de la tranche (choix A du mainteneur ; couleur
+  laissée telle quelle) — un bloc `config` fixe désormais toujours le nom,
+  même vide, et la couleur devient facultative. Les confirmations d'Annuler
+  et d'Annuler le kit indiquent ce qu'il reste (« 3 retours possibles sur ce
+  canal, celui-ci compris »). Diagnostic pas à pas : X-Air Edit n'est pas
+  nécessaire (connexion, envoi et relecture vérifiés sans lui) ; il est
+  conseillé, et c'est désormais écrit (fenêtre Console…, README).
 - **Neutralité et cadre « Console »** (12 décembre 2026) : InspireAir ne doit
   orienter personne vers un style. « Kit libre » est le premier choix et la
   sélection par défaut de la fenêtre Kit complet ; le kit d'exemple (styles

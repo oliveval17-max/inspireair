@@ -79,9 +79,12 @@ def preset_to_osc(preset: Preset, channel: int, blocks: set[str] | None = None) 
     for block in PUSH_ORDER:
         obj = getattr(scoped, block)
         if block == "config" and obj is not None:
-            if obj.name:
-                items.append((f"{prefix}/config/name", obj.name))
-            items.append((f"{prefix}/config/color", obj.color))
+            # Un bloc config fixe TOUJOURS le nom, même vide : c'est ainsi que la
+            # Tranche neutre efface le nom (retour terrain du 12 décembre). Sans
+            # bloc config, le nom de la tranche n'est pas touché.
+            items.append((f"{prefix}/config/name", obj.name))
+            if obj.color is not None:
+                items.append((f"{prefix}/config/color", obj.color))
         elif block == "hpf" and obj is not None:
             items.append((f"{prefix}/preamp/hpon", int(obj.on)))
             items.append((f"{prefix}/preamp/hpf", encode_value("preamp", "hpf", obj.freq)))

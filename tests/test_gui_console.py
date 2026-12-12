@@ -628,7 +628,8 @@ def test_kit_tranche_neutre_remet_a_zero_sans_alerte(setup) -> None:
     assert "Les 16 autres canaux ne sont pas touchés." in calls["confirm"][0]
     sent = dict(fake.pushed)
     assert sent["/ch/12/gate/on"] == 0 and sent["/ch/12/dyn/on"] == 0
-    assert "/ch/12/config/name" not in sent  # le nom de la tranche est conservé
+    assert sent["/ch/12/config/name"] == ""  # remise à zéro : nom effacé (choix A du 12/12)
+    assert "/ch/12/config/color" not in sent  # couleur laissée telle quelle
 
 
 def test_kit_noms_a_jour_apres_envoi(setup) -> None:
@@ -704,3 +705,30 @@ def test_cadre_console_regroupe_les_gestes_du_canal(setup) -> None:
                    window.btn_compare, window.btn_push, window.btn_undo):
         assert box.isAncestorOf(widget)
     assert not box.isAncestorOf(window.btn_mes_tranches)  # côté bibliothèque
+
+
+
+def test_confirmation_d_annuler_indique_les_retours_restants(setup) -> None:
+    window, _, calls = setup
+    window.connect_console("192.0.2.41")
+    open_snare(window)
+    choose_channel(window, 4)
+    window.push_current()
+    window.push_current()
+    window.undo_current()
+    assert "2 retours possibles sur ce canal, celui-ci compris." in calls["confirm"][-1]
+    window.undo_current()
+    assert "C'est le dernier retour possible" in calls["confirm"][-1]
+
+
+def test_confirmation_d_annuler_le_kit_indique_les_kits_restants(setup) -> None:
+    window, fake, calls = setup
+    fake.names = dict(DRUMS)
+    window.connect_console("192.0.2.41")
+    dialog = open_kit(window)
+    dialog.push_requested.emit()
+    dialog.push_requested.emit()
+    dialog.undo_requested.emit()
+    assert "2 kits annulables à la suite, celui-ci compris." in calls["confirm"][-1]
+    dialog.undo_requested.emit()
+    assert "C'est le dernier kit annulable." in calls["confirm"][-1]

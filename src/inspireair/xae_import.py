@@ -299,7 +299,8 @@ def preset_to_chn_lines(preset: Preset, channel: int) -> list[str]:
     if preset.config:
         if preset.config.name:
             lines.append(f'/config/name "{preset.config.name}"')
-        lines.append(f"/config/color {preset.config.color}")
+        if preset.config.color is not None:
+            lines.append(f"/config/color {preset.config.color}")
     if preset.gate:
         gate = preset.gate
         # Correctif interop (retour du concepteur de BandPilot) : X-Air Edit

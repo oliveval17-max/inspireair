@@ -4,9 +4,12 @@ style: utility
 variant: reset
 notes: >-
   Tranche d'usine : HPF, gate et compresseur désactivés, EQ 4 bandes plat,
-  aucun nom de canal forcé (le bloc config est absent — le nom reste inchangé).
-  Destinée à remettre un canal à zéro proprement avant réaffectation, sans
-  toucher au gain d'entrée ni aux faders (jamais touchés par InspireAir).
+  nom de la tranche effacé (la console affiche alors son numéro), couleur
+  laissée telle quelle. Destinée à remettre un canal à zéro proprement avant
+  réaffectation, sans toucher au gain d'entrée ni aux faders (jamais touchés
+  par InspireAir). « Annuler » rend l'ancien nom et les anciens réglages.
+config:
+  name: ""
 hpf:
   "on": false
   freq: 20
