@@ -303,6 +303,84 @@ Preset standard (dépôt)  ×  Profil de salle (~/.local/share/inspireair/rooms/
 4. **Les presets standards restent purs** : la déclinaison vit chez
    l'utilisateur, jamais dans le dépôt.
 
+### Séance de conception du 12 décembre 2026 (décisions du mainteneur)
+
+- **Règles d'honnêteté adoptées** : la jauge n'est pas une garantie
+  (« fréquences à surveiller », jamais « larsen impossible ») ; les presets
+  de la bibliothèque ne sont jamais modifiés.
+- **Mesure par les micros de l'utilisateur** (clap comme balayage) : ils
+  captent la vraie boucle du larsen, enceinte → salle → ce micro → console.
+  Aucun matériel à acheter. Chemin : salle → micros → USB XR18 → ordinateur.
+- **Clap** = diagnostic rapide et approximatif ; **balayage** = mesure
+  précise. Idéal visé : InspireAir génère le WAV, l'envoie aux enceintes par
+  l'USB et enregistre les micros en même temps (synchronisé, sans téléphone).
+- **Quatre précautions validées** :
+  1. tranches neutres pendant la mesure (HPF, EQ, gate, comp à plat), puis
+     état rétabli (infrastructure Annuler) ;
+  2. gain d'entrée jamais touché (règle d'or ; c'est lui qui compte pour le
+     larsen) ;
+  3. volume du balayage modéré, monté progressivement (oreilles, tweeters),
+     expliqué clairement au débutant ;
+  4. **micros des fûts de batterie** (grosse caisse, caisse claire, toms…) :
+     gardés, mais **désactivés par défaut** dans la mesure, avec une option
+     pour les activer si besoin.
+- **Vocabulaire** : le mot « jauge » est **banni du logiciel** (on ne
+  l'emploie que dans les discussions de conception). À corriger : la carte
+  « Ma salle » de l'accueil dit encore « Jauge d'environnement acoustique ».
+- **Ce qu'on affiche (stade 1 et suivants)** : **les deux côte à côte**, pour
+  tout le monde :
+  - un **indicateur visuel** : salle facile / moyenne / difficile — il attire
+    tout de suite l'attention du novice ;
+  - **à côté, les fréquences à surveiller** — le pro, qui sait déjà si la
+    salle est difficile, voit d'emblée ce qu'il va devoir surveiller ou traiter.
+
+- **Profil de salle réutilisable** : enregistré dans le dossier de
+  l'utilisateur, **à l'image de « Mes tranches »** (hors dépôt), nommé par
+  lieu, pour le retrouver quand on revient jouer dans la même salle.
+  Lors d'une prestation suivante : **comparer** la nouvelle mesure au profil
+  enregistré, puis le **compléter / affiner** et l'enregistrer.
+
+  - **Salle vide / salle pleine** : la mesure se fait à la balance (salle
+    vide) ; le public absorbe, surtout les aigus. L'affichage le dit
+    honnêtement (une salle « difficile » à vide peut devenir « moyenne » pleine).
+  - **Affiner sans perdre** : enregistrer un profil affiné garde l'ancienne
+    version, comme « Annuler ».
+- **Questionnaire sur la salle (pour le novice)** : quelques questions simples
+  (béton ou tôle ? plafond haut ? vitres ? salle vide ou meublée ? rideaux,
+  moquette ?) donnent un **premier profil estimé** — indicateur + plages de
+  fréquences « probables » à surveiller —, présenté clairement comme une
+  **estimation** à confirmer par une vraie mesure.
+
+- **Vécu terrain du mainteneur** : le larsen vient dans ~95 % des cas
+  **d'un micro précis**, et d'abord par **la façade** (petites salles
+  communales, bars : scènes étroites, non professionnelles — c'est la façade
+  qui « chante » la première).
+- **Où corriger — décision : deux étages, chacun pour son problème** :
+  - **le larsen → sur la tranche du micro concerné** (cran étroit, ce micro
+    seulement) : c'est l'étage principal ; la mesure par les micros dit quel
+    micro accroche et où ;
+  - **la salle qui « sonne »** (réverbération, harmoniques) → sur l'EQ de la
+    sortie générale, en complément, seulement si la mesure le montre
+    (ouverture très encadrée de la règle d'or : EQ du Main LR uniquement,
+    jamais fader ni mute) ;
+  - **retours de scène** : dans un second temps.
+- **Contrainte des 4 bandes d'EQ par tranche** — deux pistes à vérifier :
+  1. utiliser une bande libre ; sinon proposer de remplacer la correction la
+     moins importante du preset, montrée clairement avant tout envoi ;
+  2. insérer un des 4 effets de la XR18 (égaliseur graphique) sur la tranche :
+     vérifié le 12/12/2026 dans X-Air Edit (onglet FX) : chacun des 4
+     emplacements d'effet a un réglage **Insert** (deux sélecteurs, tous sur
+     OFF), donc l'insert est possible ; mais les 4 emplacements sont occupés
+     par défaut (Vintage Room, Hall Reverb, Modulation Delay, Dimensional
+     Chorus). Utiliser un égaliseur en insert = **remplacer un effet** :
+     jamais automatique, seulement proposé, l'utilisateur choisit lequel
+     libérer. La voie principale reste les 4 bandes de la tranche.
+- **Synthèse du stade 1** : `docs/conception-ma-salle-stade-1.md` (indicateur
+  selon le nombre de fréquences parasites, « risque » plutôt que « force »,
+  bouton « Mes salles » au-dessus de « Mes tranches »).
+- **RTA dans l'onglet EQ de la tranche** (X-Air Edit) : le novice voit les
+  fréquences du micro au même endroit que l'EQ — point d'appui du stade 1.
+
 ### Questions ouvertes
 
 - [ ] Points de prise des envois USB de la XR18 (avant/après EQ ?) — à certifier

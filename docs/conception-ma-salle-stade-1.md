@@ -1,0 +1,129 @@
+# « Ma salle » — stade 1 : synthèse de conception
+
+> Statut : **relue par le mainteneur le 12/12/2026** (réponses en fin de page). Aucune ligne de code avant sa
+> validation. Décisions de la séance du 12 décembre 2026 : voir
+> `ROADMAP.md`, section « Ma salle ».
+
+## En une phrase
+
+Un **profil de salle** par lieu, rangé chez l'utilisateur comme « Mes
+tranches », qui montre **à quel point la salle est difficile** et **quelles
+fréquences surveiller**, puis **propose** des corrections, sans jamais rien
+envoyer sans accord.
+
+## Vocabulaire (ce que l'utilisateur lit)
+
+- « Ma salle », « profil de salle », « fréquences à surveiller »,
+  « suggestion », « estimation ».
+- Indicateur : **Salle facile / moyenne / difficile**.
+- Bannis : « jauge », « larsen impossible », toute promesse de résultat.
+
+## Le parcours, étape par étape
+
+**1. Entrée.** La carte « Ma salle » de l'accueil ouvre la liste des profils
+enregistrés, plus un bouton « Nouveau profil ». Chaque profil porte le nom du
+lieu choisi par l'utilisateur (« Salle des fêtes de X »).
+
+**2. Questionnaire (facultatif, pensé pour le novice).** Six ou sept questions
+à choix simples :
+
+- murs : béton / tôle / bois / plâtre ;
+- plafond : bas / moyen / haut ;
+- vitres : peu / beaucoup ;
+- sol : carrelage / parquet / moquette ;
+- habillage : salle nue / meublée / rideaux ;
+- taille : bar / petite salle / grande salle ;
+- scène : étroite, enceintes de façade proches des micros ?
+
+Résultat : un **profil estimé** (indicateur + plages de fréquences
+« probables » à surveiller), marqué « **Estimation — à confirmer par une
+mesure** ».
+
+**3. Mesure guidée (manuelle au stade 1).**
+
+1. L'utilisateur coche les micros à mesurer. Les micros des fûts de batterie
+   sont **décochés par défaut** et peuvent être cochés si besoin.
+2. « **Préparer la mesure** » : InspireAir sauvegarde l'état des tranches
+   cochées, puis les remet à neutre (HPF, EQ, gate, comp à plat). Le **gain
+   d'entrée n'est jamais touché**.
+3. Le guide explique, avec des mots simples : ouvrir X-Air Edit, onglet EQ de
+   la tranche, bouton **RTA** ; clap ou voix ; monter le volume de façade
+   **doucement et progressivement**, et noter la fréquence dès qu'un son
+   commence à « chanter ».
+4. L'utilisateur saisit, pour chaque micro : la **fréquence** et son
+   **risque** (faible / moyen / élevé). Il peut aussi noter des fréquences « de salle »,
+   valables pour tous les micros.
+5. « **Terminer la mesure** » : InspireAir remet les tranches comme avant
+   (même mécanisme que « Annuler »).
+
+**4. Résultat, côte à côte.**
+
+- À gauche, l'**indicateur** Salle facile / moyenne / difficile.
+- À droite, les **fréquences à surveiller**, rangées par micro, puis celles
+  de la salle.
+- Une mention honnête : « Mesure faite salle vide : le public absorbe une
+  partie du son, surtout les aigus. Une fois pleine, la salle peut être plus
+  facile. »
+
+**5. Suggestions (rien ne part sans accord).**
+
+- **Larsen d'un micro → sur sa tranche.** InspireAir montre les 4 bandes du
+  preset en place et la correction proposée (creux étroit et profond sur la
+  fréquence).
+  - S'il reste une bande libre, il l'utilise.
+  - Sinon, il propose de **remplacer la bande la moins importante** du preset,
+    en montrant clairement ce qui change. C'est le compromis d'ingé son, rendu
+    visible.
+  - L'envoi passe par « Pousser », donc avec sauvegarde, et « Annuler » permet
+    de revenir en arrière.
+- **Salle qui « sonne » → EQ de la sortie générale**, en complément, seulement
+  si la mesure le montre. C'est la seule ouverture de la règle d'or : l'EQ du
+  Main LR, jamais le fader ni le mute.
+- **Égaliseur en insert** : seulement proposé, jamais automatique.
+  L'utilisateur choisit quel effet remplacer.
+
+**6. Enregistrer et revenir.** Le profil est rangé dans le dossier personnel,
+hors dépôt. Au concert suivant dans le même lieu :
+
+- « **Comparer** » met la nouvelle mesure face au profil enregistré
+  (fréquences communes, nouvelles, disparues) ;
+- « **Affiner** » complète le profil ;
+- l'enregistrement **garde l'ancienne version**.
+
+## Novice et Pro
+
+| | Novice | Pro |
+|---|---|---|
+| Ton | Pédagogique (« cette salle a tendance à chanter vers 250 Hz… ») | Valeurs : fréquence, gain, Q |
+| Questionnaire | Proposé en premier | Disponible, pas mis en avant |
+| Suggestions | Formulées, avec confirmation avant envoi | Détaillées et modifiables, sans confirmation (comme aujourd'hui) |
+
+## Ce que le stade 1 ne fait pas
+
+- L'analyse automatique par l'USB (stade 2).
+- La détection d'un larsen en direct (stade 3).
+- Les retours de scène (bus monitors) : dans un second temps.
+
+## Réponses du mainteneur (12 décembre 2026)
+
+1. **Indicateur** : il dépend du **nombre de fréquences parasites**.
+   Aucune → salle facile ; 2 ou 3 → salle moyenne ; au-delà → salle
+   difficile. Le **risque** de chaque fréquence peut aggraver la note ; si
+   c'est trop compliqué, on se limite au nombre de fréquences.
+   **Validé** : 1 seule fréquence = salle facile ; une fréquence à risque
+   élevé compte double (simple addition). Règle finale : 0-1 → facile ;
+   2-3 → moyenne ; 4 et plus → difficile.
+2. **Plages « probables » du questionnaire** : pas d'idée arrêtée. Claude
+   rédige un premier tableau d'après les règles d'acoustique connues,
+   marqué « à valider à l'oreille », relu par le mainteneur.
+3. **« Risque » plutôt que « force »** : la force d'un larsen dépend de la
+   taille de la boucle (plus on la referme, plus elle monte). On parle donc de
+   **risque faible / moyen / élevé**. Définition pratique : plus la fréquence
+   se met à « chanter » tôt, à volume bas, plus le risque est élevé.
+4. **Place dans l'interface** :
+   - la carte « **Ma salle** » reste sur l'accueil, sous « Bienvenue dans
+     InspireAir » : elle ouvre la fonction complète (nouveau profil,
+     questionnaire, mesure) ;
+   - un bouton « **Mes salles** » s'ajoute dans le panneau latéral,
+     **au-dessus de « Mes tranches »** : il n'ouvre que les salles
+     enregistrées par l'utilisateur.
