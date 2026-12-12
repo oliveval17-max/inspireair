@@ -1,7 +1,7 @@
-instrument: Batterie
-element: Grosse caisse
-variant: Micro unique
-style: Funk sec
+instrument: drums
+element: kick-drum
+variant: single-mic
+style: funk-dry
 notes: D6 ou Beta52 inséré dans l'ouverture du fût, pointé sur la peau de frappe
   juste après la batte. HPF assez bas mais raisonné pour laisser toute la place
   au sub basse et garder le kick sec et punchy.

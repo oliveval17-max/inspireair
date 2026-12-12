@@ -1,7 +1,7 @@
-instrument: Batterie
-element: Caisse claire
-variant: Top
-style: Rock punchy
+instrument: drums
+element: snare-drum
+variant: top
+style: rock-punchy
 notes: >-
   Standard caisse claire, micro dynamique SM57 (ou équivalent) à 3 cm du bord,
   pointé vers le centre de la peau, 20° d'angle, entre la charley et les toms.
