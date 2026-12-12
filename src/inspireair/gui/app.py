@@ -55,6 +55,8 @@ def install_qt_french(app: QApplication) -> bool:
 def main(argv: list[str] | None = None) -> int:
     app = QApplication(argv if argv is not None else sys.argv)
     app.setApplicationName("InspireAir")
+    # Relie la fenêtre à son entrée de menu (icône correcte dans le dock, Wayland).
+    app.setDesktopFileName("inspireair")
     install_qt_french(app)
     if ICON_PATH.exists():
         app.setWindowIcon(QIcon(str(ICON_PATH)))
