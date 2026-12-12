@@ -50,6 +50,13 @@ Ce qu'il faut en retenir :
   voisin), **pas à absorber** dans la salle. À l'intérieur, il renvoie le son
   comme un plâtre ordinaire. Seules les plaques **perforées** (avec laine
   derrière) absorbent.
+- **Vocabulaire pour l'interface** : « isoler » = empêcher le son de
+  passer d'une pièce à l'autre (masse, étanchéité) ; « corriger
+  l'acoustique » = maîtriser les réflexions dans la salle (absorption).
+  « Insonoriser » est ambigu en français : à éviter dans InspireAir. Un même
+  produit peut aider aux deux (ex. Heradesign avec isolant derrière,
+  atténuation annoncée jusqu'à 55 dB) ; le placo phonique, lui, ne fait que
+  le premier.
 - Les valeurs dépendent beaucoup de la **pose** (vide, isolant, plénum) :
   le questionnaire reste une estimation.
 
