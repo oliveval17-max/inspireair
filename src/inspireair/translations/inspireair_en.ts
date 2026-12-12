@@ -816,6 +816,10 @@ d&apos;après les travaux de P. Maillot</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Le preset de paire « {name} » est posé trois fois dans le kit : une paire n&apos;a que deux côtés (gauche puis droit). Retirez la ligne en trop.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>pas de réponse de la console sur {host}:{port}</source>
         <translation type="unfinished"></translation>
     </message>

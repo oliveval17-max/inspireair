@@ -104,12 +104,13 @@ class DetailViewMixin:
             self.detail_layout.addWidget(raw)
         else:
             self.detail_layout.addWidget(QLabel(tr("Traitement de la tranche :")))
-            hpf_on = preset.hpf and preset.hpf.on
-            lines = [
-                tr("• HPF : ON, {freq}").format(freq=format_freq(preset.hpf.freq))
-                if hpf_on
-                else tr("• HPF : OFF")
-            ]
+            lines = []
+            if preset.hpf is not None:  # absent ≠ désactivé (comme le gate et le comp)
+                lines.append(
+                    tr("• HPF : ON, {freq}").format(freq=format_freq(preset.hpf.freq))
+                    if preset.hpf.on
+                    else tr("• HPF : OFF")
+                )
             if preset.gate is not None:
                 lines.append(
                     tr("• Gate : ON, seuil {thr} dB").format(thr=preset.gate.thr)

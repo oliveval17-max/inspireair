@@ -50,3 +50,17 @@ def test_le_raccourci_vise_l_installation_courante(monkeypatch, tmp_path: Path) 
     monkeypatch.setenv("PATH", str(other))
     monkeypatch.setattr(desktop.sys, "executable", str(venv_bin / "python"))
     assert desktop.gui_command() == str(venv_bin / "inspireair-gui")
+
+
+def test_chemin_avec_caracteres_speciaux_echappes() -> None:
+    """C5 (revue Mistral n° 3) : guillemets, $, ` et \\ échappés ; % doublé (spécification)."""
+    text = desktop.desktop_entry('/opt/a "b"/$x`y`\\z%/inspireair-gui', Path("/x/icon.png"))
+    assert 'Exec="/opt/a \\"b\\"/\\$x\\`y\\`\\\\z%%/inspireair-gui"' in text
+    plain = desktop.desktop_entry("/usr/bin/inspireair-gui", Path("/x/icon.png"))
+    assert "Exec=/usr/bin/inspireair-gui" in plain
+
+
+def test_entree_de_menu_non_executable(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    entry, _ = desktop.install()
+    assert entry.stat().st_mode & 0o777 == 0o644

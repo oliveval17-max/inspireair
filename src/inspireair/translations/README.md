@@ -31,6 +31,13 @@ Ajouter une langue = ajouter son code dans `scripts/traductions.sh` (ligne
 
 ## Essayer une langue
 
+> **État actuel : aucune langue n'est encore traduite.** Les fichiers `.ts`
+> contiennent les textes à traduire, mais aucun fichier compilé `.qm`
+> n'existe : `INSPIREAIR_LANG=en inspireair-gui` affiche donc encore
+> l'interface en français. C'est normal.
+
+Une fois un fichier traduit et compilé (`scripts/traductions.sh --qm`) :
+
 ```bash
 INSPIREAIR_LANG=en inspireair-gui
 ```
@@ -51,7 +58,8 @@ tr("Envoi vers {where}…").format(where=...)
 
 Après avoir ajouté des textes, relancez `scripts/traductions.sh` : les
 nouveaux textes apparaissent dans chaque `.ts`, sans rien effacer de ce qui
-est déjà traduit. Deux tests veillent : `tests/test_i18n_code.py` (chaque
+est déjà traduit. Si vous l'oubliez, la CI échoue : elle relance le script
+et vérifie que les `.ts` du dépôt n'ont pas changé. Deux tests veillent : `tests/test_i18n_code.py` (chaque
 `tr()` reçoit un texte littéral) et `tests/test_i18n.py` (pseudo-traduction de
 tous les écrans : un texte oublié fait échouer la CI).
 

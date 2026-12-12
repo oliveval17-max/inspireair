@@ -157,3 +157,14 @@ def test_style_du_kit(rock_kit) -> None:
     exemple = KitInfo(None, "Mélange", "", [*mixed, (2, funk)])
     assert exemple.style is None  # Funk sec + Rock punchy : styles mêlés
     assert free_kit().style is None and free_kit().plan == []
+
+
+def test_paire_posee_trois_fois_refusee(rock_kit) -> None:
+    """C4 (revue Mistral n° 3) : 1 fois = G, 2 fois = G puis D ; 3 fois = refus clair."""
+    from inspireair.kit import expand_kit_plan
+
+    oh = next(p for _, p in rock_kit.plan if p.element == "Overhead")
+    assert [p.config.name for _, p in expand_kit_plan([(9, oh)])] == ["OH G"]
+    assert [p.config.name for _, p in expand_kit_plan([(9, oh), (10, oh)])] == ["OH G", "OH D"]
+    with pytest.raises(ValueError, match="trois fois"):
+        expand_kit_plan([(9, oh), (10, oh), (11, oh)])

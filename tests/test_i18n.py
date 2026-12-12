@@ -33,7 +33,7 @@ from inspireair.gui.connect_dialog import ConnectDialog
 from inspireair.gui.console import ConsoleController
 from inspireair.gui.grab_dialog import GrabDialog
 from inspireair.gui.library import scan_library
-from inspireair.kit import list_kits
+from inspireair.kit import PAIR_SIDES, list_kits
 from inspireair.taxonomy import ELEMENT_IDS, SECTIONS, STYLES, TESSITURES
 
 
@@ -74,8 +74,10 @@ def data_texts(fake: FakeXR18) -> set[str]:
         data.update(elements)
     for kit in list_kits():
         data.update({kit.name, kit.notes})
-    # Paires stéréo coupées en deux par le kit : « Overhead G » / « OH G ».
-    data |= {f"{d} {side}" for d in list(data) if d for side in ("G", "D")}
+    # Paires stéréo coupées en deux par le kit : « Overhead G » / « OH G »,
+    # « Chœurs L » / « Chœurs R » (tous les côtés que connaît le kit).
+    sides = {side for _, left, right in PAIR_SIDES for side in (left, right)}
+    data |= {f"{d} {side}" for d in list(data) if d for side in sides}
     return data
 
 
@@ -88,7 +90,9 @@ def oublis(texts, data: set[str]) -> set[str]:
         if text.startswith("InspireAir "):  # nom + numéro de version
             continue
         parts = [x.strip(" «»") for x in re.split(r" · |  ", text) if x.strip(" «»")]
-        if text in data or any(text in d for d in data if d):
+        # Un texte d'interface qui serait par hasard un morceau d'une donnée courte
+        # passerait au travers : seuls les longs textes (notes) tolèrent l'extrait.
+        if text in data or any(text in d for d in data if d and len(d) > 80):
             continue
         if all(x in data or not LETTERS.search(x) for x in parts):
             continue

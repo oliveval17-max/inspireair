@@ -91,3 +91,12 @@ def test_valeur_du_preset_non_arrondie() -> None:
     sentences = [d.sentence() for d in explain_all(compare_details(preset, FMR, 1), preset)]
     assert "HPF — fréquence : preset 100 Hz, console 233 Hz" in sentences
     assert "Compresseur — relâche : preset 90 ms, console 77 ms" in sentences
+
+
+def test_frequence_juste_sous_1_khz_arrondie_en_khz() -> None:
+    """C2 (revue Mistral n° 3) : 999,6 Hz s'arrondit à « 1 kHz », pas « 1000 Hz »."""
+    from inspireair.explain import format_real
+
+    assert format_real("f", 999.6) == "1 kHz"
+    assert format_real("f", 999.4) == "999 Hz"
+    assert format_real("f", 1000) == "1 kHz"
