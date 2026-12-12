@@ -21,6 +21,38 @@ Chaque matériau a un **coefficient d'absorption** par bande de fréquences :
 | Rideaux épais | 0,15-0,30 | 0,55-0,65 | 0,59-0,70 | 0,71 | idem, un peu de médiums |
 | Public (salle pleine) | 0,40 | 0,80 | 0,90 | 0,85 | absorbe beaucoup, **surtout médiums et aigus** |
 
+### Matériaux de plafond et de cloison courants en France (ajout du 12/12, soir)
+
+Demande du mainteneur : son studio est traité en Knauf Organic Twin
+(Heradesign), et beaucoup de salles communales ont des plafonds en Knauf
+Organic simple.
+
+| Produit (fiche fabricant) | 125 Hz | 250 Hz | 500 Hz | 1 kHz | 2 kHz | 4 kHz | αw |
+|---|---|---|---|---|---|---|---|
+| Heradesign Fine 25 mm, posé sans vide ni isolant | 0,05 | 0,15 | 0,30-0,35 | 0,85-0,95 | 0,75-0,80 | 0,80 | 0,40-0,50 |
+| Heradesign Fine 25 mm, avec 100 mm d'isolant derrière | 0,15 | 0,55 | 0,90 | 0,60 | 0,70 | 0,70 | 0,70 |
+| Knauf Organic (simple) | — | — | — | — | — | — | 0,75 |
+| Knauf Organic Minéral / Twin (laine de bois + laine minérale) | — | — | — | — | — | — | > 0,85 |
+| Plaque de plâtre **perforée** (Gyptone, Prégybel), plénum 200 mm | — | — | — | — | — | — | 0,45-0,75 |
+| Plaque de plâtre **pleine**, même « phonique » (Placo Phonique, Siniat Solidroc, Prégyplac dB) | ~0,30 | ~0,10 | ~0,05 | ~0,04 | ~0,05 | ~0,05 | faible |
+
+Ce qu'il faut en retenir :
+
+- **La laine de bois (Organic, Heradesign) absorbe surtout à partir de
+  500 Hz - 1 kHz** ; dans les graves (125-250 Hz) elle absorbe peu, **sauf
+  si un isolant ou un vide d'air est posé derrière**. Une salle des fêtes
+  avec plafond Organic a donc des médiums et des aigus maîtrisés, mais des
+  **graves qui peuvent encore traîner**.
+- **Le Twin / Minéral** (âme en laine minérale) absorbe nettement mieux
+  (αw supérieur à 0,85).
+- **Piège de vocabulaire** : le placo « phonique » (Placo Phonique, Solidroc,
+  Prégyplac dB) sert à **isoler** entre deux pièces (bloquer le bruit du
+  voisin), **pas à absorber** dans la salle. À l'intérieur, il renvoie le son
+  comme un plâtre ordinaire. Seules les plaques **perforées** (avec laine
+  derrière) absorbent.
+- Les valeurs dépendent beaucoup de la **pose** (vide, isolant, plénum) :
+  le questionnaire reste une estimation.
+
 Conséquences utiles pour InspireAir :
 
 1. **Les surfaces dures (béton, carrelage, tôle, verre) n'absorbent presque
@@ -50,9 +82,14 @@ ci-dessus ; **T** = expérience terrain, **à valider à l'oreille**.
 |---|---|---|---|---|
 | Murs | Béton, brique, pierre | +2 | graves et bas-médiums qui traînent (125-500 Hz), aigus durs | D |
 | | Tôle (hangar) | +2 | tout traîne ; souvent grande hauteur ; résonances de structure possibles | D (réflexion), T (résonances) |
-| | Plâtre / placo | +1 | médiums et aigus renvoyés | D |
+| | Plâtre / placo (plein, même « phonique ») | +1 | médiums et aigus renvoyés | D |
 | | Bois, lambris | 0 | — | D |
-| Plafond | Bas (moins de 3 m) | +1 | résonances graves calculées depuis la hauteur (ex. 2,5 m → 69, 138, 206 Hz) | D |
+| Plafond (matériau) | Dalles en laine de bois (Knauf Organic, Heradesign) | −1 | (médiums-aigus absorbés ; graves 125-250 Hz peuvent rester) | D |
+| | Laine de bois + laine minérale (Organic Twin / Minéral) | −2 | (absorption forte, y compris un peu de graves) | D |
+| | Plâtre perforé (Gyptone, Prégybel) | −1 | (médiums-aigus absorbés) | D |
+| | Plâtre plein, même « phonique » | +1 | médiums et aigus renvoyés | D |
+| | Béton, tôle apparente | +2 | tout est renvoyé | D |
+| Plafond (hauteur) | Bas (moins de 3 m) | +1 | résonances graves calculées depuis la hauteur (ex. 2,5 m → 69, 138, 206 Hz) | D |
 | | Haut (plus de 5 m) | +1 | réverbération longue | D |
 | | Moyen | 0 | — | |
 | Vitres | Beaucoup | +1 | aigus durs (2-4 kHz) | D |
@@ -103,3 +140,8 @@ questionnaire.
 - Larsen : Shure, « Feedback: Fact and Fiction » et « How to control
   feedback in a sound system ».
 - Bâtiments métalliques : Metal Architecture, Commercial Acoustics.
+- Laine de bois : fiche technique Knauf Ceiling Solutions « HERADESIGN Fine »,
+  documentation Heradesign (eboss.co.nz), fiches produits Knauf France
+  (Organic, Organic Minéral), Batiproduits (Organic).
+- Plâtre : fiches Placo (Gyptone Line, Quattro), Batiproduits (Siniat
+  Prégybel, Solidroc, Prégyplac dB).
