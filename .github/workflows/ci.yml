@@ -47,6 +47,12 @@ jobs:
           # Échoue si Qt ne se charge pas, au lieu de sauter les tests en silence.
           INSPIREAIR_REQUIRE_GUI: "1"
         run: pytest -q -rs tests/test_gui.py tests/test_gui_console.py tests/test_i18n.py
+      - name: Fichiers de langue à jour avec le code
+        # Mêmes options que le script (il est appelé tel quel) ; seuls les .ts
+        # comptent. En cas d'échec : lancer scripts/traductions.sh et committer.
+        run: |
+          scripts/traductions.sh
+          git diff --exit-code -- src/inspireair/translations/
 
   package:
     name: package (pip install hors dépôt)

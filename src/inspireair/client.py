@@ -161,10 +161,10 @@ class XAirClient:
             reason = forbidden_reason(address)
             if reason:
                 raise XAirError(f"adresse interdite pour la sécurité ({reason}) : {address}")
-        for address, value in items:
-            self._sender.send_message(address, value)
-            if self.pacing:
+        for index, (address, value) in enumerate(items):
+            if index and self.pacing:  # pause ENTRE deux messages, rien après le dernier
                 time.sleep(self.pacing)
+            self._sender.send_message(address, value)
         return len(items)
 
     def info(self) -> ConsoleInfo:

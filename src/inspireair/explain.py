@@ -79,7 +79,8 @@ def format_real(field: str, real: Any) -> str:
         return str(real)
     value = float(real)
     if field in ("hpf", "f"):
-        return f"{_number(value / 1000, 2)} kHz" if value >= 1000 else f"{_number(value, 0)} Hz"
+        # 999,6 Hz s'arrondit à 1000 : il s'affiche alors en kHz, comme 1000 pile.
+        return f"{_number(value / 1000, 2)} kHz" if value >= 999.5 else f"{_number(value, 0)} Hz"
     if field == "g":
         return f"{'+' if value > 0 else ''}{_number(value)} dB"
     if field in ("thr", "range", "mgain"):

@@ -120,8 +120,15 @@ def expand_kit_plan(plan: list[tuple[int, Preset]]) -> list[tuple[int, Preset]]:
             continue
         key = preset.config.name
         count = seen.get(key, 0)
+        if count >= 2:
+            raise ValueError(
+                tr(
+                    "Le preset de paire « {name} » est posé trois fois dans le kit : une paire "
+                    "n'a que deux côtés (gauche puis droit). Retirez la ligne en trop."
+                ).format(name=key)
+            )
         seen[key] = count + 1
-        out.append((channel, sides[min(count, 1)]))
+        out.append((channel, sides[count]))
     return out
 
 

@@ -1,6 +1,9 @@
 # Plan correctif — 3ᵉ revue de Mistral (12 décembre 2026)
 
-> Statut : **plan uniquement, aucun code**. Chaque point a été revérifié par
+> Statut : **lots B et A faits** (PR #31, #32), **lots C et D faits**
+> (sauf C6 et D4, volontairement reportés). Lot E : en séance de conception.
+>
+> Statut d'origine : plan uniquement, aucun code. Chaque point a été revérifié par
 > Claude sur `main` (commit 4612c74) avant d'entrer dans ce plan.
 > Méthode pour chaque correction : d'abord un test qui **échoue** et prouve
 > le défaut, puis la correction, puis la suite complète.

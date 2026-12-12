@@ -45,8 +45,23 @@ def gui_command() -> str:
     return shutil.which("inspireair-gui") or "inspireair-gui"
 
 
+# Spécification freedesktop « Desktop Entry », clé Exec : caractères qui
+# imposent des guillemets, et ceux à échapper d'une barre oblique inverse dedans.
+_EXEC_RESERVED = set(" \t\n\"'\\><~|&;$*?#()`")
+_EXEC_ESCAPED = '"`$\\'
+
+
+def exec_quote(command: str) -> str:
+    """Chemin de programme pour la clé Exec (guillemets, échappements, % doublé)."""
+    command = command.replace("%", "%%")  # % introduit les codes de champ (%f, %u…)
+    if not any(char in _EXEC_RESERVED for char in command):
+        return command
+    escaped = "".join("\\" + char if char in _EXEC_ESCAPED else char for char in command)
+    return f'"{escaped}"'
+
+
 def desktop_entry(command: str, icon: Path) -> str:
-    exec_field = f'"{command}"' if " " in command else command
+    exec_field = exec_quote(command)
     return "\n".join(
         [
             "[Desktop Entry]",
@@ -73,7 +88,7 @@ def install() -> tuple[Path, Path]:
     entry = desktop_file()
     entry.parent.mkdir(parents=True, exist_ok=True)
     entry.write_text(desktop_entry(gui_command(), icon), encoding="utf-8")
-    entry.chmod(0o755)  # certains bureaux exigent un .desktop exécutable
+    entry.chmod(0o644)  # droits habituels d'une entrée de menu (pas un lanceur de bureau)
     return entry, icon
 
 

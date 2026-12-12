@@ -436,3 +436,19 @@ def test_bascule_mode_depuis_mes_tranches(window):
     window.toggle_mode()
     assert window.stack.currentIndex() == InspireAirWindow.PAGE_SECTION
     assert "Mes tranches" in window.breadcrumb_text()
+
+
+@pytest.mark.skipif(not _QT_DISPONIBLE, reason="PySide6 indisponible ici")
+def test_detail_preset_sans_hpf_n_affiche_pas_off(window):
+    """C3 (revue Mistral n° 3) : absent ≠ désactivé, comme pour le gate et le comp."""
+    from dataclasses import replace
+
+    from PySide6.QtWidgets import QLabel
+
+    if window.mode != "novice":
+        window.toggle_mode()  # la vue Novice décrit le traitement en phrases
+    path, preset = window.library["Batterie"][0]
+    window.open_detail("Batterie", path, replace(preset, hpf=None), "Test")
+    assert any(w.text().startswith("• Gate") or w.text().startswith("• EQ") for w in window.findChildren(QLabel))
+    texts = [w.text() for w in window.findChildren(QLabel) if w.isVisibleTo(window)]
+    assert not any(t.startswith("• HPF") for t in texts)

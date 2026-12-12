@@ -110,3 +110,15 @@ def test_undo_passe_le_garde_fou(tmp_path) -> None:
     )
     for address, _ in restore_items(snapshot):
         assert forbidden_reason(address) is None, address
+
+
+def test_pas_de_pause_apres_le_dernier_message(monkeypatch) -> None:
+    """C1 (revue Mistral n° 3) : la pause sépare les messages, rien après le dernier."""
+    import inspireair.client as client_module
+
+    pauses: list[float] = []
+    monkeypatch.setattr(client_module.time, "sleep", pauses.append)
+    client, sender = make_client()
+    client.pacing = 0.015
+    client.push([("/ch/01/eq/1/g", 0.5), ("/ch/01/eq/1/f", 0.5), ("/ch/01/eq/1/q", 0.5)])
+    assert len(sender.sent) == 3 and pauses == [0.015, 0.015]
