@@ -36,3 +36,17 @@ def test_script_d_installation_present() -> None:
     assert text.startswith("#!/usr/bin/env bash")
     assert 'pipx install --force "inspireair[gui] @ git+' in text
     assert "inspireair\" desktop" in text
+
+
+def test_le_raccourci_vise_l_installation_courante(monkeypatch, tmp_path: Path) -> None:
+    """Même si une autre copie d'inspireair-gui est dans le PATH."""
+    venv_bin = tmp_path / "venv" / "bin"
+    venv_bin.mkdir(parents=True)
+    (venv_bin / "python").touch()
+    (venv_bin / "inspireair-gui").touch()
+    other = tmp_path / "ailleurs"
+    other.mkdir()
+    (other / "inspireair-gui").touch(mode=0o755)
+    monkeypatch.setenv("PATH", str(other))
+    monkeypatch.setattr(desktop.sys, "executable", str(venv_bin / "python"))
+    assert desktop.gui_command() == str(venv_bin / "inspireair-gui")

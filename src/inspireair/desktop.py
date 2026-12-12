@@ -33,12 +33,16 @@ def icon_file() -> Path:
 
 
 def gui_command() -> str:
-    """Chemin absolu de inspireair-gui (pipx, venv…), sinon le nom seul."""
-    found = shutil.which("inspireair-gui")
-    if found:
-        return found
-    beside = Path(sys.executable).with_name("inspireair-gui")  # même venv que ce Python
-    return str(beside) if beside.exists() else "inspireair-gui"
+    """Chemin absolu de l'inspireair-gui installé AVEC cet InspireAir.
+
+    D'abord celui du même environnement que le Python en cours (pipx, venv) :
+    chercher dans le PATH d'abord pouvait désigner une autre copie (ancienne
+    installation de développement), constaté lors de l'essai de install.sh.
+    """
+    beside = Path(sys.executable).parent / "inspireair-gui"  # sans résoudre le lien du venv
+    if beside.exists():
+        return str(beside)
+    return shutil.which("inspireair-gui") or "inspireair-gui"
 
 
 def desktop_entry(command: str, icon: Path) -> str:
