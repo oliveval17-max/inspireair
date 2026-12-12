@@ -19,7 +19,7 @@ from pathlib import Path
 APP_DIR_NAME = "inspireair"
 
 LEGACY_SNAPSHOT_DIR = Path.home() / ".inspireair" / "snapshots"
-"""Ancien emplacement des snapshots undo (versions ≤ 0.1.1), lu en secours."""
+"""Ancien emplacement des snapshots undo (premières versions), lu en secours."""
 
 
 def data_root() -> Path:

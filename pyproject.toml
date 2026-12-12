@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inspireair"
-version = "0.1.1"
+version = "0.1.2"
 description = "Bibliothèque de presets de tranches pour Behringer X-Air / XR18 — Inspirez vos mixes, expirez vos tranches."
 readme = "README.md"
 requires-python = ">=3.10"
