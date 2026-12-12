@@ -324,6 +324,15 @@ Preset standard (dépôt)  ×  Profil de salle (~/.local/share/inspireair/rooms/
   4. **micros des fûts de batterie** (grosse caisse, caisse claire, toms…) :
      gardés, mais **désactivés par défaut** dans la mesure, avec une option
      pour les activer si besoin.
+- **Vocabulaire** : le mot « jauge » est **banni du logiciel** (on ne
+  l'emploie que dans les discussions de conception). À corriger : la carte
+  « Ma salle » de l'accueil dit encore « Jauge d'environnement acoustique ».
+- **Ce qu'on affiche (stade 1 et suivants)** : **les deux côte à côte**, pour
+  tout le monde :
+  - un **indicateur visuel** : salle facile / moyenne / difficile — il attire
+    tout de suite l'attention du novice ;
+  - **à côté, les fréquences à surveiller** — le pro, qui sait déjà si la
+    salle est difficile, voit d'emblée ce qu'il va devoir surveiller ou traiter.
 
 ### Questions ouvertes
 
