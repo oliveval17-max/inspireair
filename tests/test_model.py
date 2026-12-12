@@ -202,3 +202,38 @@ def test_chaque_preset_livre_nomme_sa_tranche() -> None:
             continue
         assert preset.config is not None and preset.config.name, path
         assert preset.config.color is not None, path
+
+
+def test_capture_sans_couleur_ne_retient_pas_du_noir() -> None:
+    """F1 (revue Mistral n° 4) : couleur absente de la réponse → laissée telle quelle."""
+    from inspireair.oscmap import preset_to_osc, snapshot_to_preset_values
+
+    values = snapshot_to_preset_values({"/ch/01/config": ["Kick"]}, "/ch/01", include_eq_on=True)
+    assert values["config"].get("color") is None
+    preset = Preset.from_dict(
+        {"instrument": "Batterie", "element": "Grosse caisse", "style": "Funk sec", **values}
+    )
+    assert "/ch/01/config/color" not in [a for a, _ in preset_to_osc(preset, 1)]
+
+
+def test_capture_compresseur_sans_ratio_prend_le_defaut_du_modele() -> None:
+    """F5 (revue Mistral n° 4) : pas de ratio 5:1 inventé (valeur filaire 7 par défaut)."""
+    from inspireair.model import Comp
+    from inspireair.oscmap import snapshot_to_preset_values
+
+    values = snapshot_to_preset_values({"/ch/01/dyn": [1]}, "/ch/01")
+    assert values["comp"].get("ratio", Comp.ratio) == Comp.ratio
+
+
+def test_nom_absent_contre_nom_vide() -> None:
+    """Absent = ne pas toucher au nom ; vide (Tranche neutre) = effacer le nom."""
+    from inspireair.model import ChannelConfig
+    from inspireair.oscmap import preset_to_osc
+
+    assert ChannelConfig.from_dict({"color": 2}).name is None
+    assert ChannelConfig.from_dict({"name": ""}).name == ""
+    base = {"instrument": "Batterie", "element": "Grosse caisse", "style": "Funk sec"}
+    sans_nom = Preset.from_dict({**base, "config": {"color": 2}})
+    assert sans_nom.to_dict()["config"] == {"color": 2}
+    vide = Preset.from_dict({**base, "config": {"name": ""}})
+    assert ("/ch/01/config/name", "") in preset_to_osc(vide, 1)

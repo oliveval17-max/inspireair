@@ -209,7 +209,7 @@ def _ingest(values: dict[str, Any], parts: list[str], raw: str) -> None:
         return
     try:
         if parts[0] == "config" and len(parts) == 2:
-            config = values.setdefault("config", {"name": "", "color": 0})
+            config = values.setdefault("config", {})  # absent = la tranche garde le sien
             if parts[1] == "name":
                 config["name"] = raw.strip('"')
             elif parts[1] == "color":

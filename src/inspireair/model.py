@@ -158,19 +158,22 @@ class ChannelConfig:
     """Le nom et la couleur de tranche. Pas d'icône : la série X-Air n'en expose
     pas en scène/OSC (contrairement au X32). Ne touche jamais à la source (insrc)."""
 
-    name: str = ""
-    color: int | None = None  # None = couleur de la tranche laissée telle quelle
+    # None = laissé tel quel sur la console. Un nom VIDE ("") efface le nom de
+    # la tranche (Tranche neutre) ; un nom ABSENT n'y touche pas (revue Mistral
+    # n° 4 : un import « couleur seule » effaçait le nom de la tranche).
+    name: str | None = None
+    color: int | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> ChannelConfig:
-        color = data.get("color")
+        name, color = data.get("name"), data.get("color")
         return cls(
-            name=str(data.get("name", "")),
+            name=None if name is None else str(name),
             color=None if color is None else int(color),
         )
 
     def validated(self) -> ChannelConfig:
-        if len(self.name) > 12:
+        if self.name is not None and len(self.name) > 12:
             raise PresetError("config.name trop long (12 caractères maximum)")
         if self.color is not None:
             _check("config.color", self.color, 0, 15)
@@ -223,8 +226,9 @@ class Preset:
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
-        if data.get("config") and data["config"].get("color") is None:
-            del data["config"]["color"]  # couleur non précisée : rien à écrire
+        for key in ("name", "color"):
+            if data.get("config") and data["config"].get(key) is None:
+                data["config"].pop(key, None)  # non précisé : rien à écrire
         return data
 
     def to_json(self, indent: int = 2) -> str:

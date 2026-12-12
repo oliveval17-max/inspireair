@@ -90,7 +90,7 @@ class WatermarkPage(QWidget):
 class EqCurveWidget(QWidget):
     """Miniature de la courbe d'égalisation, dessinée par calcul.
 
-    Pas d'image stockée : la courbe EST celle du preset (écrelle log de
+    Pas d'image stockée : la courbe EST celle du preset (échelle log de
     fréquences 20 Hz–20 kHz, échelle ±15 dB). Jaune X-Air Edit (acté).
     """
 
