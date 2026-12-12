@@ -64,6 +64,10 @@ inspireair-gui
 La fenêtre InspireAir (PySide6, LGPL) : fenêtre unique à vues empilées,
 thème sombre avec la palette de l'icône, panneau latéral par section,
 cartes de presets, fil d'Ariane, filigrane de l'icône à 7 %.
+**X-Air Edit n'est pas nécessaire** : InspireAir parle directement à la
+console. Le garder ouvert à côté est toutefois conseillé, car on y voit chaque
+changement d'InspireAir en direct.
+
 Connexion à la console (milestone 2) : bouton « Console… » dans la barre
 d'état (recherche automatique sur le réseau ou adresse IP, mémorisée et
 reconnectée au lancement), voyant vert/rouge, sélecteur de canal cible, et

@@ -159,19 +159,21 @@ class ChannelConfig:
     pas en scène/OSC (contrairement au X32). Ne touche jamais à la source (insrc)."""
 
     name: str = ""
-    color: int = 0
+    color: int | None = None  # None = couleur de la tranche laissée telle quelle
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> ChannelConfig:
+        color = data.get("color")
         return cls(
             name=str(data.get("name", "")),
-            color=int(data.get("color", 0)),
+            color=None if color is None else int(color),
         )
 
     def validated(self) -> ChannelConfig:
         if len(self.name) > 12:
             raise PresetError("config.name trop long (12 caractères maximum)")
-        _check("config.color", self.color, 0, 15)
+        if self.color is not None:
+            _check("config.color", self.color, 0, 15)
         return self
 
 
@@ -220,7 +222,10 @@ class Preset:
         )
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        data = asdict(self)
+        if data.get("config") and data["config"].get("color") is None:
+            del data["config"]["color"]  # couleur non précisée : rien à écrire
+        return data
 
     def to_json(self, indent: int = 2) -> str:
         return json.dumps(self.to_dict(), ensure_ascii=False, indent=indent)
@@ -283,5 +288,9 @@ class Preset:
             else:
                 parts.append("Le coupe-bruit est présent mais désactivé.")
         if self.config is not None:
-            parts.append(f"Renomme la tranche « {self.config.name} » et change sa couleur.")
+            couleur = "" if self.config.color is None else " et change sa couleur"
+            if self.config.name:
+                parts.append(f"Renomme la tranche « {self.config.name} »{couleur}.")
+            else:
+                parts.append(f"Efface le nom de la tranche{couleur}.")
         return " ".join(parts)

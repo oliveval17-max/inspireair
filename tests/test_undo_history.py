@@ -110,3 +110,16 @@ def test_kits_empiles_et_refus_si_canal_retouche(tmp_path: Path) -> None:
     assert console.name(1) == first.config.name  # retour au kit A
     services.undo_kit(console, [1, 2], kit_a.group, snapshot_dir=tmp_path)
     assert console.name(1) == "Origine" and console.name(2) == "Origine"
+
+
+
+def test_tranche_neutre_efface_le_nom_et_annuler_le_rend(tmp_path: Path) -> None:
+    from inspireair.gui.library import scan_library
+
+    console = Console()
+    console.state["/ch/05/config/name"] = "Bass Guitar"
+    neutral = next(p for _, p in scan_library()["Divers"] if p.element == "Tranche neutre")
+    services.push_preset(console, neutral, 5, snapshot_dir=tmp_path)
+    assert console.name(5) == ""  # remise à zéro : la console affichera le numéro
+    services.undo_channel(console, 5, snapshot_dir=tmp_path)
+    assert console.name(5) == "Bass Guitar"

@@ -316,7 +316,7 @@ class KitDialog(QDialog):
             elif is_utility(preset):
                 state.setText("remise à zéro")
                 state.setStyleSheet(f"color: {MUTED};")
-                state.setToolTip("EQ plat, HPF, gate et compresseur coupés ; nom inchangé.")
+                state.setToolTip("EQ plat, HPF, gate et compresseur coupés ; nom de la tranche effacé.")
             else:
                 state.setText("")
                 state.setToolTip("")
