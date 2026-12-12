@@ -127,3 +127,11 @@ hors dépôt. Au concert suivant dans le même lieu :
    - un bouton « **Mes salles** » s'ajoute dans le panneau latéral,
      **au-dessus de « Mes tranches »** : il n'ouvre que les salles
      enregistrées par l'utilisateur.
+
+## Décisions du lot E (revue Mistral n° 3, séance du 12 décembre 2026)
+
+1. **Une seule fréquence à risque élevé** : la règle reste (risque élevé =
+   2 points → salle **moyenne**). « Difficile » garde son sens : beaucoup de
+   problèmes à la fois. En contrepartie, **toute fréquence à risque élevé
+   s'affiche en tête de liste, en rouge**, avec la mention « chante dès un
+   volume bas » : l'indicateur résume la salle, la liste dit où est le danger.
