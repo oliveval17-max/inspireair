@@ -76,7 +76,7 @@ inspireair import scene.xchn -o scene-importee.yaml
 inspireair undo --host 192.168.1.100 --channel 2
 inspireair compare src/inspireair/presets/batterie/caisse-claire-top-rock-punchy.yaml \
     --host 192.168.1.100 --channel 2
-inspireair kit src/inspireair/kits/exemple-kit-batterie.yaml --host 192.168.1.100
+inspireair kit mon-kit.yaml --host 192.168.1.100
 ```
 
 - `push` : applique un preset sur un canal (ordre d'envoi garanti :
@@ -90,8 +90,19 @@ inspireair kit src/inspireair/kits/exemple-kit-batterie.yaml --host 192.168.1.10
   remonte l'historique (20 retours par canal) jusqu'au réglage d'origine.
 - `compare` : explique les écarts entre un preset et l'état réel du canal,
   tolérance d'un demi-cran console (pas de différences fantômes).
-- `kit` : applique un kit multi-canaux (fichier `kits/*.yaml`, entrées
-  canal → preset) avec snapshot undo par canal.
+- `kit` : applique un kit multi-canaux avec sauvegarde par canal. Un fichier
+  de kit liste des entrées canal → preset (chemins relatifs au fichier) :
+
+  ```yaml
+  name: Mon kit
+  entries:
+    - channel: 1
+      preset: chemin/vers/un-preset.yaml
+    - channel: 2
+      preset: chemin/vers/un-autre-preset.yaml
+  ```
+
+  Dans la GUI, le plus simple est la fenêtre **Kit complet…** (« Kit libre »).
 - `import` : convertit un fichier `.chn` / `.scn` de X-Air Edit en preset
   (formes strip agrégée et scène supportées, notation k « 4k52 » = 4520 Hz ;
   trim et fader jamais importés, ligne `/preamp` omise à l'export pour ne
