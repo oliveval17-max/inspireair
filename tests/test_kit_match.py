@@ -1,0 +1,111 @@
+"""Kits : lecture des fichiers livrés, association par les noms, undo de kit."""
+
+from __future__ import annotations
+
+import pytest
+
+from inspireair import services
+from inspireair.kit import (
+    _tokens,
+    auto_assign,
+    list_kits,
+    match_score,
+    name_matches,
+)
+
+# Les noms réels de la console du mainteneur (XR18, décembre 2026).
+CONSOLE = {
+    1: "Kick 22", 2: "Snare 13", 3: "HiHat", 4: "Tom 12", 5: "Tom 13", 6: "Tom 14",
+    7: "Tom 16", 8: "OH G/D", 9: "OH G/D", 10: "Bass Guitar", 11: "Rythm Guitar",
+    12: "Lead Guitar", 13: "Lead Vox", 14: "Chorus Vox", 15: "Percus", 16: "Cuivres",
+    17: "Kybd G-D",
+}
+
+
+@pytest.fixture
+def rock_kit():
+    return next(kit for kit in list_kits(section="Batterie") if "9 micros" in kit.name)
+
+
+def test_kits_livres(rock_kit) -> None:
+    assert rock_kit.sections == {"Batterie"}
+    assert len(rock_kit.plan) == 9
+    assert list_kits(section="Voix") == []
+
+
+def test_association_sur_la_console_du_mainteneur(rock_kit) -> None:
+    presets = [preset for _, preset in rock_kit.plan]
+    current = [channel for channel, _ in rock_kit.plan]
+    assert auto_assign(presets, CONSOLE, current) == list(range(1, 10))
+
+
+def test_association_batterie_branchee_dans_le_desordre(rock_kit) -> None:
+    presets = [preset for _, preset in rock_kit.plan]
+    names = {1: "OH G", 2: "OH D", 3: "Tom 16", 4: "Snare", 5: "Kick", 6: "HH",
+             7: "Tom12", 8: "Tom 13", 9: "Tom 14"}
+    assigned = auto_assign(presets, names, [0] * 9)
+    by_element = {p.element: ch for p, ch in zip(presets, assigned, strict=True)}
+    assert by_element["Grosse caisse"] == 5
+    assert by_element["Caisse claire"] == 4
+    assert by_element["Charley"] == 6
+    assert by_element["Tom alto 12"] == 7
+    assert by_element["Tom basse 16"] == 3
+    assert sorted(assigned[-2:]) == [1, 2]  # les deux overheads
+
+
+def test_sans_correspondance_le_canal_actuel_reste(rock_kit) -> None:
+    presets = [preset for _, preset in rock_kit.plan]
+    assert auto_assign(presets, {1: "Lead Vox"}, list(range(11, 20))) == list(range(11, 20))
+
+
+def test_les_tailles_se_contredisent(rock_kit) -> None:
+    tom14 = next(p for _, p in rock_kit.plan if p.element == "Tom basse 14")
+    assert name_matches(tom14, "Tom 14")
+    assert not name_matches(tom14, "Tom 16")
+    assert match_score(tom14, "Tom 14") > match_score(tom14, "Tom")
+    snare = next(p for _, p in rock_kit.plan if p.element == "Caisse claire")
+    assert name_matches(snare, "Snare 13") and not name_matches(snare, "Lead Guitar")
+    assert not name_matches(snare, "")
+
+
+def test_tokens() -> None:
+    assert _tokens("Tom12 / OH G-D") == ["tom", "12", "oh", "g", "d"]
+    assert _tokens("Grosse Caisse") == ["grosse", "caisse"]
+
+
+class Fake:
+    host = "x"
+
+    def __init__(self) -> None:
+        self.pushed = []
+
+    def ping(self):
+        return True
+
+    def push(self, items):
+        self.pushed.extend(items)
+        return len(items)
+
+    def capture(self, channel, nodes=None):
+        prefix = f"/ch/{channel:02d}"
+        return {f"{prefix}/config": [f"Ch{channel}", 1, 0, 0], f"{prefix}/eq": [1],
+                f"{prefix}/eq/1": [2, 0.5, 0.5, 0.5]}
+
+
+def test_kit_puis_annulation_du_kit(rock_kit, tmp_path) -> None:
+    console = Fake()
+    report = services.apply_kit(console, rock_kit.plan[:3], snapshot_dir=tmp_path)
+    console.pushed.clear()
+    undo = services.undo_kit(console, [c.channel for c in report.channels], snapshot_dir=tmp_path)
+    assert [c.channel for c in undo.channels] == [1, 2, 3]
+    assert {a.split("/")[2] for a, _ in console.pushed} == {"01", "02", "03"}
+
+
+def test_annulation_du_kit_tout_ou_rien(tmp_path) -> None:
+    """Une sauvegarde manquante : aucun canal n'est restauré."""
+    console = Fake()
+    services.apply_kit(console, [(1, list_kits()[0].plan[0][1])], snapshot_dir=tmp_path)
+    console.pushed.clear()
+    with pytest.raises(services.ServiceError, match="canal 2"):
+        services.undo_kit(console, [1, 2], snapshot_dir=tmp_path)
+    assert console.pushed == []

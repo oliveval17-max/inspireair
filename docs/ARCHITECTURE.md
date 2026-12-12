@@ -29,6 +29,7 @@ inspireair/
 │   │   ├── console.py     contrôleur console : réseau en arrière-plan, via services
 │   │   ├── connect_dialog.py  recherche de la console / saisie de l'IP
 │   │   ├── grab_dialog.py rangement d'une tranche aspirée (Mes tranches)
+│   │   ├── kit_dialog.py  kit complet : élément → canal, association par les noms
 │   │   ├── views/         une vue par fichier : home, section, detail
 │   │   ├── widgets.py     courbes, cartes de preset, gros boutons
 │   │   ├── theme.py       palette de l'icône + feuille de style
