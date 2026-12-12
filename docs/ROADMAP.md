@@ -14,7 +14,10 @@ avec l'utilisateur ; rien ici n'engage de date.
    Percussions).
 2. **Interface graphique** — voir la section « GUI : décisions actées » ci-dessous.
 3. **Diffusion** — installation propre (pipx / .deb), distribution communautaire
-   des presets.
+   des presets. **Fait le 12 décembre 2026** : `install.sh` en une commande
+   (pipx + raccourci dans le menu des applications, mise à jour en relançant),
+   essayé de bout en bout dans un dossier personnel vierge. Le paquet .deb
+   reste possible plus tard si des utilisateurs le demandent.
 
 ---
 
