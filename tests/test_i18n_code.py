@@ -30,3 +30,16 @@ def test_tr_sans_traduction_rend_le_francais():
 
     assert tr("Canal cible") == "Canal cible"
     assert tr("{count} canaux").format(count=3) == "3 canaux"
+
+
+def test_mots_bannis_absents_de_l_interface():
+    """Vocabulaire de « Ma salle » : « jauge » banni du logiciel (décision du 12/12/2026)."""
+    bannis = ("jauge", "larsen impossible")
+    fautes = []
+    for path in SRC.rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "tr":
+                arg = node.args[0] if node.args else None
+                text = arg.value.lower() if isinstance(arg, ast.Constant) else ""
+                fautes += [f"{path.relative_to(SRC)}:{node.lineno}" for mot in bannis if mot in text]
+    assert not fautes, "Mot banni à l'écran : " + ", ".join(fautes)

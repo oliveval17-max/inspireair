@@ -14,8 +14,11 @@ import json
 import sys
 from pathlib import Path
 
+import yaml
+
 from . import services
 from .client import DEFAULT_PORT, XAirClient, XAirError
+from .codecs import ConsoleDataError
 from .kit import expand_kit_plan, load_kit
 from .model import BLOCKS, Preset, PresetError
 from .storage import load_preset, save_preset, schema_errors
@@ -304,11 +307,14 @@ def main(argv: list[str] | None = None) -> int:
     except services.ServiceError as exc:
         print(str(exc), file=sys.stderr)
         return 1
-    except XAirError as exc:
+    except (XAirError, ConsoleDataError) as exc:
         print(f"Erreur console : {exc}", file=sys.stderr)
         return 1
-    except (json.JSONDecodeError, TypeError, ValueError) as exc:
+    except (json.JSONDecodeError, yaml.YAMLError, TypeError, ValueError) as exc:
         print(f"Fichier illisible : {exc}", file=sys.stderr)
+        return 1
+    except OSError as exc:  # fichier absent, illisible, dossier protégé…
+        print(f"Fichier inaccessible : {exc}", file=sys.stderr)
         return 1
 
 

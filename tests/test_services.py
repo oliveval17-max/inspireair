@@ -171,3 +171,46 @@ def test_cli_signale_les_blocs_ignores(capsys) -> None:
     path = next(PRESETS_ROOT.glob("batterie/caisse-claire-*.yaml"))
     assert cli.main(["push", str(path), "--host", "x", "--channel", "17", "--dry-run"]) == 0
     assert "pas de comp, gate, hpf" in capsys.readouterr().out
+
+
+# --- Plan correctif, revue Mistral n° 3 (lot A) --------------------------------
+
+
+def test_cli_fichier_absent_message_clair(tmp_path: Path, capsys) -> None:
+    """A1 : plus de trace technique brute, un message et le code 1."""
+    assert cli.main(["show", str(tmp_path / "absent.yaml")]) == 1
+    err = capsys.readouterr().err
+    assert "absent.yaml" in err and "Traceback" not in err
+
+
+def test_cli_yaml_casse_message_clair(tmp_path: Path, capsys) -> None:
+    broken = tmp_path / "casse.yaml"
+    broken.write_text("instrument: [Batterie\nelement: : :\n", encoding="utf-8")
+    assert cli.main(["show", str(broken)]) == 1
+    assert "illisible" in capsys.readouterr().err
+
+
+def test_type_eq_inconnu_venu_de_la_console() -> None:
+    """A3 : une valeur filaire hors liste donne une erreur claire, pas un plantage."""
+    from inspireair.codecs import ConsoleDataError, decode_value
+
+    with pytest.raises(ConsoleDataError, match="type d'EQ inconnu"):
+        decode_value("eq", "type", 9)
+    assert issubclass(ConsoleDataError, ValueError)  # rattrapée par les filets existants
+
+
+def test_cli_donnee_console_inattendue(monkeypatch, capsys) -> None:
+    from inspireair.codecs import ConsoleDataError
+
+    def boom(args):
+        raise ConsoleDataError("type d'EQ inconnu reçu de la console : 9")
+
+    monkeypatch.setattr(cli, "cmd_show", boom)  # lu par build_parser() dans main()
+    assert cli.main(["show", "x.yaml"]) == 1
+    assert "Erreur console" in capsys.readouterr().err
+
+
+def test_kit_refuse_17_et_18_meme_tranche(preset) -> None:
+    """A4 : 17 et 18 sont la même tranche (retour aux) — comme un canal en double."""
+    with pytest.raises(services.ServiceError, match="même tranche"):
+        services.plan_kit([(17, preset), (18, preset)])

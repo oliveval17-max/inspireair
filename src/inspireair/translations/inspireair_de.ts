@@ -419,6 +419,14 @@ X-Air Edit n&apos;est pas nécessaire. Le garder ouvert à côté est toutefois 
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Erreur inattendue : {error}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>L&apos;envoi a réussi, mais les noms des tranches n&apos;ont pas pu être relus : {error}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>EQ (1 bande)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -723,7 +731,7 @@ X-Air Edit n&apos;est pas nécessaire. Le garder ouvert à côté est toutefois 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Jauge d&apos;environnement acoustique (profil anti-larsen) — à venir. Stade 1 : manuel, stade 2 : analyse USB, stade 3 : ring-out.</source>
+        <source>Profil de vos salles : les fréquences à surveiller pour éviter le larsen, lieu par lieu — à venir.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -836,11 +844,19 @@ d&apos;après les travaux de P. Maillot</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Les canaux {first} et {second} sont la même tranche (retour aux) : le second envoi écraserait le premier, et son retour arrière aussi.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Le canal {channel} apparaît deux fois dans le kit (le second envoi écraserait le premier, et son retour arrière aussi).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Le canal {channel} a été modifié après ce kit (envoi seul) : annulez d&apos;abord ce canal avec « Annuler », puis réessayez.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>type d&apos;EQ inconnu reçu de la console : {value}</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

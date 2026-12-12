@@ -212,17 +212,34 @@ class ConsoleController(QObject):
                 self.disconnected.emit(str(exc))
             except (services.ServiceError, XAirError, PresetError, OSError, ValueError) as exc:
                 self.task_failed.emit(kind, str(exc))
+            except Exception as exc:  # noqa: BLE001 — dernier recours : jamais de silence
+                self.task_failed.emit(kind, tr("Erreur inattendue : {error}").format(error=exc))
             else:
                 self.task_done.emit(kind, report)
                 if kind in ("push", "undo", "kit", "kit_undo"):
-                    # Un preset peut renommer les tranches (bloc Nom/couleur) : relire.
-                    touched = (
-                        [report.channel]
-                        if hasattr(report, "channel")
-                        else [c.channel for c in report.channels]
-                    )
-                    self.names_loaded.emit(services.read_channel_names(self.client, touched))
+                    self._reload_names(report)
             finally:
                 self._set_busy(False)
 
         self._run(job)
+
+    def _reload_names(self, report) -> None:
+        """Un preset peut renommer les tranches (bloc Nom/couleur) : relire.
+
+        L'envoi a déjà réussi : un échec ici ne l'annule pas, il est seulement
+        signalé (revue Mistral n° 3 : la fenêtre ne doit jamais rester muette).
+        """
+        touched = (
+            [report.channel] if hasattr(report, "channel") else [c.channel for c in report.channels]
+        )
+        try:
+            names = services.read_channel_names(self.client, touched)
+        except Exception as exc:  # noqa: BLE001
+            self.task_failed.emit(
+                "names",
+                tr(
+                    "L'envoi a réussi, mais les noms des tranches n'ont pas pu être relus : {error}"
+                ).format(error=exc),
+            )
+        else:
+            self.names_loaded.emit(names)

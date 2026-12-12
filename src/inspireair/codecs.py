@@ -21,6 +21,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 
+from .i18n import tr
 from .model import COMP_RATIOS, EQ_TYPE_ALIASES, EQ_TYPES, PresetError
 
 CodecValue = float | int | str
@@ -84,8 +85,17 @@ def _eq_type_encode(value: CodecValue) -> int:
     return EQ_TYPES.index(canonical)
 
 
+class ConsoleDataError(ValueError):
+    """Valeur reçue de la console hors de ce que le protocole prévoit."""
+
+
 def _eq_type_decode(wire: float) -> str:
-    return EQ_TYPES[round(wire)]
+    index = round(wire)
+    if not 0 <= index < len(EQ_TYPES):
+        raise ConsoleDataError(
+            tr("type d'EQ inconnu reçu de la console : {value}").format(value=wire)
+        )
+    return EQ_TYPES[index]
 
 
 def _hpf_encode(value: float) -> float:

@@ -325,8 +325,8 @@ Preset standard (dépôt)  ×  Profil de salle (~/.local/share/inspireair/rooms/
      gardés, mais **désactivés par défaut** dans la mesure, avec une option
      pour les activer si besoin.
 - **Vocabulaire** : le mot « jauge » est **banni du logiciel** (on ne
-  l'emploie que dans les discussions de conception). À corriger : la carte
-  « Ma salle » de l'accueil dit encore « Jauge d'environnement acoustique ».
+  l'emploie que dans les discussions de conception). Carte « Ma salle » de
+  l'accueil corrigée (plan correctif de la revue Mistral n° 3, A5).
 - **Ce qu'on affiche (stade 1 et suivants)** : **les deux côte à côte**, pour
   tout le monde :
   - un **indicateur visuel** : salle facile / moyenne / difficile — il attire
