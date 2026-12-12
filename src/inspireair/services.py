@@ -316,8 +316,19 @@ def grab_channel(
 def plan_kit(plan: list[tuple[int, Preset]], blocks: set[str] | None = None) -> KitReport:
     """Prévisualise un kit et refuse un canal visé deux fois (l'undo s'écraserait)."""
     seen: set[int] = set()
+    prefixes: dict[str, int] = {}
     report = KitReport()
     for channel, preset in plan:
+        prefix = channel_prefix(channel)
+        if channel not in seen and prefix in prefixes:
+            # 17 et 18 : même tranche (retour aux, /rtn/aux) — même danger qu'un doublon.
+            raise ServiceError(
+                tr(
+                    "Les canaux {first} et {second} sont la même tranche (retour aux) : "
+                    "le second envoi écraserait le premier, et son retour arrière aussi."
+                ).format(first=prefixes[prefix], second=channel)
+            )
+        prefixes[prefix] = channel
         if channel in seen:
             raise ServiceError(
                 tr(

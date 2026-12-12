@@ -51,8 +51,8 @@ class HomeViewMixin:
         room_title.setObjectName("H2")
         room_text = QLabel(
             tr(
-                "Jauge d'environnement acoustique (profil anti-larsen) — à venir. "
-                "Stade 1 : manuel, stade 2 : analyse USB, stade 3 : ring-out."
+                "Profil de vos salles : les fréquences à surveiller pour éviter "
+                "le larsen, lieu par lieu — à venir."
             )
         )
         room_text.setWordWrap(True)

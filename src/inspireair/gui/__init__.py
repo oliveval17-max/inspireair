@@ -5,6 +5,6 @@ Décisions actées (docs/ROADMAP.md, novembre 2026) :
 - panneau latéral (sections de la taxonomie) + cartes de presets ;
 - barre d'actions permanente : Pousser / Annuler (les SEULS gros boutons) ;
 - thème sombre, palette de référence issue de l'icône, filigrane ≤ 8 % ;
-- carte « Ma salle » sur l'accueil (jauge acoustique, à venir) ;
+- carte « Ma salle » sur l'accueil (profil des salles, à venir) ;
 - aucune icône/emoji pour les instruments : du texte, sobre, pro.
 """

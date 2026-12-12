@@ -798,3 +798,44 @@ def test_kit_en_echec_le_dit_dans_la_fenetre(setup) -> None:
     dialog.push_requested.emit()
     assert dialog.status.text().startswith("✖ Envoi du kit impossible : Capture du snapshot undo")
     assert "canal 7" in calls["alert"][-1] and fake.pushed == []
+
+
+# --- Plan correctif, revue Mistral n° 3 (lot A) --------------------------------
+
+
+def test_relecture_des_noms_qui_echoue_apres_un_envoi_reussi(setup, monkeypatch) -> None:
+    """A2 : l'envoi a réussi ; la relecture des noms plante → message, pas de silence."""
+    from inspireair import services
+
+    window, fake, calls = setup
+    window.connect_console("192.0.2.41")
+    open_snare(window)
+    choose_channel(window, 2)
+
+    def boom(client, channels=None):
+        raise RuntimeError("imprévu")
+
+    monkeypatch.setattr(services, "read_channel_names", boom)
+    window.push_current()
+    assert fake.pushed  # l'envoi est bien parti
+    assert window.btn_undo.isEnabled()  # et reste annulable
+    assert calls["alert"] and "noms des tranches" in calls["alert"][-1]
+    assert not window.console.busy
+
+
+def test_erreur_imprevue_pendant_un_geste_toujours_signalee(setup, monkeypatch) -> None:
+    """A3, défense en profondeur : toute erreur imprévue donne un message."""
+    from inspireair import services
+
+    window, _, calls = setup
+    window.connect_console("192.0.2.41")
+    open_snare(window)
+    choose_channel(window, 2)
+
+    def boom(*args, **kwargs):
+        raise IndexError("hors liste")
+
+    monkeypatch.setattr(services, "push_preset", boom)
+    window.push_current()
+    assert calls["alert"] and "hors liste" in calls["alert"][-1]
+    assert not window.console.busy
