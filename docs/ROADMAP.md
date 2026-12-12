@@ -340,6 +340,17 @@ Preset standard (dépôt)  ×  Profil de salle (~/.local/share/inspireair/rooms/
   Lors d'une prestation suivante : **comparer** la nouvelle mesure au profil
   enregistré, puis le **compléter / affiner** et l'enregistrer.
 
+  - **Salle vide / salle pleine** : la mesure se fait à la balance (salle
+    vide) ; le public absorbe, surtout les aigus. L'affichage le dit
+    honnêtement (une salle « difficile » à vide peut devenir « moyenne » pleine).
+  - **Affiner sans perdre** : enregistrer un profil affiné garde l'ancienne
+    version, comme « Annuler ».
+- **Questionnaire sur la salle (pour le novice)** : quelques questions simples
+  (béton ou tôle ? plafond haut ? vitres ? salle vide ou meublée ? rideaux,
+  moquette ?) donnent un **premier profil estimé** — indicateur + plages de
+  fréquences « probables » à surveiller —, présenté clairement comme une
+  **estimation** à confirmer par une vraie mesure.
+
 ### Questions ouvertes
 
 - [ ] Points de prise des envois USB de la XR18 (avant/après EQ ?) — à certifier
