@@ -110,8 +110,9 @@ hors dépôt. Au concert suivant dans le même lieu :
    Aucune → salle facile ; 2 ou 3 → salle moyenne ; au-delà → salle
    difficile. Le **risque** de chaque fréquence peut aggraver la note ; si
    c'est trop compliqué, on se limite au nombre de fréquences.
-   *Proposition de Claude, à confirmer* : 1 seule fréquence = salle facile ;
-   une fréquence à risque élevé compte double.
+   **Validé** : 1 seule fréquence = salle facile ; une fréquence à risque
+   élevé compte double (simple addition). Règle finale : 0-1 → facile ;
+   2-3 → moyenne ; 4 et plus → difficile.
 2. **Plages « probables » du questionnaire** : pas d'idée arrêtée. Claude
    rédige un premier tableau d'après les règles d'acoustique connues,
    marqué « à valider à l'oreille », relu par le mainteneur.
