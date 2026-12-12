@@ -25,6 +25,7 @@ from typing import Any, Protocol
 
 from .client import ConsoleInfo, XAirError, forbidden_reason
 from .explain import Difference, explain_all
+from .i18n import tr
 from .model import Preset
 from .oscmap import (
     OscItem,
@@ -103,7 +104,9 @@ class KitReport:
 
 def ensure_reachable(client: ConsoleClient) -> None:
     if not client.ping():
-        raise ConsoleUnreachable(f"La console {client.host} ne répond pas (ping /info).")
+        raise ConsoleUnreachable(
+            tr("La console {host} ne répond pas (ping /info).").format(host=client.host)
+        )
 
 
 def check_guard(items: list[OscItem]) -> None:
@@ -121,8 +124,10 @@ def _save_undo(
         return capture_snapshot(client, channel, snapshot_dir, group)
     except XAirError as exc:
         raise ServiceError(
-            f"Capture du snapshot undo impossible sur le canal {channel} ({exc}) "
-            "— rien n'a été envoyé, par sécurité."
+            tr(
+                "Capture du snapshot undo impossible sur le canal {channel} ({error}) "
+                "— rien n'a été envoyé, par sécurité."
+            ).format(channel=channel, error=exc)
         ) from None
 
 
@@ -135,8 +140,10 @@ def connect_console(client: Any) -> ConsoleInfo:
         return client.info()
     except XAirError:
         raise ConsoleUnreachable(
-            f"La console {client.host} ne répond pas. Vérifie l'adresse IP, et que "
-            "l'ordinateur et la console sont sur le même réseau."
+            tr(
+                "La console {host} ne répond pas. Vérifiez l'adresse IP, et que "
+                "l'ordinateur et la console sont sur le même réseau."
+            ).format(host=client.host)
         ) from None
 
 
@@ -169,8 +176,11 @@ def plan_push(preset: Preset, channel: int, blocks: set[str] | None = None) -> P
     skipped = sorted(requested & unsupported_blocks(channel))
     if not items:
         raise ServiceError(
-            f"rien à envoyer sur le canal {channel}"
-            + (f" (pas de {', '.join(skipped)} sur cette tranche)." if skipped else ".")
+            tr("Rien à envoyer sur le canal {channel} (pas de {blocks} sur cette tranche).").format(
+                channel=channel, blocks=", ".join(skipped)
+            )
+            if skipped
+            else tr("Rien à envoyer sur le canal {channel}.").format(channel=channel)
         )
     return PushReport(channel=channel, items=items, label=preset_label(preset), skipped=skipped)
 
@@ -203,7 +213,9 @@ def plan_undo(channel: int, snapshot_dir: Path | None = None) -> PushReport:
     path = find_undo(channel, snapshot_dir)
     if path is None:
         raise ServiceError(
-            f"Aucun snapshot undo pour le canal {channel} ({undo_path(channel, snapshot_dir)})."
+            tr("Aucun snapshot undo pour le canal {channel} ({path}).").format(
+                channel=channel, path=undo_path(channel, snapshot_dir)
+            )
         )
     items = restore_items(path, channel)
     check_guard(items)
@@ -308,8 +320,10 @@ def plan_kit(plan: list[tuple[int, Preset]], blocks: set[str] | None = None) -> 
     for channel, preset in plan:
         if channel in seen:
             raise ServiceError(
-                f"le canal {channel} apparaît deux fois dans le kit "
-                "(le second push écraserait le premier, et son undo aussi)."
+                tr(
+                    "Le canal {channel} apparaît deux fois dans le kit "
+                    "(le second envoi écraserait le premier, et son retour arrière aussi)."
+                ).format(channel=channel)
             )
         seen.add(channel)
         report.channels.append(plan_push(preset, channel, blocks))
@@ -358,8 +372,10 @@ def undo_kit(
         for channel_report in report.channels:
             if snapshot_group(channel_report.undo_file) != group:
                 raise ServiceError(
-                    f"Le canal {channel_report.channel} a été modifié après ce kit (envoi "
-                    "seul) : annulez d'abord ce canal avec « Annuler », puis réessayez."
+                    tr(
+                        "Le canal {channel} a été modifié après ce kit (envoi seul) : "
+                        "annulez d'abord ce canal avec « Annuler », puis réessayez."
+                    ).format(channel=channel_report.channel)
                 )
     if check:
         ensure_reachable(client)

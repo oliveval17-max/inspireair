@@ -28,6 +28,7 @@ from inspireair.gui.widgets import (
     WatermarkPage,
     clear_layout,
 )
+from inspireair.i18n import tr
 from inspireair.kit import list_kits
 
 
@@ -78,14 +79,14 @@ class SectionViewMixin:
         """La bibliothèque personnelle, même taxonomie, hors dépôt."""
         self._last_view = ("personal",)
         self._current_section = ""
-        self.set_breadcrumb([("Accueil", self._go_home), ("Mes tranches", None)])
+        self.set_breadcrumb([(tr("Accueil"), self._go_home), (tr("Mes tranches"), None)])
         self.nav.blockSignals(True)
         self.nav.setCurrentRow(-1)
         self.nav.blockSignals(False)
 
         clear_layout(self.section_layout)
 
-        title = QLabel("Mes tranches")
+        title = QLabel(tr("Mes tranches"))
         title.setObjectName("Title")
         self.section_layout.addWidget(title)
 
@@ -93,12 +94,14 @@ class SectionViewMixin:
         total = sum(len(v) for v in library.values())
         if total == 0:
             empty = QLabel(
-                "Aucune tranche sauvegardée pour l'instant.\n\n"
-                "Pour y ranger un réglage de la console : connectez-la, choisissez le "
-                "canal cible, puis cliquez sur « Aspirer… ». Vos tranches restent hors dépôt, "
-                "dans :\n" + str(personal_root()) + "\n\n"
-                "Les standards InspireAir ne sont jamais pollués par vos essais — "
-                "et vos tranches gardent leur propre espace."
+                tr(
+                    "Aucune tranche sauvegardée pour l'instant.\n\n"
+                    "Pour y ranger un réglage de la console : connectez-la, choisissez le "
+                    "canal cible, puis cliquez sur « Aspirer… ». Vos tranches restent hors "
+                    "dépôt, dans :\n{folder}\n\n"
+                    "Les standards InspireAir ne sont jamais pollués par vos essais — "
+                    "et vos tranches gardent leur propre espace."
+                ).format(folder=personal_root())
             )
             empty.setWordWrap(True)
             empty.setStyleSheet(f"color: {MUTED};")
@@ -117,7 +120,7 @@ class SectionViewMixin:
 
     def open_section(self, section: str) -> None:
         self._current_section = section
-        self.set_breadcrumb([("Accueil", self._go_home), (section, None)])
+        self.set_breadcrumb([(tr("Accueil"), self._go_home), (section, None)])
         self.nav.blockSignals(True)
         rows = [self.nav.item(i).text() for i in range(self.nav.count())]
         self.nav.setCurrentRow(rows.index(section) if section in rows else 0)
@@ -132,19 +135,21 @@ class SectionViewMixin:
         header.addStretch(1)
         self.kit_button = None
         if list_kits(section=section):
-            self.kit_button = QPushButton("Kit complet…")
+            self.kit_button = QPushButton(tr("Kit complet…"))
             self.kit_button.setObjectName("MesTranches")
             self.kit_button.setCursor(Qt.CursorShape.PointingHandCursor)
             self.kit_button.setToolTip(
-                "Pousser plusieurs éléments d'un coup, chacun sur son canal "
-                "(associés d'après les noms de la console)."
+                tr(
+                    "Pousser plusieurs éléments d'un coup, chacun sur son canal "
+                    "(associés d'après les noms de la console)."
+                )
             )
             self.kit_button.clicked.connect(partial(self.open_kit_dialog, section))
             header.addWidget(self.kit_button)
         self.section_layout.addLayout(header)
         presets = self.library.get(section, [])
         if not presets:
-            empty = QLabel("Aucun preset dans cette section pour l'instant — ça vient !")
+            empty = QLabel(tr("Aucun preset dans cette section pour l'instant — ça vient !"))
             empty.setStyleSheet(f"color: {MUTED};")
             self.section_layout.addWidget(empty)
         self._last_view = ("section", section)

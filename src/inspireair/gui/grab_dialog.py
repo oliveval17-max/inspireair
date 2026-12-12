@@ -22,21 +22,31 @@ from PySide6.QtWidgets import (
 )
 
 from inspireair.gui.theme import MUTED
+from inspireair.i18n import tr
 from inspireair.model import Preset
 from inspireair.taxonomy import SECTION_NAMES, SECTIONS, STYLES, TESSITURES
 
-BLOCK_SUMMARY = {"config": "Nom/couleur", "hpf": "HPF", "eq": "EQ", "comp": "Comp", "gate": "Gate"}
+BLOCK_SUMMARY = ("config", "hpf", "eq", "comp", "gate")
+
+
+def _block_summary_label(block: str, preset: Preset) -> str:
+    if block == "eq":
+        count = len(preset.eq)
+        return tr("EQ (1 bande)") if count == 1 else tr("EQ ({count} bandes)").format(count=count)
+    return {
+        "config": tr("Nom/couleur"),
+        "hpf": tr("HPF"),
+        "comp": tr("Comp"),
+        "gate": tr("Gate"),
+    }[block]
 
 
 def blocks_summary(preset: Preset) -> str:
     parts = []
-    for block, label in BLOCK_SUMMARY.items():
+    for block in BLOCK_SUMMARY:
         if block in preset.blocks():
-            if block == "eq":
-                count = len(preset.eq)
-                label = f"EQ ({count} bande{'s' if count > 1 else ''})"
-            parts.append(label)
-    return ", ".join(parts) or "aucun réglage lu"
+            parts.append(_block_summary_label(block, preset))
+    return ", ".join(parts) or tr("aucun réglage lu")
 
 
 class GrabDialog(QDialog):
@@ -53,17 +63,23 @@ class GrabDialog(QDialog):
         parent=None,
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Aspirer la tranche")
+        self.setWindowTitle(tr("Aspirer la tranche"))
         self.setMinimumWidth(440)
         layout = QVBoxLayout(self)
 
-        head = QLabel(f"Réglage lu sur {where} : {blocks_summary(captured)}.")
+        head = QLabel(
+            tr("Réglage lu sur {where} : {blocks}.").format(
+                where=where, blocks=blocks_summary(captured)
+            )
+        )
         head.setWordWrap(True)
         layout.addWidget(head)
         hint = QLabel(
-            "Rangez-le dans « Mes tranches » : il restera sur cet ordinateur, "
-            "hors des standards InspireAir. Le gain d'entrée et le fader ne "
-            "sont jamais aspirés."
+            tr(
+                "Rangez-le dans « Mes tranches » : il restera sur cet ordinateur, "
+                "hors des standards InspireAir. Le gain d'entrée et le fader ne "
+                "sont jamais aspirés."
+            )
         )
         hint.setWordWrap(True)
         hint.setStyleSheet(f"color: {MUTED};")
@@ -80,22 +96,26 @@ class GrabDialog(QDialog):
         self.element_combo.setCurrentText(element)
         self.section_combo.currentTextChanged.connect(self._fill_elements)
         self.variant_edit = QLineEdit()
-        self.variant_edit.setPlaceholderText("facultatif (ex. Top, Batte, Micro unique)")
+        self.variant_edit.setPlaceholderText(tr("facultatif (ex. Top, Batte, Micro unique)"))
         self.tessiture_combo = QComboBox()
         self.tessiture_combo.addItems(["", *TESSITURES])
         self.style_combo = QComboBox()
         self.style_combo.setEditable(True)
         self.style_combo.addItems(["Ma balance", *STYLES])
         self.notes_edit = QPlainTextEdit(
-            f"Aspirée depuis {source or 'la console'} ({where}) le {datetime.now().astimezone():%d/%m/%Y}."
+            tr("Aspirée depuis {source} ({where}) le {date}.").format(
+                source=source or tr("la console"),
+                where=where,
+                date=f"{datetime.now().astimezone():%d/%m/%Y}",
+            )
         )
         self.notes_edit.setFixedHeight(70)
-        form.addRow("Section :", self.section_combo)
-        form.addRow("Élément :", self.element_combo)
-        form.addRow("Variante :", self.variant_edit)
-        form.addRow("Tessiture :", self.tessiture_combo)
-        form.addRow("Style :", self.style_combo)
-        form.addRow("Notes :", self.notes_edit)
+        form.addRow(tr("Section :"), self.section_combo)
+        form.addRow(tr("Élément :"), self.element_combo)
+        form.addRow(tr("Variante :"), self.variant_edit)
+        form.addRow(tr("Tessiture :"), self.tessiture_combo)
+        form.addRow(tr("Style :"), self.style_combo)
+        form.addRow(tr("Notes :"), self.notes_edit)
         layout.addLayout(form)
 
         self.error = QLabel("")
@@ -104,9 +124,9 @@ class GrabDialog(QDialog):
 
         buttons = QHBoxLayout()
         buttons.addStretch(1)
-        cancel = QPushButton("Ne pas enregistrer")
+        cancel = QPushButton(tr("Ne pas enregistrer"))
         cancel.clicked.connect(self.reject)
-        save = QPushButton("Enregistrer dans Mes tranches")
+        save = QPushButton(tr("Enregistrer dans Mes tranches"))
         save.setDefault(True)
         save.clicked.connect(self._accept_if_valid)
         buttons.addWidget(cancel)
@@ -131,6 +151,6 @@ class GrabDialog(QDialog):
 
     def _accept_if_valid(self) -> None:
         if not self.values()["element"]:
-            self.error.setText("Indiquez au moins l'élément (ex. Caisse claire, Lead).")
+            self.error.setText(tr("Indiquez au moins l'élément (ex. Caisse claire, Lead)."))
             return
         self.accept()

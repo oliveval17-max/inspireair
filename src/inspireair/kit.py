@@ -14,6 +14,7 @@ from typing import Any
 
 import yaml
 
+from .i18n import tr
 from .model import Preset
 from .storage import load_preset
 
@@ -64,15 +65,18 @@ class KitInfo:
 
 
 FREE_KIT_NAME = "Kit libre — tous les styles de la bibliothèque"
+tr("Kit libre — tous les styles de la bibliothèque")  # repère pour lupdate
 
 
 def free_kit() -> KitInfo:
     return KitInfo(
         None,
-        FREE_KIT_NAME,
-        "Aucun élément imposé : choisissez, canal par canal, n'importe quel élément "
-        "de la bibliothèque, tous styles confondus (ex. grosse caisse Funk sec et "
-        "caisse claire Rock punchy dans le même kit).",
+        tr(FREE_KIT_NAME),
+        tr(
+            "Aucun élément imposé : choisissez, canal par canal, n'importe quel élément "
+            "de la bibliothèque, tous styles confondus (ex. grosse caisse Funk sec et "
+            "caisse claire Rock punchy dans le même kit)."
+        ),
         [],
         free=True,
     )

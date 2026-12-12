@@ -10,6 +10,7 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
+from inspireair.i18n import tr
 from inspireair.paths import personal_root
 from inspireair.storage import load_preset
 from inspireair.taxonomy import SECTION_NAMES
@@ -135,24 +136,35 @@ def format_raw_processing(preset) -> list[str]:
     """
     lines: list[str] = []
     if preset.hpf is not None:
-        lines.append(f"HPF : {'ON' if preset.hpf.on else 'OFF'} {format_freq(preset.hpf.freq)}")
+        state = tr("ON") if preset.hpf.on else tr("OFF")
+        lines.append(tr("HPF : {state} {freq}").format(state=state, freq=format_freq(preset.hpf.freq)))
     if preset.gate is not None:
         g = preset.gate
         lines.append(
-            f"GATE : {'ON' if g.on else 'OFF'} seuil {g.thr:g} dB "
-            f"plage {g.range:g} dB attaque {g.attack:g} ms "
-            f"maintien {g.hold:g} ms relâche {g.release:g} ms"
+            tr(
+                "GATE : {state} seuil {thr} dB plage {range} dB attaque {attack} ms "
+                "maintien {hold} ms relâche {release} ms"
+            ).format(
+                state=tr("ON") if g.on else tr("OFF"),
+                thr=f"{g.thr:g}", range=f"{g.range:g}", attack=f"{g.attack:g}",
+                hold=f"{g.hold:g}", release=f"{g.release:g}",
+            )
         )
     if preset.eq:
         parts = [f"{b.type} {b.freq:g} Hz {b.gain:+g} dB Q{b.q:g}" for b in preset.eq]
-        lines.append("EQ : " + "  |  ".join(parts))
+        lines.append(tr("EQ : {bands}").format(bands="  |  ".join(parts)))
     if preset.comp is not None:
         c = preset.comp
         lines.append(
-            f"COMP : {'ON' if c.on else 'OFF'} seuil {c.thr:g} dB "
-            f"ratio {format_ratio(c.ratio)} attaque {c.attack:g} ms "
-            f"maintien {c.hold:g} ms relâche {c.release:g} ms "
-            f"genou {c.knee:g} dB gain {c.mgain:+g} dB mix {c.mix:g} %"
+            tr(
+                "COMP : {state} seuil {thr} dB ratio {ratio} attaque {attack} ms "
+                "maintien {hold} ms relâche {release} ms genou {knee} dB gain {gain} dB mix {mix} %"
+            ).format(
+                state=tr("ON") if c.on else tr("OFF"),
+                thr=f"{c.thr:g}", ratio=format_ratio(c.ratio), attack=f"{c.attack:g}",
+                hold=f"{c.hold:g}", release=f"{c.release:g}", knee=f"{c.knee:g}",
+                gain=f"{c.mgain:+g}", mix=f"{c.mix:g}",
+            )
         )
     return lines
 

@@ -675,7 +675,7 @@ def test_kits_empiles_puis_refus_si_canal_retouche(setup) -> None:
     dialog.push_requested.emit()
     dialog.push_requested.emit()  # deux kits envoyés
     assert len(window.kit_history()) == 2
-    assert "encore 1 kit avant lui" in dialog.undo_button.toolTip()
+    assert "Encore 1 kit avant lui." in dialog.undo_button.toolTip()
 
     # Canal 2 retouché seul après le dernier kit : Annuler le kit refuse et explique.
     open_snare(window)
