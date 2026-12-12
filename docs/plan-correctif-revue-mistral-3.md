@@ -20,9 +20,9 @@ surtout dans la CLI et dans des cas rares.
 | A2 | GUI : si la console tombe juste **après** un envoi réussi, la relecture des noms échoue hors du filet : aucun message, la fenêtre reste sur « Envoi… ». | Mettre la relecture des noms dans le filet (son échec ne doit pas annuler le succès de l'envoi : message discret « noms non relus »). Test avec une fausse console qui tombe après l'envoi. |
 | A3 | Une valeur de type d'EQ inattendue venant de la console fait planter Aspirer/Comparer (erreur non rattrapée). | Décodage protégé : valeur hors liste → erreur claire « type d'EQ inconnu reçu de la console ». Test. |
 | A4 | Un fichier de kit (CLI) peut viser les canaux 17 **et** 18, qui sont la même tranche (retour aux) : le second envoi et sa sauvegarde écrasent le premier. | `plan_kit` refuse deux canaux qui partagent la même adresse console (comparer le préfixe OSC, pas le numéro). Test. |
-| A5 | Le mot « jauge » (banni) est encore sur la carte « Ma salle » de l'accueil. | Reformuler la carte, sans « jauge » (texte proposé au mainteneur). |
+| A5 | Le mot « jauge » (banni) est encore sur la carte « Ma salle » de l'accueil. | Reformuler la carte, sans « jauge » (texte proposé au mainteneur), puis **relancer `scripts/traductions.sh`** pour que les fichiers de langue ne gardent pas l'ancien texte. |
 
-## Lot B — Version 0.1.2 (décision du mainteneur requise)
+## Lot B — Version 0.1.2 (décision du mainteneur requise) — **le plus urgent**
 
 Le changement de licence (MIT → GPL v3) a eu lieu **sans changer le numéro
 de version** : NOTICE dit que « 0.1.1 » était sous MIT, alors que le code
@@ -32,7 +32,10 @@ technique (l'historique d'annulation parle aussi de « versions ≤ 0.1.1 »).
 - Passer à **0.1.2** (`pyproject.toml`, `__init__.py`).
 - NOTICE : « 0.1.1 et avant : MIT ; à partir de 0.1.2 : GPL v3 ».
 - Commentaire d'historique d'annulation : même seuil, sans ambiguïté.
-- Avant toute nouvelle diffusion par l'installateur.
+- **Urgence (précision de Mistral)** : `install.sh` réinstalle depuis `main`
+  (`pipx install --force`). Tant que le numéro reste 0.1.1, chaque
+  utilisateur qui relance l'installateur reçoit du code GPL sous un numéro
+  qui désigne aussi la version MIT. À faire **avant toute autre diffusion**.
 
 ## Lot C — Petites incohérences (une PR, priorité basse)
 
@@ -57,6 +60,10 @@ technique (l'historique d'annulation parle aussi de « versions ≤ 0.1.1 »).
   traduite**, donc que `INSPIREAIR_LANG=en` reste en français pour l'instant.
 - D4. Le jour où un `.qm` existera : contrôle en CI que les fichiers compilés
   sont à jour.
+- D5. Dès maintenant : contrôle en CI que les fichiers `.ts` sont **à jour
+  avec le code** (relancer `scripts/traductions.sh` et échouer si quelque
+  chose change). Ainsi, un oubli comme celui signalé pour A5 est détecté
+  automatiquement.
 
 ## Lot E — « Ma salle » : décisions à prendre ensemble AVANT le code
 
@@ -84,8 +91,16 @@ Mistral relève des trous de conception justes. À trancher avec le mainteneur
    portée, notes) avec un **numéro de version interne**, pour qu'« Affiner »
    et les futures évolutions ne demandent pas de migration.
 
-## Ordre proposé
+## Ordre proposé (révisé après les précisions de Mistral)
 
-1. **Lot A**, puis **Lot B** (après accord sur le numéro 0.1.2).
+1. **Lot B** d'abord (après accord sur le numéro 0.1.2), puis **Lot A**.
 2. **Lots C et D** ensemble, quand ça arrange.
 3. **Lot E** en séance de conception, avant le premier code de « Ma salle ».
+   Mistral propose de relire la section amendée de
+   `conception-ma-salle-stade-1.md` une fois les décisions prises.
+
+## Offres de Mistral
+
+- Tests d'échec minimaux pour A1 à A4 : Claude écrit les siens d'abord
+  (méthode habituelle), puis les compare à ceux de Mistral s'il les fournit.
+- Relecture de la conception « Ma salle » amendée (lot E).
