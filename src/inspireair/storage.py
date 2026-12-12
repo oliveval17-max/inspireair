@@ -10,6 +10,7 @@ import yaml
 from jsonschema import Draft202012Validator
 
 from .model import Preset
+from .taxonomy import from_ids, to_ids
 
 SCHEMA_PATH = Path(__file__).parent / "schema" / "inspireair-preset.schema.json"
 
@@ -28,7 +29,9 @@ def load_raw(path: str | Path) -> dict[str, Any]:
 
 def load_preset(path: str | Path, validate: bool = True) -> Preset:
     data = load_raw(path)
-    preset = Preset.from_dict(data)
+    # Fichiers en identifiants neutres (drums, snare-drum…) ou, anciens
+    # fichiers, en libellés français : les deux donnent « Batterie ».
+    preset = Preset.from_dict(from_ids(data))
     if validate:
         schema_errors(path, data)
     return preset.validated()
@@ -37,7 +40,9 @@ def load_preset(path: str | Path, validate: bool = True) -> Preset:
 def save_preset(preset: Preset, path: str | Path, fmt: str = "yaml") -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    data = {key: value for key, value in preset.to_dict().items() if value is not None}
+    # Les fichiers stockent les identifiants neutres de la taxonomie
+    # (préparation de la traduction) ; le texte libre reste tel quel.
+    data = to_ids({key: value for key, value in preset.to_dict().items() if value is not None})
     text = (
         yaml.safe_dump(data, allow_unicode=True, sort_keys=False)
         if fmt.lower().lstrip(".") in ("yaml", "yml")

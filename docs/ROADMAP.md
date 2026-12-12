@@ -138,7 +138,7 @@ de GUI.
   chaque envoi (la confirmation et les ⚠ utilisent les mêmes noms).
 - **Gel des fonctions** (12 décembre 2026, décision du mainteneur) : plus de
   nouvelles fonctions dans l'interface, pour garder son âme et sa simplicité
-  pour les débutants. On corrige et on polit d'après les retours terrain ;
+  pour les débutants — sauf « Ma salle », prévue depuis le début (voir plus bas). On corrige et on polit d'après les retours terrain ;
   toute idée nouvelle est d'abord proposée au mainteneur.
 - **Annuler à plusieurs niveaux** (seule exception acceptée, aucun bouton
   ajouté) : chaque canal garde un historique de 20 sauvegardes ; Annuler le
@@ -202,13 +202,26 @@ de GUI.
 
 ### Calendrier
 
+- **Fait le 12 décembre 2026 — identifiants neutres** : les fichiers de presets
+  stockent `instrument: drums`, `element: snare-drum`, `style: rock-punchy`…
+  (tables dans `taxonomy.py` : sections, éléments propres à chaque section,
+  variantes, tessitures, styles). Le français reste la langue d'origine du
+  code : `storage.py` convertit à l'écriture et à la lecture ; les anciens
+  fichiers en français et le texte libre (style personnel) restent valides.
+  Reste à venir : les étiquettes en/de et les fichiers `.ts` de l'interface.
 - Rien à faire aujourd'hui (cœur d'abord). La règle de discipline et les
   identifiants neutres de taxonomie entrent en jeu **dès le démarrage de la
   GUI** ; les fichiers `en`/`de` se traduiront quand l'interface sera stable.
 
 ---
 
-## Idée archivée : Jauge d'environnement acoustique (profil de salle)
+## Fonction prévue : « Ma salle », jauge d'environnement acoustique (profil de salle)
+
+> **Statut (12 décembre 2026)** : désarchivée par le mainteneur — « fonction
+> capitale pour un débutant ». C'est la **seule nouvelle fonction autorisée**
+> malgré le gel de l'interface, parce qu'elle était prévue depuis le début
+> (la carte « Ma salle » de l'accueil l'annonce). À concevoir avec le
+> mainteneur avant toute ligne de code.
 
 > Idée de l'utilisateur, novembre 2026, issue d'expériences de balance stressantes
 > dans des salles acoustiquement dégradées (hangar en tôle, réfectoire béton) :

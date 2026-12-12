@@ -1,7 +1,7 @@
-instrument: Batterie
-element: Grosse caisse
-variant: Micro unique
-style: Rock punchy
+instrument: drums
+element: kick-drum
+variant: single-mic
+style: rock-punchy
 notes: >-
   Standard grosse caisse 22" avec event, micro type bass drum (EV PL33 ou
   équivalent) placé dans l'event, pointé vers le centre de la peau battue.

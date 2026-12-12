@@ -1,7 +1,7 @@
-instrument: Divers
-element: Tranche neutre
-style: Utilitaire
-variant: RAZ
+instrument: utility
+element: neutral-strip
+style: utility
+variant: reset
 notes: >-
   Tranche d'usine : HPF, gate et compresseur désactivés, EQ 4 bandes plat,
   aucun nom de canal forcé (le bloc config est absent — le nom reste inchangé).

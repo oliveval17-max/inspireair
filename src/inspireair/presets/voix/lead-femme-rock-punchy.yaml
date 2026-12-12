@@ -1,7 +1,7 @@
-instrument: Voix
-element: Lead
-tessiture: Femme
-style: Rock punchy
+instrument: vocals
+element: lead-vocal
+tessiture: female
+style: rock-punchy
 notes: Condensateur ou dynamique de chant serrés, bouche à 3-5 cm. Compte tenu de
   la tessiture féminine (fondamentale vers 165-255 Hz), HPF un peu plus haut que
   pour une voix homme ; présence centrée vers 2-4 kHz.

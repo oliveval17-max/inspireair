@@ -7,7 +7,8 @@ inspireair/
 ├── src/inspireair/        le noyau (libre de GUI)
 │   ├── model.py           modèle de preset (dataclasses, validation, describe())
 │   ├── schema/            schéma JSON (validation des fichiers de preset)
-│   ├── taxonomy.py        sections / éléments / variantes / facettes
+│   ├── taxonomy.py        sections / éléments / variantes / facettes, et leurs
+│   │                      identifiants neutres (drums, snare-drum…) stockés dans les fichiers
 │   ├── oscmap.py          preset -> adresses OSC X-Air (ordre : gate en dernier)
 │   ├── codecs.py          grandeurs réelles <-> valeurs filaires 0..1
 │   ├── client.py          client UDP (push, grab, ping /info)
