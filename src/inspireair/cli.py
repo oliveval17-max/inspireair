@@ -127,7 +127,12 @@ def cmd_undo(args: argparse.Namespace) -> int:
         _print_items(report.items)
         return 0
     client = XAirClient(args.host, port=args.port)
-    report = services.undo_channel(client, args.channel, check=not args.assume_on)
+    if not args.assume_on:
+        services.ensure_reachable(client)  # retient aussi le nom de la console
+        warning = services.origin_warning(services.undo_origin(args.channel), client.console_name)
+        if warning:
+            print(warning, file=sys.stderr)
+    report = services.undo_channel(client, args.channel, check=False)
     print(f"Canal {args.channel} restauré depuis {report.undo_file} ({report.sent} messages).")
     if report.remaining:
         print(f"Encore {report.remaining} retour(s) possible(s) : relancez « inspireair undo ».")

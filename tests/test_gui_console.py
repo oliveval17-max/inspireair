@@ -839,3 +839,67 @@ def test_erreur_imprevue_pendant_un_geste_toujours_signalee(setup, monkeypatch) 
     window.push_current()
     assert calls["alert"] and "hors liste" in calls["alert"][-1]
     assert not window.console.busy
+
+
+def test_annuler_sur_une_autre_console_previent_meme_en_pro(setup) -> None:
+    """G1 (revue Mistral n° 4) : prévenir, sans bloquer, si la sauvegarde vient d'ailleurs."""
+    from dataclasses import replace
+
+    window, fake, calls = setup
+    window.connect_console("192.0.2.41")
+    assert fake.console_name == "XR18-Salle"
+    open_snare(window)
+    choose_channel(window, 2)
+    if window.mode != "pro":
+        window.toggle_mode()
+    window.push_current()
+    # Même adresse IP, mais une autre console (autre salle, autre box…).
+    window.console.info = replace(window.console.info, name="XR18-Autre")
+    calls["answer"] = False
+    pushed = len(fake.pushed)
+    window.undo_current()
+    assert calls["confirm"] and "XR18-Salle" in calls["confirm"][-1]
+    assert len(fake.pushed) == pushed  # refusé : rien envoyé
+    calls["answer"] = True
+    window.undo_current()
+    assert len(fake.pushed) > pushed  # accepté : restauré quand même
+
+
+def test_etat_du_controleur_modifie_dans_le_fil_de_l_interface(tmp_path) -> None:
+    """G2 (revue Mistral n° 4) : connexion et « occupé » ne changent que dans le fil
+    de l'interface ; les tâches de fond le demandent par signal."""
+    import time
+
+    from PySide6.QtCore import QCoreApplication, QThread, QThreadPool
+
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    fake = FakeXR18("192.0.2.41")
+    writes: list[tuple[str, bool]] = []
+
+    class Spy(ConsoleController):
+        def __setattr__(self, name, value):
+            if name in ("client", "info", "busy"):
+                writes.append((name, QThread.currentThread() is app.thread()))
+            super().__setattr__(name, value)
+
+    controller = Spy(client_factory=lambda host: fake, snapshot_dir=tmp_path)
+    done: list[str] = []
+    controller.task_done.connect(lambda kind, report: done.append(kind))
+
+    def wait(predicate) -> None:
+        deadline = time.monotonic() + 5
+        while not predicate() and time.monotonic() < deadline:
+            QThreadPool.globalInstance().waitForDone(20)
+            QCoreApplication.processEvents()
+
+    controller.connect_to("192.0.2.41")
+    wait(lambda: controller.is_connected and not controller.busy)
+    from inspireair.gui.library import scan_library
+
+    _, preset = scan_library()["Batterie"][0]
+    controller.push(preset, 5)
+    wait(lambda: done and not controller.busy)
+    fake.online = False
+    controller.push(preset, 6)  # console muette → déconnexion depuis la tâche de fond
+    wait(lambda: not controller.is_connected and not controller.busy)
+    assert writes and all(in_gui for _, in_gui in writes), writes

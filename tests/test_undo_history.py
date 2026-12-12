@@ -123,3 +123,34 @@ def test_tranche_neutre_efface_le_nom_et_annuler_le_rend(tmp_path: Path) -> None
     assert console.name(5) == ""  # remise à zéro : la console affichera le numéro
     services.undo_channel(console, 5, snapshot_dir=tmp_path)
     assert console.name(5) == "Bass Guitar"
+
+
+# --- G1 (revue Mistral n° 4) : de quelle console vient la sauvegarde ? ----------
+
+
+def test_la_sauvegarde_retient_le_nom_de_la_console(tmp_path: Path) -> None:
+    console = Console()
+    console.console_name = "XR18-MVM"
+    capture_snapshot(console, 3, tmp_path)
+    assert services.undo_origin(3, tmp_path) == "XR18-MVM"
+
+
+def test_sauvegarde_ancienne_sans_nom_de_console(tmp_path: Path) -> None:
+    capture_snapshot(Console(), 3, tmp_path)  # client sans nom connu
+    assert services.undo_origin(3, tmp_path) is None
+    assert services.origin_warning(None, "XR18-MVM") is None
+
+
+def test_avertir_seulement_si_les_deux_noms_sont_connus_et_differents() -> None:
+    assert services.origin_warning("XR18-MVM", "XR18-MVM") is None
+    assert services.origin_warning("XR18-MVM", None) is None
+    warning = services.origin_warning("XR18-MVM", "XR18-Salle")
+    assert "XR18-MVM" in warning and "XR18-Salle" in warning
+
+
+def test_le_client_retient_le_nom_de_la_console() -> None:
+    from inspireair.client import XAirClient
+
+    client = XAirClient("192.0.2.10", pacing=0)
+    client._query = lambda address: ["V0.04", "XR18-MVM", "XR18", "1.19"]
+    assert client.ping() and client.console_name == "XR18-MVM"

@@ -380,9 +380,12 @@ class ConsoleActionsMixin:
         if not self.btn_undo.isEnabled():
             return
         depth = self.console.undo_depth(self.selected_channel())
-        if self.mode == "novice" and not self.confirm(
+        # Sauvegarde venue d'une autre console : on prévient, même en Pro.
+        warning = self.console.undo_warning([self.selected_channel()])
+        if (self.mode == "novice" or warning) and not self.confirm(
             tr("Annuler le dernier envoi"),
-            tr("Remettre {where} tel qu'il était avant le dernier envoi ?").format(
+            (f"⚠ {warning}\n\n" if warning else "")
+            + tr("Remettre {where} tel qu'il était avant le dernier envoi ?").format(
                 where=self.channel_label()
             )
             + "\n\n"
@@ -533,9 +536,11 @@ class ConsoleActionsMixin:
             )
             return
         where = ", ".join(channel_text(channel, self.channel_names) for channel in channels)
-        if self.mode == "novice" and not self.confirm(
+        warning = self.console.undo_warning(channels)
+        if (self.mode == "novice" or warning) and not self.confirm(
             tr("Annuler le kit"),
-            (
+            (f"⚠ {warning}\n\n" if warning else "")
+            + (
                 tr("Remettre ce canal comme avant le kit ?")
                 if len(channels) == 1
                 else tr("Remettre ces {count} canaux comme avant le kit ?").format(

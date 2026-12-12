@@ -41,6 +41,7 @@ from .snapshot import (
     find_undo,
     pop_undo,
     restore_items,
+    snapshot_console,
     snapshot_group,
     undo_depth,
     undo_path,
@@ -137,7 +138,7 @@ def _save_undo(
 def connect_console(client: Any) -> ConsoleInfo:
     """Vérifie que la console répond et renvoie son identité (modèle, firmware)."""
     try:
-        return client.info()
+        info = client.info()
     except XAirError:
         raise ConsoleUnreachable(
             tr(
@@ -145,6 +146,8 @@ def connect_console(client: Any) -> ConsoleInfo:
                 "l'ordinateur et la console sont sur le même réseau."
             ).format(host=client.host)
         ) from None
+    client.console_name = info.name or None  # retenu dans les sauvegardes d'annulation
+    return info
 
 
 def read_channel_names(client: Any, channels: list[int] | None = None) -> dict[int, str]:
@@ -396,6 +399,27 @@ def undo_kit(
         pop_undo(channel_report.undo_file)
         channel_report.remaining = undo_depth(channel_report.channel, snapshot_dir)
     return report
+
+
+def undo_origin(channel: int, snapshot_dir: Path | None = None) -> str | None:
+    """Nom de la console d'où vient la prochaine sauvegarde à rejouer (None si inconnu)."""
+    path = find_undo(channel, snapshot_dir)
+    return snapshot_console(path) if path is not None else None
+
+
+def origin_warning(saved: str | None, current: str | None) -> str | None:
+    """Avertissement si la sauvegarde vient d'une AUTRE console (revue Mistral n° 4).
+
+    On ne bloque pas, et on ne compare pas l'adresse IP : une même console peut
+    en changer d'un concert à l'autre (box, réseau du lieu). Seul le nom compte,
+    et seulement s'il est connu des deux côtés.
+    """
+    if not saved or not current or saved == current:
+        return None
+    return tr(
+        "Attention : cette sauvegarde vient de la console « {saved} », "
+        "vous êtes connecté à « {current} »."
+    ).format(saved=saved, current=current)
 
 
 def kit_undoable(channels: list[int], group: str, snapshot_dir: Path | None = None) -> bool:

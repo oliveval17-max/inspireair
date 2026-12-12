@@ -82,6 +82,15 @@ def pop_undo(path: Path) -> None:
     Path(path).unlink(missing_ok=True)
 
 
+def snapshot_console(path: Path) -> str | None:
+    """Nom de la console sur laquelle cette sauvegarde a été prise (None si inconnu)."""
+    try:
+        name = load_snapshot(path).get("console")
+    except (OSError, ValueError, yaml.YAMLError):
+        return None
+    return str(name) if name else None
+
+
 def snapshot_group(path: Path) -> str | None:
     """Identifiant du kit qui a créé cette sauvegarde (None pour un envoi seul)."""
     try:
@@ -103,6 +112,7 @@ def capture_snapshot(
     payload = {
         "channel": channel,
         "host": client.host,
+        "console": getattr(client, "console_name", None),  # nom (/info), si connu
         "saved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "group": group,
         "values": values,
