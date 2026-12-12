@@ -43,7 +43,7 @@ inspireair/
 │   └── assets/branding/   icônes officielles (GUI, filigrane)
 ├── scripts/traductions.sh  met à jour les fichiers de langue (pyside6-lupdate)
 ├── docs/                  cette documentation
-└── tests/
+└── tests/               dont xr18_emulator.py : XR18 émulée en vrai OSC/UDP
 ```
 
 ### Couche services
