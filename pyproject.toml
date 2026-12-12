@@ -48,6 +48,7 @@ inspireair = [
   "presets/LICENSE.md",
   "kits/*.yaml",
   "kits/LICENSE.md",
+  "translations/*.qm",
   "assets/branding/*",
 ]
 

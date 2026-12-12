@@ -36,6 +36,7 @@ from PySide6.QtWidgets import (
 )
 
 from inspireair.gui.theme import MUTED
+from inspireair.i18n import tr
 from inspireair.kit import (
     KitInfo,
     auto_assign,
@@ -47,8 +48,6 @@ from inspireair.kit import (
 from inspireair.model import Preset
 
 WARN = "#f59e0b"
-NOTHING = "— rien (canal non touché) —"
-NEUTRAL_LABEL = "↺ Tranche neutre (remise à zéro)"
 
 
 def is_utility(preset: Preset) -> bool:
@@ -72,7 +71,7 @@ def element_choice_label(preset: Preset) -> str:
 
 
 def channel_number(channel: int) -> str:
-    return "Aux" if channel >= 17 else f"{channel:02d}"
+    return tr("Aux") if channel >= 17 else f"{channel:02d}"
 
 
 class KitDialog(QDialog):
@@ -89,7 +88,7 @@ class KitDialog(QDialog):
         parent=None,
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Kit complet")
+        self.setWindowTitle(tr("Kit complet"))
         self.setMinimumSize(760, 540)
         self.resize(860, 700)
         # « Kit libre » en premier et par défaut : InspireAir reste neutre et
@@ -105,7 +104,7 @@ class KitDialog(QDialog):
 
         layout = QVBoxLayout(self)
         top = QHBoxLayout()
-        top.addWidget(QLabel("Partir du kit :"))
+        top.addWidget(QLabel(tr("Partir du kit :")))
         self.kit_combo = QComboBox()
         for kit in self.kits:
             self.kit_combo.addItem(kit.name)
@@ -123,7 +122,7 @@ class KitDialog(QDialog):
         self.grid.setHorizontalSpacing(12)
         self.grid.setVerticalSpacing(6)
         self.grid.setColumnStretch(2, 1)
-        for column, title in enumerate(("Canal", "Sur la console", "Élément à envoyer")):
+        for column, title in enumerate((tr("Canal"), tr("Sur la console"), tr("Élément à envoyer"))):
             head = QLabel(title)
             head.setStyleSheet(f"color: {MUTED}; font-weight: 600;")
             self.grid.addWidget(head, 0, column)
@@ -146,9 +145,9 @@ class KitDialog(QDialog):
         layout.addWidget(scroll, stretch=1)
 
         tools = QHBoxLayout()
-        self.assoc_button = QPushButton("Associer d'après les noms de la console")
+        self.assoc_button = QPushButton(tr("Associer d'après les noms de la console"))
         self.assoc_button.clicked.connect(self.apply_kit)
-        self.clear_button = QPushButton("Tout mettre à « rien »")
+        self.clear_button = QPushButton(tr("Tout mettre à « rien »"))
         self.clear_button.clicked.connect(self.clear)
         tools.addWidget(self.assoc_button)
         tools.addWidget(self.clear_button)
@@ -165,14 +164,14 @@ class KitDialog(QDialog):
         layout.addWidget(self.status)
 
         buttons = QHBoxLayout()
-        self.undo_button = QPushButton("Annuler le kit")
+        self.undo_button = QPushButton(tr("Annuler le kit"))
         self.undo_button.setObjectName("MesTranches")
         self.undo_button.clicked.connect(self.undo_requested)
         buttons.addWidget(self.undo_button)
         buttons.addStretch(1)
-        close = QPushButton("Fermer")
+        close = QPushButton(tr("Fermer"))
         close.clicked.connect(self.reject)
-        self.push_button = QPushButton("Pousser le kit")
+        self.push_button = QPushButton(tr("Pousser le kit"))
         self.push_button.setDefault(True)
         self.push_button.clicked.connect(self.push_requested)
         buttons.addWidget(close)
@@ -196,9 +195,9 @@ class KitDialog(QDialog):
         for combo, _, _ in self.rows.values():
             combo.blockSignals(True)
             combo.clear()
-            combo.addItem(NOTHING, None)
+            combo.addItem(tr("— rien (canal non touché) —"), None)
             if self.neutral is not None:
-                combo.addItem(NEUTRAL_LABEL, "neutral")
+                combo.addItem(tr("↺ Tranche neutre (remise à zéro)"), "neutral")
             for index, preset in enumerate(self.menu):
                 combo.addItem(element_choice_label(preset), index)
             combo.blockSignals(False)
@@ -239,12 +238,12 @@ class KitDialog(QDialog):
         plan = expand_kit_plan(self.kit.plan)
         if not plan:
             self._set_all({})
-            self.status.setText("Kit libre : choisissez l'élément de chaque canal.")
+            self.status.setText(tr("Kit libre : choisissez l'élément de chaque canal."))
             return
         presets = [preset for _, preset in plan]
         if not self.names:
             self._set_all({channel: preset for channel, preset in plan})
-            self.status.setText("Éléments placés d'après le fichier du kit.")
+            self.status.setText(tr("Éléments placés d'après le fichier du kit."))
             return
         # Avec les noms de la console : un élément non reconnu n'est PAS placé
         # (il écraserait un élément reconnu sur « son » canal du fichier).
@@ -252,13 +251,11 @@ class KitDialog(QDialog):
         pairs = list(zip(channels, presets, strict=True))
         self._set_all({ch: p for ch, p in pairs if ch in self.rows})
         missing = [element_label(p) for ch, p in pairs if ch not in self.rows]
-        text = "Éléments placés d'après les noms de la console : vérifiez chaque ligne."
+        text = tr("Éléments placés d'après les noms de la console : vérifiez chaque ligne.")
         if missing:
-            text += (
-                "\nNon placés (aucun nom ne correspond) : "
-                + ", ".join(missing)
-                + " — choisissez leur canal à la main."
-            )
+            text += "\n" + tr(
+                "Non placés (aucun nom ne correspond) : {elements} — choisissez leur canal à la main."
+            ).format(elements=", ".join(missing))
         self.status.setText(text)
 
     def choose(self, channel: int, preset: Preset | None) -> None:
@@ -271,7 +268,7 @@ class KitDialog(QDialog):
         self.names = dict(names)
         for channel, (_, _, label) in self.rows.items():
             name = self.names.get(channel, "")
-            label.setText(name or ("(sans nom)" if self.names else "—"))
+            label.setText(name or (tr("(sans nom)") if self.names else "—"))
             label.setStyleSheet("" if name else f"color: {MUTED};")
         self.refresh()
 
@@ -304,20 +301,23 @@ class KitDialog(QDialog):
         for channel, (_, state, _) in self.rows.items():
             preset = self.element_on(channel)
             if channel in suspicious:
-                state.setText("⚠ nom différent")
+                state.setText("⚠ " + tr("nom différent"))
                 state.setStyleSheet(f"color: {WARN};")
                 state.setToolTip(
-                    f"Ce canal s'appelle « {self.names.get(channel, '')} » sur la console : "
-                    f"est-ce bien {element_label(preset)} ?"
+                    tr("Ce canal s'appelle « {name} » sur la console : est-ce bien {element} ?").format(
+                        name=self.names.get(channel, ""), element=element_label(preset)
+                    )
                 )
             elif preset is None:
-                state.setText("non touché")
+                state.setText(tr("non touché"))
                 state.setStyleSheet(f"color: {MUTED};")
-                state.setToolTip("Ce canal ne recevra rien : ses réglages actuels restent.")
+                state.setToolTip(tr("Ce canal ne recevra rien : ses réglages actuels restent."))
             elif is_utility(preset):
-                state.setText("remise à zéro")
+                state.setText(tr("remise à zéro"))
                 state.setStyleSheet(f"color: {MUTED};")
-                state.setToolTip("EQ plat, HPF, gate et compresseur coupés ; nom de la tranche effacé.")
+                state.setToolTip(
+                    tr("EQ plat, HPF, gate et compresseur coupés ; nom de la tranche effacé.")
+                )
             else:
                 state.setText("")
                 state.setToolTip("")
@@ -327,18 +327,28 @@ class KitDialog(QDialog):
         if self._busy:
             # Retour terrain : pendant un envoi (10-15 s pour 17 canaux), la
             # fenêtre affichait « Connectez d'abord la console » — trompeur.
-            hint = "Envoi en cours vers la console… patientez."
+            hint = tr("Envoi en cours vers la console… patientez.")
         elif not self._can_push:
-            hint = "Connectez d'abord la console pour pouvoir envoyer."
+            hint = tr("Connectez d'abord la console pour pouvoir envoyer.")
         elif count == 0:
-            hint = "Choisissez au moins un élément à envoyer."
+            hint = tr("Choisissez au moins un élément à envoyer.")
         else:
-            sent = f"{count} canal" if count == 1 else f"{count} canaux"
-            kept = f"{untouched} non touché" + ("s" if untouched > 1 else "")
-            hint = f"{sent} à envoyer, {kept}."
+            sent = (
+                tr("1 canal à envoyer")
+                if count == 1
+                else tr("{count} canaux à envoyer").format(count=count)
+            )
+            kept = (
+                tr("1 non touché")
+                if untouched == 1
+                else tr("{count} non touchés").format(count=untouched)
+            )
+            hint = f"{sent}, {kept}."
             if suspicious:
                 n = len(suspicious)
-                hint += f"  ⚠ {n} nom{'s' if n > 1 else ''} à vérifier."
+                hint += "  ⚠ " + (
+                    tr("1 nom à vérifier.") if n == 1 else tr("{count} noms à vérifier.").format(count=n)
+                )
         self.hint.setText(hint)
         self.push_button.setToolTip(hint)
 
@@ -349,12 +359,15 @@ class KitDialog(QDialog):
         self._busy = busy
         self.undo_button.setEnabled(ready and can_undo)
         if can_undo:
-            more = "" if kits <= 1 else f" — encore {kits - 1} kit{'s' if kits > 2 else ''} avant lui."
-            tip = "Remet tous les canaux du dernier kit comme avant son envoi" + (more or ".")
+            tip = tr("Remet tous les canaux du dernier kit comme avant son envoi.")
+            if kits == 2:
+                tip += " " + tr("Encore 1 kit avant lui.")
+            elif kits > 2:
+                tip += " " + tr("Encore {count} kits avant lui.").format(count=kits - 1)
         elif kits:
-            tip = "Un canal du dernier kit a été retouché seul : annulez-le d'abord."
+            tip = tr("Un canal du dernier kit a été retouché seul : annulez-le d'abord.")
         else:
-            tip = "Aucun kit envoyé pour l'instant : rien à annuler."
+            tip = tr("Aucun kit envoyé pour l'instant : rien à annuler.")
         self.undo_button.setToolTip(tip)
         self.assoc_button.setEnabled(bool(self.names))
         self.refresh()

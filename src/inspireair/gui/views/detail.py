@@ -31,6 +31,7 @@ from inspireair.gui.widgets import (
     WatermarkPage,
     clear_layout,
 )
+from inspireair.i18n import tr
 
 
 class DetailViewMixin:
@@ -56,7 +57,11 @@ class DetailViewMixin:
             # partial et pas lambda s=section : le signal clicked transmet un
             # booléen positionnel qui écraserait la valeur par défaut de la
             # lambda (bug constaté : le crumb section restait muet).
-            [("Accueil", self._go_home), (section, partial(self.open_section, section)), (title, None)]
+            [
+                (tr("Accueil"), self._go_home),
+                (section, partial(self.open_section, section)),
+                (title, None),
+            ]
         )
         clear_layout(self.detail_layout)
 
@@ -80,48 +85,63 @@ class DetailViewMixin:
         # Courbes pédagogiques (milestone 1.3, acté) — visibles dans les deux
         # modes : ce sont des visualisations de données, pas des explications.
         if preset.eq or (preset.hpf is not None and preset.hpf.on):
-            self.detail_layout.addWidget(QLabel("Courbe d'égalisation :"))
+            self.detail_layout.addWidget(QLabel(tr("Courbe d'égalisation :")))
             self.detail_layout.addWidget(EqCurveWidget(preset, width=420, height=140, big=True))
         if preset.comp is not None and preset.comp.on:
-            self.detail_layout.addWidget(QLabel("Courbe de transfert du compresseur :"))
+            self.detail_layout.addWidget(QLabel(tr("Courbe de transfert du compresseur :")))
             self.detail_layout.addWidget(TransferCurveWidget(comp_curve_points(preset.comp), AZUR_LIGHT))
         if preset.gate is not None and preset.gate.on:
-            self.detail_layout.addWidget(QLabel("Couloir du gate (fermé = entrée − plage) :"))
+            self.detail_layout.addWidget(QLabel(tr("Couloir du gate (fermé = entrée − plage) :")))
             self.detail_layout.addWidget(TransferCurveWidget(gate_curve_points(preset.gate), "#a78bfa"))
 
         if self.mode == "pro":
             # Données brutes, mêmes valeurs que le YAML, sans explications.
-            self.detail_layout.addWidget(QLabel("Valeurs de réglage :"))
+            self.detail_layout.addWidget(QLabel(tr("Valeurs de réglage :")))
             raw = QLabel("\n".join(format_raw_processing(preset)))
             raw.setWordWrap(True)
             raw.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
             raw.setStyleSheet(f"font-family: monospace; color: {TEXT}; font-size: 13px;")
             self.detail_layout.addWidget(raw)
         else:
-            self.detail_layout.addWidget(QLabel("Traitement de la tranche :"))
-            lines = [f"• HPF : {'ON, ' + format_freq(preset.hpf.freq) if preset.hpf and preset.hpf.on else 'OFF'}"]
+            self.detail_layout.addWidget(QLabel(tr("Traitement de la tranche :")))
+            hpf_on = preset.hpf and preset.hpf.on
+            lines = [
+                tr("• HPF : ON, {freq}").format(freq=format_freq(preset.hpf.freq))
+                if hpf_on
+                else tr("• HPF : OFF")
+            ]
             if preset.gate is not None:
-                lines.append(f"• Gate : {'ON, seuil ' + str(preset.gate.thr) + ' dB' if preset.gate.on else 'OFF'}")
+                lines.append(
+                    tr("• Gate : ON, seuil {thr} dB").format(thr=preset.gate.thr)
+                    if preset.gate.on
+                    else tr("• Gate : OFF")
+                )
             if preset.eq:
                 bands = []
                 for band in preset.eq:
                     sign = "+" if band.gain >= 0 else "−"
                     bands.append(f"{band.type} {format_freq(band.freq)} {sign}{abs(band.gain):g} dB (Q {band.q:g})")
-                lines.append("• EQ : " + "  |  ".join(bands))
+                lines.append(tr("• EQ : {bands}").format(bands="  |  ".join(bands)))
             if preset.comp is not None:
-                lines.append(f"• Compresseur : {'ON, seuil ' + str(preset.comp.thr) + ' dB, ratio ' + format_ratio(preset.comp.ratio) if preset.comp.on else 'OFF'}")
+                lines.append(
+                    tr("• Compresseur : ON, seuil {thr} dB, ratio {ratio}").format(
+                        thr=preset.comp.thr, ratio=format_ratio(preset.comp.ratio)
+                    )
+                    if preset.comp.on
+                    else tr("• Compresseur : OFF")
+                )
             for line in lines:
                 label = QLabel(line)
                 label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
                 self.detail_layout.addWidget(label)
 
             if preset.notes:
-                self.detail_layout.addWidget(QLabel("Notes de prise de son :"))
+                self.detail_layout.addWidget(QLabel(tr("Notes de prise de son :")))
                 notes = QLabel(preset.notes)
                 notes.setWordWrap(True)
                 self.detail_layout.addWidget(notes)
 
-        self.detail_layout.addWidget(QLabel("Fichier : " + display_path(path)))
+        self.detail_layout.addWidget(QLabel(tr("Fichier : {path}").format(path=display_path(path))))
         path_label = self.detail_layout.itemAt(self.detail_layout.count() - 1).widget()
         path_label.setStyleSheet(f"color: {MUTED}; font-size: 12px;")
 

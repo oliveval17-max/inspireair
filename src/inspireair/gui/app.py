@@ -29,6 +29,7 @@ from inspireair.gui.widgets import (
     WatermarkPage,
 )
 from inspireair.gui.window import InspireAirWindow
+from inspireair.i18n import install_translation
 
 __all__ = [
     "DARK_QSS",
@@ -42,11 +43,11 @@ __all__ = [
 ]
 
 
-def install_qt_french(app: QApplication) -> bool:
-    """Textes standard de Qt en français (OK, Afficher les détails…)."""
+def install_qt_french(app: QApplication, lang: str = "fr") -> bool:
+    """Textes standard de Qt dans la langue de l'interface (OK, Afficher les détails…)."""
     translator = QTranslator(app)
     folder = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
-    if translator.load("qtbase_fr", folder):
+    if translator.load(f"qtbase_{lang}", folder):
         app.installTranslator(translator)
         return True
     return False
@@ -57,7 +58,8 @@ def main(argv: list[str] | None = None) -> int:
     app.setApplicationName("InspireAir")
     # Relie la fenêtre à son entrée de menu (icône correcte dans le dock, Wayland).
     app.setDesktopFileName("inspireair")
-    install_qt_french(app)
+    # Langue du système (ou INSPIREAIR_LANG=en) ; français tant qu'elle n'est pas traduite.
+    install_qt_french(app, install_translation(app))
     if ICON_PATH.exists():
         app.setWindowIcon(QIcon(str(ICON_PATH)))
     app.setStyleSheet(DARK_QSS)

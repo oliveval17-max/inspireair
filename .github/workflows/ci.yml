@@ -46,7 +46,7 @@ jobs:
           QT_QPA_PLATFORM: offscreen
           # Échoue si Qt ne se charge pas, au lieu de sauter les tests en silence.
           INSPIREAIR_REQUIRE_GUI: "1"
-        run: pytest -q -rs tests/test_gui.py tests/test_gui_console.py
+        run: pytest -q -rs tests/test_gui.py tests/test_gui_console.py tests/test_i18n.py
 
   package:
     name: package (pip install hors dépôt)

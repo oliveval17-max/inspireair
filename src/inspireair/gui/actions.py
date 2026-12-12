@@ -37,29 +37,39 @@ from inspireair.gui.console import ConsoleController
 from inspireair.gui.grab_dialog import GrabDialog
 from inspireair.gui.kit_dialog import KitDialog, element_label
 from inspireair.gui.library import personal_preset_path
+from inspireair.i18n import tr
 from inspireair.kit import list_kits
 from inspireair.model import BLOCKS, Preset
 from inspireair.snapshot import UNDO_DEPTH
 from inspireair.storage import save_preset
 
-BLOCK_LABELS = {"config": "Nom/couleur", "hpf": "HPF", "eq": "EQ", "comp": "Comp", "gate": "Gate"}
 LED_ON, LED_OFF, LED_WAIT = "#22c55e", "#ef4444", "#f59e0b"
 COMPARE_SHOWN = 8  # écarts affichés d'emblée ; la liste complète est dans les détails
 
-CHANNELS: list[tuple[str, int]] = [(f"Canal {n}", n) for n in range(1, 17)] + [
-    ("Aux G/D (17-18)", 17)
-]
+# Canaux de la XR18 : 1 à 16, puis le retour aux stéréo (17-18) sous 17.
+CHANNELS: list[tuple[str, int]] = [(f"{n:02d}", n) for n in range(1, 17)] + [("Aux", 17)]
+
+
+def block_label(block: str) -> str:
+    """Nom affiché d'un bloc de réglages (cases du mode Pro)."""
+    return {
+        "config": tr("Nom/couleur"),
+        "hpf": tr("HPF"),
+        "eq": tr("EQ"),
+        "comp": tr("Comp"),
+        "gate": tr("Gate"),
+    }.get(block, block)
 
 
 def remaining_text(depth: int, kit: bool = False) -> str:
     """Ce qu'il reste à annuler, pour la confirmation (« 3 retours possibles… »)."""
     if kit:
         if depth <= 1:
-            return "C'est le dernier kit annulable."
-        return f"{depth} kits annulables à la suite, celui-ci compris."
+            return tr("C'est le dernier kit annulable.")
+        return tr("{count} kits annulables à la suite, celui-ci compris.").format(count=depth)
     if depth <= 1:
-        return "C'est le dernier retour possible : le canal retrouvera le plus ancien état connu."
-    return f"{depth} retours possibles sur ce canal, celui-ci compris."
+        return tr("C'est le dernier retour possible : le canal retrouvera le plus ancien état connu.")
+    return tr("{count} retours possibles sur ce canal, celui-ci compris.").format(count=depth)
 
 
 def kit_duration(plan: list[tuple[int, Preset]]) -> int:
@@ -75,25 +85,29 @@ def kit_duration(plan: list[tuple[int, Preset]]) -> int:
 def undo_hint(where: str, depth: int) -> str:
     """Infobulle d'Annuler : combien de retours restent sur ce canal."""
     if depth == 0:
-        return f"Rien à annuler sur {where}."
-    more = (
-        "c'est le dernier retour possible."
-        if depth == 1
-        else f"encore {depth} retours possibles (clics successifs)."
-    )
-    return f"Remet {where} comme avant le dernier envoi (Ctrl+Z) — {more}"
+        return tr("Rien à annuler sur {where}.").format(where=where)
+    if depth == 1:
+        return tr(
+            "Remet {where} comme avant le dernier envoi (Ctrl+Z) — c'est le dernier retour possible."
+        ).format(where=where)
+    return tr(
+        "Remet {where} comme avant le dernier envoi (Ctrl+Z) — encore {count} retours possibles "
+        "(clics successifs)."
+    ).format(where=where, count=depth)
 
 
 def canaux(count: int) -> str:
-    return f"{count} canal" if count == 1 else f"{count} canaux"
+    return tr("1 canal") if count == 1 else tr("{count} canaux").format(count=count)
 
 
 def channel_text(channel: int, names: dict[int, str]) -> str:
     """Libellé d'un canal : « 12 · Lead Guitar » si son nom est connu, sinon « Canal 12 »."""
     name = names.get(channel, "")
     if channel >= 17:
-        return f"Aux G/D · {name}" if name else "Aux G/D (17-18)"
-    return f"{channel:02d} · {name}" if name else f"Canal {channel}"
+        return tr("Aux G/D · {name}").format(name=name) if name else tr("Aux G/D (17-18)")
+    if name:
+        return f"{channel:02d} · {name}"
+    return tr("Canal {number}").format(number=channel)
 
 
 class ConsoleActionsMixin:
@@ -122,12 +136,12 @@ class ConsoleActionsMixin:
         self.channel_names: dict[int, str] = {}
         self.channel_combo = QComboBox()
         self.channel_combo.setObjectName("ChannelCombo")
-        for label, channel in CHANNELS:
-            self.channel_combo.addItem(label, channel)
+        for _, channel in CHANNELS:
+            self.channel_combo.addItem(channel_text(channel, {}), channel)
         saved = int(self._settings.value("console/canal", 1) or 1)
         index = next((i for i, (_, ch) in enumerate(CHANNELS) if ch == saved), 0)
         self.channel_combo.setCurrentIndex(index)
-        self.channel_combo.setToolTip("Canal de la console qui recevra le preset.")
+        self.channel_combo.setToolTip(tr("Canal de la console qui recevra le preset."))
         self.channel_combo.currentIndexChanged.connect(self._channel_changed)
         return self.channel_combo
 
@@ -135,8 +149,8 @@ class ConsoleActionsMixin:
         """Aspirer / Comparer : boutons normaux (les gros sont réservés à Pousser/Annuler)."""
         row = QHBoxLayout()
         row.setSpacing(6)
-        self.btn_grab = QPushButton("Aspirer…")
-        self.btn_compare = QPushButton("Comparer")
+        self.btn_grab = QPushButton(tr("Aspirer…"))
+        self.btn_compare = QPushButton(tr("Comparer"))
         for button in (self.btn_grab, self.btn_compare):
             button.setObjectName("MesTranches")
             button.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -146,11 +160,13 @@ class ConsoleActionsMixin:
 
     def _build_console_status(self, bar) -> None:
         self.status_led = QLabel("●")
-        self.status_console = QLabel("Console : non connectée")
-        self.console_button = QPushButton("Console…")
+        self.status_console = QLabel(tr("Console : non connectée"))
+        self.console_button = QPushButton(tr("Console…"))
         self.console_button.setObjectName("ModeButton")
         self.console_button.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.console_button.setToolTip("Rechercher la console sur le réseau ou saisir son adresse IP.")
+        self.console_button.setToolTip(
+            tr("Rechercher la console sur le réseau ou saisir son adresse IP.")
+        )
         self.console_button.clicked.connect(self.open_connect_dialog)
         # Widgets permanents : un message temporaire (« 36 réglages envoyés… »)
         # ne doit jamais masquer le voyant ni le bouton Console.
@@ -192,14 +208,16 @@ class ConsoleActionsMixin:
 
     def connect_console(self, host: str) -> None:
         self._set_led(LED_WAIT)
-        self.status_console.setText(f"Connexion à {host}…")
+        self.status_console.setText(tr("Connexion à {host}…").format(host=host))
         self.console.connect_to(host)
 
     def _on_connected(self, info: ConsoleInfo) -> None:
         self._settings.setValue("console/hote", info.host)
         self._set_led(LED_ON)
         self.status_console.setText(info.label())
-        self.status_console.setToolTip(f"Console connectée : {info.name or info.host}")
+        self.status_console.setToolTip(
+            tr("Console connectée : {name}").format(name=info.name or info.host)
+        )
         self.refresh_actions()
 
     def _on_names_loaded(self, names: dict[int, str]) -> None:
@@ -210,7 +228,7 @@ class ConsoleActionsMixin:
         if getattr(self, "kit_dialog", None) is not None:
             self.kit_dialog.update_names(self.channel_names)
         if len(names) > 1:  # relecture complète (connexion ou bouton ↻)
-            self.statusBar().showMessage("Noms des tranches à jour.", 4000)
+            self.statusBar().showMessage(tr("Noms des tranches à jour."), 4000)
         for index in range(self.channel_combo.count()):
             channel = int(self.channel_combo.itemData(index))
             self.channel_combo.setItemText(index, channel_text(channel, self.channel_names))
@@ -223,9 +241,9 @@ class ConsoleActionsMixin:
             channel = int(self.channel_combo.itemData(index))
             self.channel_combo.setItemText(index, channel_text(channel, {}))
         self._set_led(LED_OFF)
-        self.status_console.setText("Console : non connectée")
+        self.status_console.setText(tr("Console : non connectée"))
         self.status_console.setToolTip(reason)
-        if reason and reason != "Déconnecté.":
+        if reason and reason != tr("Déconnecté."):
             self.statusBar().showMessage(reason, 10000)
         self.refresh_actions()
 
@@ -258,28 +276,36 @@ class ConsoleActionsMixin:
         self.btn_compare.setEnabled(ready and has_preset)
         self.btn_refresh.setEnabled(ready)
         self.btn_refresh.setToolTip(
-            "Relire les noms des tranches sur la console (après un renommage "
-            "dans X-Air Edit, par exemple)."
+            tr(
+                "Relire les noms des tranches sur la console (après un renommage "
+                "dans X-Air Edit, par exemple)."
+            )
             if console.is_connected
-            else "Connectez d'abord la console (bouton « Console… » en bas)."
+            else tr("Connectez d'abord la console (bouton « Console… » en bas).")
         )
         if not console.is_connected:
-            hint = "Connectez d'abord la console (bouton « Console… » en bas)."
+            hint = tr("Connectez d'abord la console (bouton « Console… » en bas).")
             for button in (self.btn_push, self.btn_undo, self.btn_grab, self.btn_compare):
                 button.setToolTip(hint)
         else:
             self.btn_grab.setToolTip(
-                f"Lit le réglage de {self.channel_label()} et le range dans « Mes tranches »."
+                tr("Lit le réglage de {where} et le range dans « Mes tranches ».").format(
+                    where=self.channel_label()
+                )
             )
             self.btn_compare.setToolTip(
-                f"Montre ce qui diffère entre le preset affiché et {self.channel_label()}."
+                tr("Montre ce qui diffère entre le preset affiché et {where}.").format(
+                    where=self.channel_label()
+                )
                 if has_preset
-                else "Ouvrez un preset pour le comparer à la console."
+                else tr("Ouvrez un preset pour le comparer à la console.")
             )
             self.btn_push.setToolTip(
-                f"Envoie le preset affiché sur {self.channel_label()} (Ctrl+Entrée)."
+                tr("Envoie le preset affiché sur {where} (Ctrl+Entrée).").format(
+                    where=self.channel_label()
+                )
                 if has_preset
-                else "Ouvrez un preset pour pouvoir le pousser."
+                else tr("Ouvrez un preset pour pouvoir le pousser.")
             )
             self.btn_undo.setToolTip(
                 undo_hint(self.channel_label(), console.undo_depth(self.selected_channel()))
@@ -295,12 +321,12 @@ class ConsoleActionsMixin:
         row_widget = QWidget()
         row = QHBoxLayout(row_widget)
         row.setContentsMargins(0, 0, 0, 0)
-        row.addWidget(QLabel("Blocs à envoyer :"))
+        row.addWidget(QLabel(tr("Blocs à envoyer :")))
         self.block_checks: dict[str, QCheckBox] = {}
         for block in BLOCKS:
             if block not in preset.blocks():
                 continue
-            check = QCheckBox(BLOCK_LABELS[block])
+            check = QCheckBox(block_label(block))
             check.setChecked(True)
             self.block_checks[block] = check
             row.addWidget(check)
@@ -322,28 +348,32 @@ class ConsoleActionsMixin:
         channel = self.selected_channel()
         blocks = self.selected_blocks()
         if blocks is not None and not blocks:
-            self.alert("Rien à envoyer", "Cochez au moins un bloc à envoyer.")
+            self.alert(tr("Rien à envoyer"), tr("Cochez au moins un bloc à envoyer."))
             return
         try:
             plan = services.plan_push(preset, channel, blocks)
         except services.ServiceError as exc:
-            self.alert("Envoi impossible", str(exc))
+            self.alert(tr("Envoi impossible"), str(exc))
             return
         if self.mode == "novice":
             text = (
-                f"Pousser « {title} » sur {self.channel_label()} ?\n\n"
-                "L'état actuel du canal sera d'abord sauvegardé : le bouton "
-                "« Annuler » permettra d'y revenir.\n"
-                "Le gain d'entrée et le fader ne sont jamais modifiés."
+                tr(
+                    "Pousser « {title} » sur {where} ?\n\n"
+                    "L'état actuel du canal sera d'abord sauvegardé : le bouton "
+                    "« Annuler » permettra d'y revenir.\n"
+                    "Le gain d'entrée et le fader ne sont jamais modifiés."
+                ).format(title=title, where=self.channel_label())
             )
             if plan.skipped:
                 text += (
-                    f"\n\nCette tranche n'a pas de {', '.join(plan.skipped)} : "
-                    "ces réglages seront ignorés."
+                    "\n\n"
+                    + tr("Cette tranche n'a pas de {blocks} : ces réglages seront ignorés.").format(
+                        blocks=", ".join(plan.skipped)
+                    )
                 )
-            if not self.confirm("Pousser le preset", text, "Pousser"):
+            if not self.confirm(tr("Pousser le preset"), text, tr("Pousser")):
                 return
-        self.statusBar().showMessage(f"Envoi vers {self.channel_label()}…")
+        self.statusBar().showMessage(tr("Envoi vers {where}…").format(where=self.channel_label()))
         self.console.push(preset, channel, blocks)
 
     def undo_current(self) -> None:
@@ -351,19 +381,24 @@ class ConsoleActionsMixin:
             return
         depth = self.console.undo_depth(self.selected_channel())
         if self.mode == "novice" and not self.confirm(
-            "Annuler le dernier envoi",
-            f"Remettre {self.channel_label()} tel qu'il était avant le dernier envoi ?\n\n"
+            tr("Annuler le dernier envoi"),
+            tr("Remettre {where} tel qu'il était avant le dernier envoi ?").format(
+                where=self.channel_label()
+            )
+            + "\n\n"
             + remaining_text(depth),
-            "Restaurer",
+            tr("Restaurer"),
         ):
             return
-        self.statusBar().showMessage(f"Restauration de {self.channel_label()}…")
+        self.statusBar().showMessage(
+            tr("Restauration de {where}…").format(where=self.channel_label())
+        )
         self.console.undo(self.selected_channel())
 
     def refresh_channel_names(self) -> None:
         if not self.btn_refresh.isEnabled():
             return
-        self.statusBar().showMessage("Lecture des noms des tranches…")
+        self.statusBar().showMessage(tr("Lecture des noms des tranches…"))
         self.console.refresh_names()
 
     # --- Kit complet -----------------------------------------------------------
@@ -398,7 +433,7 @@ class ConsoleActionsMixin:
     def open_kit_dialog(self, section: str | None = None) -> None:
         kits = list_kits(section=section)
         if not kits:
-            self.alert("Kit complet", "Aucun kit disponible pour cette section.")
+            self.alert(tr("Kit complet"), tr("Aucun kit disponible pour cette section."))
             return
         sections = {s for kit in kits for s in kit.sections}
         elements = [p for s in sorted(sections) for _, p in self.library.get(s, [])]
@@ -445,7 +480,7 @@ class ConsoleActionsMixin:
         try:
             services.plan_kit(plan)
         except services.ServiceError as exc:
-            self.alert("Envoi impossible", str(exc))
+            self.alert(tr("Envoi impossible"), str(exc))
             return
         mismatches = dialog.mismatches()
         if self.mode == "novice" or mismatches:
@@ -456,22 +491,30 @@ class ConsoleActionsMixin:
             )
             untouched = len(dialog.rows) - len(plan)
             text = (
-                f"Pousser le kit « {dialog.kit.name} » sur {canaux(len(plan))} ?\n\n{lines}\n\n"
-                f"Les {untouched} autres canaux ne sont pas touchés.\n"
-                "L'état actuel de ces canaux sera d'abord sauvegardé : « Annuler le kit » "
-                "permettra d'y revenir. Le gain d'entrée et les faders ne sont jamais modifiés."
+                tr("Pousser le kit « {kit} » sur {channels} ?").format(
+                    kit=dialog.kit.name, channels=canaux(len(plan))
+                )
+                + f"\n\n{lines}\n\n"
+                + tr("Les {count} autres canaux ne sont pas touchés.").format(count=untouched)
+                + "\n"
+                + tr(
+                    "L'état actuel de ces canaux sera d'abord sauvegardé : « Annuler le kit » "
+                    "permettra d'y revenir. Le gain d'entrée et les faders ne sont jamais modifiés."
+                )
             )
             if mismatches:
-                text += "\n\n⚠ Nom différent sur la console :\n" + "\n".join(
+                text += "\n\n⚠ " + tr("Nom différent sur la console :") + "\n" + "\n".join(
                     f"• {element_label(preset)} → « {names.get(channel, '')} »"
                     for preset, channel in mismatches
                 )
             # En Pro, la confirmation n'apparaît qu'en cas de nom suspect.
-            if not self.confirm("Pousser le kit", text, "Pousser le kit"):
+            if not self.confirm(tr("Pousser le kit"), text, tr("Pousser le kit")):
                 return
         seconds = kit_duration(plan)
         dialog.show_status(
-            f"Envoi du kit en cours sur {canaux(len(plan))}… environ {seconds} secondes, patientez."
+            tr("Envoi du kit en cours sur {channels}… environ {seconds} secondes, patientez.").format(
+                channels=canaux(len(plan)), seconds=seconds
+            )
         )
         self.console.push_kit(plan)
 
@@ -482,23 +525,33 @@ class ConsoleActionsMixin:
         channels = list(kit["channels"])
         if not self.console.can_undo_kit(channels, kit.get("group")):
             self.alert(
-                "Annuler le kit",
-                "Un canal de ce kit a été modifié seul après le kit : annulez d'abord ce "
-                "canal avec « Annuler » (panneau de gauche), puis réessayez.",
+                tr("Annuler le kit"),
+                tr(
+                    "Un canal de ce kit a été modifié seul après le kit : annulez d'abord ce "
+                    "canal avec « Annuler » (panneau de gauche), puis réessayez."
+                ),
             )
             return
         where = ", ".join(channel_text(channel, self.channel_names) for channel in channels)
         if self.mode == "novice" and not self.confirm(
-            "Annuler le kit",
-            f"Remettre {'ce' if len(channels) == 1 else 'ces'} {canaux(len(channels))} "
-            f"comme avant le kit ?\n\n{where}\n\n"
+            tr("Annuler le kit"),
+            (
+                tr("Remettre ce canal comme avant le kit ?")
+                if len(channels) == 1
+                else tr("Remettre ces {count} canaux comme avant le kit ?").format(
+                    count=len(channels)
+                )
+            )
+            + f"\n\n{where}\n\n"
             + remaining_text(len(self.kit_history()), kit=True),
-            "Restaurer",
+            tr("Restaurer"),
         ):
             return
         if self.kit_dialog is not None:
             self.kit_dialog.show_status(
-                f"Restauration du kit en cours sur {canaux(len(channels))}… patientez."
+                tr("Restauration du kit en cours sur {channels}… patientez.").format(
+                    channels=canaux(len(channels))
+                )
             )
         self.console.undo_kit(channels, kit.get("group"))
 
@@ -507,7 +560,7 @@ class ConsoleActionsMixin:
         if not self.btn_grab.isEnabled():
             return
         self._grab_channel = self.selected_channel()
-        self.statusBar().showMessage(f"Lecture de {self.channel_label()}…")
+        self.statusBar().showMessage(tr("Lecture de {where}…").format(where=self.channel_label()))
         self.console.grab(self._grab_channel)
 
     def compare_current(self) -> None:
@@ -515,7 +568,7 @@ class ConsoleActionsMixin:
         if current is None or not self.btn_compare.isEnabled():
             return
         self._compare_title = current[1]
-        self.statusBar().showMessage(f"Lecture de {self.channel_label()}…")
+        self.statusBar().showMessage(tr("Lecture de {where}…").format(where=self.channel_label()))
         self.console.compare(current[0], self.selected_channel(), self.selected_blocks())
 
     def ask_grab_details(self, captured: Preset, where: str) -> dict | None:
@@ -540,14 +593,21 @@ class ConsoleActionsMixin:
         preset = replace(captured, **details)
         path = personal_preset_path(preset)
         if path.exists() and not self.confirm(
-            "Remplacer la tranche ?",
-            f"« Mes tranches » contient déjà {path.name}.\nLa remplacer par ce nouveau réglage ?",
-            "Remplacer",
+            tr("Remplacer la tranche ?"),
+            tr(
+                "« Mes tranches » contient déjà {file}.\nLa remplacer par ce nouveau réglage ?"
+            ).format(file=path.name),
+            tr("Remplacer"),
         ):
             return
         save_preset(preset, path)
         self.open_personal()
-        self.statusBar().showMessage(f"{where} aspirée → Mes tranches › {preset.element}", 15000)
+        self.statusBar().showMessage(
+            tr("{where} aspirée → Mes tranches › {element}").format(
+                where=where, element=preset.element
+            ),
+            15000,
+        )
 
     def _show_comparison(self, report) -> None:
         where = channel_text(report.channel, self.channel_names)
@@ -555,21 +615,32 @@ class ConsoleActionsMixin:
         title = getattr(self, "_compare_title", "le preset")
         if report.identical:
             self.inform(
-                "Comparer",
-                f"✓ {where} correspond au preset « {title} »\n"
-                "(à un demi-cran de console près).",
+                tr("Comparer"),
+                "✓ "
+                + tr("{where} correspond au preset « {title} »\n(à un demi-cran de console près).").format(
+                    where=where, title=title
+                ),
             )
             return
         sentences = [f"• {d.sentence()}" for d in report.differences]
         count = len(sentences)
-        text = f"{count} écart{'s' if count > 1 else ''} entre « {title} » et {where} :\n\n"
+        head = (
+            tr("1 écart entre « {title} » et {where} :")
+            if count == 1
+            else tr("{count} écarts entre « {title} » et {where} :")
+        )
+        text = head.format(count=count, title=title, where=where) + "\n\n"
         text += "\n".join(sentences[:COMPARE_SHOWN])
         details = ""
         if count > COMPARE_SHOWN:
             rest = count - COMPARE_SHOWN
-            text += f"\n… et {rest} autre{'s' if rest > 1 else ''} (voir les détails)."
+            text += "\n" + (
+                tr("… et 1 autre (voir les détails).")
+                if rest == 1
+                else tr("… et {count} autres (voir les détails).").format(count=rest)
+            )
             details = "\n".join(sentences)
-        self.inform("Comparer", text, details)
+        self.inform(tr("Comparer"), text, details)
 
     def _on_task_done(self, kind: str, report) -> None:
         if kind in ("kit", "kit_undo"):
@@ -577,16 +648,22 @@ class ConsoleActionsMixin:
             history = self.kit_history()
             if kind == "kit":
                 history.append({"group": report.group, "channels": channels})
-                message = (
-                    f"Kit envoyé : {canaux(len(channels))}, {report.sent} réglages, "
-                    "état précédent sauvegardé."
-                )
+                message = tr(
+                    "Kit envoyé : {channels}, {count} réglages, état précédent sauvegardé."
+                ).format(channels=canaux(len(channels)), count=report.sent)
             else:
                 history = history[:-1]
-                restored = "restauré" if len(channels) == 1 else "restaurés"
-                message = f"Kit annulé : {canaux(len(channels))} {restored}."
+                message = (
+                    tr("Kit annulé : 1 canal restauré.")
+                    if len(channels) == 1
+                    else tr("Kit annulé : {count} canaux restaurés.").format(count=len(channels))
+                )
                 if history:
-                    message += f" Encore {len(history)} kit{'s' if len(history) > 1 else ''} annulable{'s' if len(history) > 1 else ''}."
+                    message += " " + (
+                        tr("Encore 1 kit annulable.")
+                        if len(history) == 1
+                        else tr("Encore {count} kits annulables.").format(count=len(history))
+                    )
             self._save_kit_history(history)
             self.statusBar().showMessage(message, 15000)
             if getattr(self, "kit_dialog", None) is not None:
@@ -601,15 +678,22 @@ class ConsoleActionsMixin:
             return
         where = channel_text(report.channel, self.channel_names)
         if kind == "push":
-            message = f"{where} : {report.sent} réglages envoyés, état précédent sauvegardé."
+            message = tr("{where} : {count} réglages envoyés, état précédent sauvegardé.").format(
+                where=where, count=report.sent
+            )
             if report.skipped:
-                message += f" Ignorés (absents de cette tranche) : {', '.join(report.skipped)}."
+                message += " " + tr("Ignorés (absents de cette tranche) : {blocks}.").format(
+                    blocks=", ".join(report.skipped)
+                )
         else:
-            message = f"{where} restauré ({report.sent} réglages). " + (
-                f"Encore {report.remaining} retour{'s' if report.remaining > 1 else ''} possible"
-                f"{'s' if report.remaining > 1 else ''}."
-                if report.remaining
-                else "C'était le plus ancien retour : le canal est à son état d'origine."
+            message = tr("{where} restauré ({count} réglages).").format(
+                where=where, count=report.sent
+            ) + " " + (
+                tr("C'était le plus ancien retour : le canal est à son état d'origine.")
+                if not report.remaining
+                else tr("Encore 1 retour possible.")
+                if report.remaining == 1
+                else tr("Encore {count} retours possibles.").format(count=report.remaining)
             )
         self.statusBar().showMessage(message, 15000)
         self.refresh_actions()
@@ -617,14 +701,14 @@ class ConsoleActionsMixin:
     def _on_task_failed(self, kind: str, message: str) -> None:
         self.statusBar().clearMessage()
         title = {
-            "push": "Envoi impossible",
-            "undo": "Annulation impossible",
-            "grab": "Lecture impossible",
-            "compare": "Comparaison impossible",
-            "names": "Lecture impossible",
-            "kit": "Envoi du kit impossible",
-            "kit_undo": "Annulation du kit impossible",
-        }.get(kind, "Console")
+            "push": tr("Envoi impossible"),
+            "undo": tr("Annulation impossible"),
+            "grab": tr("Lecture impossible"),
+            "compare": tr("Comparaison impossible"),
+            "names": tr("Lecture impossible"),
+            "kit": tr("Envoi du kit impossible"),
+            "kit_undo": tr("Annulation du kit impossible"),
+        }.get(kind, tr("Console"))
         if kind in ("kit", "kit_undo") and getattr(self, "kit_dialog", None) is not None:
             self.kit_dialog.show_status(f"✖ {title} : {message}")  # sinon restait « en cours »
         self.alert(title, message)
@@ -637,10 +721,10 @@ class ConsoleActionsMixin:
         DERRIÈRE elle et « Pousser le kit » semblait ne rien faire."""
         return QApplication.activeModalWidget() or self
 
-    def confirm(self, title: str, text: str, yes_label: str = "Oui") -> bool:
+    def confirm(self, title: str, text: str, yes_label: str | None = None) -> bool:
         box = QMessageBox(QMessageBox.Icon.Question, title, text, parent=self.dialog_parent())
-        yes = box.addButton(yes_label, QMessageBox.ButtonRole.AcceptRole)
-        no = box.addButton("Non", QMessageBox.ButtonRole.RejectRole)
+        yes = box.addButton(yes_label or tr("Oui"), QMessageBox.ButtonRole.AcceptRole)
+        no = box.addButton(tr("Non"), QMessageBox.ButtonRole.RejectRole)
         box.setDefaultButton(no)  # Entrée par réflexe ne déclenche pas d'envoi
         box.exec()
         return box.clickedButton() is yes

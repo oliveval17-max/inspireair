@@ -163,7 +163,7 @@ def test_retour_aux_ne_demande_pas_gate_ni_dyn() -> None:
 
 
 def test_retour_aux_rien_a_envoyer(preset) -> None:
-    with pytest.raises(services.ServiceError, match="rien à envoyer"):
+    with pytest.raises(services.ServiceError, match="Rien à envoyer"):
         services.plan_push(preset, 17, {"hpf", "gate", "comp"})
 
 

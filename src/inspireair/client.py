@@ -18,6 +18,7 @@ from pythonosc.osc_message_builder import OscMessageBuilder
 from pythonosc.osc_packet import OscPacket
 from pythonosc.udp_client import SimpleUDPClient
 
+from .i18n import tr
 from .oscmap import OscItem, capture_nodes
 
 DEFAULT_PORT = 10024
@@ -199,7 +200,11 @@ class XAirClient:
             try:
                 data, _ = sock.recvfrom(8192)
             except OSError:
-                raise XAirError(f"pas de réponse de la console sur {self.host}:{self.port}") from None
+                raise XAirError(
+                    tr("pas de réponse de la console sur {host}:{port}").format(
+                        host=self.host, port=self.port
+                    )
+                ) from None
         finally:
             sock.close()
         return _decode_params(data)

@@ -19,6 +19,7 @@ from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
 
 from inspireair import services
 from inspireair.client import ConsoleInfo, XAirClient, XAirError, discover
+from inspireair.i18n import tr
 from inspireair.model import Preset, PresetError
 from inspireair.snapshot import find_undo, undo_depth
 
@@ -91,7 +92,7 @@ class ConsoleController(QObject):
     def connect_to(self, host: str) -> None:
         host = host.strip()
         if not host:
-            self.disconnected.emit("Aucune adresse IP saisie.")
+            self.disconnected.emit(tr("Aucune adresse IP saisie."))
             return
         self._set_busy(True)
 
@@ -113,7 +114,7 @@ class ConsoleController(QObject):
 
     def disconnect(self) -> None:
         self.client, self.info = None, None
-        self.disconnected.emit("Déconnecté.")
+        self.disconnected.emit(tr("Déconnecté."))
 
     def refresh_names(self) -> None:
         """Relit les noms des tranches (bouton ↻) ; résultat par `names_loaded`."""
@@ -198,7 +199,7 @@ class ConsoleController(QObject):
         if self.busy:
             return
         if not self.is_connected:
-            self.task_failed.emit(kind, "Aucune console connectée.")
+            self.task_failed.emit(kind, tr("Aucune console connectée."))
             return
         self._set_busy(True)
 

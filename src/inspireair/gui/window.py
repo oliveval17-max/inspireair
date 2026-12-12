@@ -38,6 +38,11 @@ from inspireair.gui.widgets import (
     QPushButtonBig,
     clear_layout,
 )
+from inspireair.i18n import tr
+
+
+def mode_label(mode: str) -> str:
+    return tr("Mode : Pro") if mode == "pro" else tr("Mode : Novice")
 
 
 class InspireAirWindow(
@@ -94,8 +99,8 @@ class InspireAirWindow(
         self.breadcrumb_layout.setContentsMargins(0, 0, 0, 0)
         self.breadcrumb_layout.setSpacing(6)
         content.addWidget(self.breadcrumb)
-        self._breadcrumb_text = "Accueil"
-        self.set_breadcrumb([("Accueil", self._go_home)])
+        self._breadcrumb_text = tr("Accueil")
+        self.set_breadcrumb([(tr("Accueil"), self._go_home)])
 
         self.stack = QStackedWidget()
         content.addWidget(self.stack, stretch=1)
@@ -135,14 +140,14 @@ class InspireAirWindow(
         logo_row.addStretch(1)
         layout.addLayout(logo_row)
 
-        tagline = QLabel("Inspirez vos mixes.\nExpirez vos tranches.")
+        tagline = QLabel(tr("Inspirez vos mixes.\nExpirez vos tranches."))
         tagline.setObjectName("Tagline")
         tagline.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         layout.addWidget(tagline)
 
         self.nav = QListWidget()
         self.nav.setObjectName("Nav")
-        self.nav.addItem(QListWidgetItem("Accueil"))
+        self.nav.addItem(QListWidgetItem(tr("Accueil")))
         for section in self.library:
             self.nav.addItem(QListWidgetItem(section))
         self.nav.currentRowChanged.connect(self._navigate)
@@ -155,11 +160,13 @@ class InspireAirWindow(
         layout.addSpacing(8)
         # « Mes tranches » (milestone 1.3, acté) : bouton normal — les gros
         # boutons restent réservés à Pousser/Annuler.
-        self.btn_mes_tranches = QPushButton("Mes tranches")
+        self.btn_mes_tranches = QPushButton(tr("Mes tranches"))
         self.btn_mes_tranches.setObjectName("MesTranches")
         self.btn_mes_tranches.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_mes_tranches.setToolTip(
-            f"Vos réglages sauvegardés par instrument — hors dépôt, dans {personal_root()}"
+            tr("Vos réglages sauvegardés par instrument — hors dépôt, dans {folder}").format(
+                folder=personal_root()
+            )
         )
         self.btn_mes_tranches.clicked.connect(self.open_personal)
         layout.addWidget(self.btn_mes_tranches)
@@ -173,22 +180,25 @@ class InspireAirWindow(
         box_layout = QVBoxLayout(box)
         box_layout.setContentsMargins(10, 8, 10, 10)
         box_layout.setSpacing(8)
-        box_title = QLabel("Console")
+        box_title = QLabel(tr("Console"))
         box_title.setObjectName("ConsoleBoxTitle")
         box_layout.addWidget(box_title)
-        target = QLabel("Canal cible")
+        target = QLabel(tr("Canal cible"))
         target.setStyleSheet(f"color: {MUTED}; font-size: 12px;")
         box_layout.addWidget(target)
         box_layout.addWidget(self._build_channel_selector())
         box_layout.addLayout(self._build_secondary_actions())
-        self.btn_push = QPushButtonBig("Pousser")
-        self.btn_undo = QPushButtonBig("Annuler", undo=True)
+        self.btn_push = QPushButtonBig(tr("Pousser"))
+        self.btn_undo = QPushButtonBig(tr("Annuler"), undo=True)
         box_layout.addWidget(self.btn_push)
         box_layout.addWidget(self.btn_undo)
         layout.addWidget(box)
 
         credits = QLabel(
-            "Conception oliveval17-max\navec Mistral (Vibe Code)\net Claude (Anthropic)\nd'après les travaux de P. Maillot"
+            tr(
+                "Conception oliveval17-max\navec Mistral (Vibe Code)\net Claude (Anthropic)\n"
+                "d'après les travaux de P. Maillot"
+            )
         )
         credits.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         credits.setStyleSheet(f"color: {MUTED}; font-size: 11px;")
@@ -227,7 +237,7 @@ class InspireAirWindow(
         return self._breadcrumb_text
 
     def _go_home(self) -> None:
-        self.set_breadcrumb([("Accueil", self._go_home)])
+        self.set_breadcrumb([(tr("Accueil"), self._go_home)])
         self.nav.blockSignals(True)
         self.nav.setCurrentRow(0)
         self.nav.blockSignals(False)
@@ -252,12 +262,14 @@ class InspireAirWindow(
     def _build_status_bar(self) -> None:
         bar = QStatusBar()
         self.setStatusBar(bar)
-        self.mode_button = QPushButton(f"Mode : {'Pro' if self.mode == 'pro' else 'Novice'}")
+        self.mode_button = QPushButton(mode_label(self.mode))
         self.mode_button.setObjectName("ModeButton")
         self.mode_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.mode_button.setToolTip(
-            "Bascule Novice (explications) / Pro (données brutes de réglage). "
-            "Affichage uniquement : aucun réglage de la console n'est affecté."
+            tr(
+                "Bascule Novice (explications) / Pro (données brutes de réglage). "
+                "Affichage uniquement : aucun réglage de la console n'est affecté."
+            )
         )
         self.mode_button.clicked.connect(self.toggle_mode)
         self._build_console_status(bar)
@@ -269,7 +281,7 @@ class InspireAirWindow(
         """Change le mode d'affichage, le mémorise, re-rend la vue courante."""
         self.mode = other_mode(self.mode)
         self._settings.setValue("affichage/mode", self.mode)
-        self.mode_button.setText(f"Mode : {'Pro' if self.mode == 'pro' else 'Novice'}")
+        self.mode_button.setText(mode_label(self.mode))
         if self._last_view is not None:
             if self._last_view[0] == "detail":
                 _, section, path, preset, title = self._last_view

@@ -186,11 +186,12 @@ de GUI.
 - La traduction vit dans des **fichiers de langue**, pas dans le code :
 
   ```
-  resources/i18n/
-    inspireair_fr.ts   ← français (langue d'origine)
+  src/inspireair/translations/
     inspireair_en.ts   ← anglais
     inspireair_de.ts   ← allemand
   ```
+
+  (le français est la langue d'origine, écrite dans le code : pas de fichier).
 
 - Langue choisie au lancement (détection du système + menu de préférences).
 - **PySide6 embarque l'outillage** (Qt Linguist, fichiers `.ts`/`.qm`) : un des
@@ -220,6 +221,15 @@ de GUI.
   code : `storage.py` convertit à l'écriture et à la lecture ; les anciens
   fichiers en français et le texte libre (style personnel) restent valides.
   Reste à venir : les étiquettes en/de et les fichiers `.ts` de l'interface.
+- **Fait le 12 décembre 2026 — textes traduisibles** : tout texte de
+  l'interface (et les messages d'erreur que la GUI affiche) passe par
+  `tr()` (`i18n.py`) ; pluriels en phrases entières ; fichiers
+  `translations/inspireair_en.ts` et `_de.ts` générés (206 textes, à
+  traduire) par `scripts/traductions.sh` ; langue du système ou
+  `INSPIREAIR_LANG=en`. Deux tests gardent la règle (pseudo-traduction de
+  tous les écrans). Guide du traducteur : `src/inspireair/translations/README.md`.
+  Restent hors de ce passage : la CLI (messages en français), les étiquettes
+  de taxonomie en/de, les notes des presets.
 - Rien à faire aujourd'hui (cœur d'abord). La règle de discipline et les
   identifiants neutres de taxonomie entrent en jeu **dès le démarrage de la
   GUI** ; les fichiers `en`/`de` se traduiront quand l'interface sera stable.
