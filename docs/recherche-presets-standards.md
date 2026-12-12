@@ -1,7 +1,7 @@
 # Presets « standards » : ce que disent les sources (recherche du 12 décembre 2026)
 
 > Statut : **recherche et brouillons, à valider à l'oreille** par le
-> mainteneur. Aucun preset n'est ajouté à la bibliothèque avant validation.
+> mainteneur ; décisions de nommage prises le 12/12/2026 (voir plus bas). Aucun preset n'est ajouté à la bibliothèque avant validation.
 > Les chiffres sont des **points de départ** : toutes les sources le répètent,
 > une même voix ou un même instrument sonne différemment d'un musicien, d'un
 > micro et d'une salle à l'autre.
@@ -110,16 +110,17 @@ répétition.
 
 Basse électrique, guitare électrique, claviers, chœurs, voix parlée.
 
-## Questions pour le mainteneur
+## Décisions du mainteneur (12 décembre 2026)
 
-1. **Nom de style** pour ces points de départ : « Standard » ? « Départ » ?
-   (neutralité : aucun style musical imposé).
-2. Voix : un preset **par micro** (e835, SM58…) ou un seul « micro
-   dynamique » avec une note ?
-3. Guitare DI : la fréquence du quack varie selon le capteur — preset unique
-   avec note « à affiner entre 1 et 3 kHz » ?
-4. Trompette : on la garde en brouillon tant qu'un trompettiste n'a pas
-   validé ?
+1. **Style « Standard »** (pas « Départ ») : c'est la base de la base
+   d'InspireAir. La bibliothèque sera ensuite enrichie de vrais réglages
+   venus d'amis musiciens (musette, pop, metal…), chacun avec un nom de style
+   spécifique, à l'image de « Rock punchy ».
+2. **Un preset par micro** pour les voix (on commence par l'e835).
+3. **Guitare acoustique DI** : un seul preset, avec la note « quack à affiner
+   entre 1 et 3 kHz ».
+4. **Trompette** : reste en **brouillon** (hors bibliothèque) jusqu'à
+   validation par un trompettiste.
 
 ## Sources
 
