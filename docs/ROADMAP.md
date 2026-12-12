@@ -375,6 +375,9 @@ Preset standard (dépôt)  ×  Profil de salle (~/.local/share/inspireair/rooms/
      Chorus). Utiliser un égaliseur en insert = **remplacer un effet** :
      jamais automatique, seulement proposé, l'utilisateur choisit lequel
      libérer. La voie principale reste les 4 bandes de la tranche.
+- **Synthèse du stade 1** : `docs/conception-ma-salle-stade-1.md` (indicateur
+  selon le nombre de fréquences parasites, « risque » plutôt que « force »,
+  bouton « Mes salles » au-dessus de « Mes tranches »).
 - **RTA dans l'onglet EQ de la tranche** (X-Air Edit) : le novice voit les
   fréquences du micro au même endroit que l'EQ — point d'appui du stade 1.
 

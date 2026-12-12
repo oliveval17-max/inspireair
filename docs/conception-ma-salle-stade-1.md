@@ -1,6 +1,6 @@
 # « Ma salle » — stade 1 : synthèse de conception
 
-> Statut : **à relire par le mainteneur**. Aucune ligne de code avant sa
+> Statut : **relue par le mainteneur le 12/12/2026** (réponses en fin de page). Aucune ligne de code avant sa
 > validation. Décisions de la séance du 12 décembre 2026 : voir
 > `ROADMAP.md`, section « Ma salle ».
 
@@ -50,8 +50,8 @@ mesure** ».
    la tranche, bouton **RTA** ; clap ou voix ; monter le volume de façade
    **doucement et progressivement**, et noter la fréquence dès qu'un son
    commence à « chanter ».
-4. L'utilisateur saisit, pour chaque micro : la **fréquence** et sa force
-   (léger / net / fort). Il peut aussi noter des fréquences « de salle »,
+4. L'utilisateur saisit, pour chaque micro : la **fréquence** et son
+   **risque** (faible / moyen / élevé). Il peut aussi noter des fréquences « de salle »,
    valables pour tous les micros.
 5. « **Terminer la mesure** » : InspireAir remet les tranches comme avant
    (même mécanisme que « Annuler »).
@@ -104,14 +104,25 @@ hors dépôt. Au concert suivant dans le même lieu :
 - La détection d'un larsen en direct (stade 3).
 - Les retours de scène (bus monitors) : dans un second temps.
 
-## Questions ouvertes pour le mainteneur
+## Réponses du mainteneur (12 décembre 2026)
 
-1. **Calcul de l'indicateur** : à partir de quoi décide-t-on « facile /
-   moyenne / difficile » ? Proposition : le nombre de fréquences notées et
-   leur force, plus les réponses au questionnaire tant qu'il n'y a pas de
-   mesure.
-2. **Plages « probables » du questionnaire** : tableau de correspondance à
-   écrire ensemble (votre vécu de terrain + règles d'acoustique connues).
-3. **Force du larsen** : trois niveaux (léger / net / fort), est-ce assez ?
-4. **Place dans l'interface** : une page « Ma salle » à part, ouverte depuis
-   l'accueil, ou une entrée dans le panneau latéral, comme « Mes tranches » ?
+1. **Indicateur** : il dépend du **nombre de fréquences parasites**.
+   Aucune → salle facile ; 2 ou 3 → salle moyenne ; au-delà → salle
+   difficile. Le **risque** de chaque fréquence peut aggraver la note ; si
+   c'est trop compliqué, on se limite au nombre de fréquences.
+   *Proposition de Claude, à confirmer* : 1 seule fréquence = salle facile ;
+   une fréquence à risque élevé compte double.
+2. **Plages « probables » du questionnaire** : pas d'idée arrêtée. Claude
+   rédige un premier tableau d'après les règles d'acoustique connues,
+   marqué « à valider à l'oreille », relu par le mainteneur.
+3. **« Risque » plutôt que « force »** : la force d'un larsen dépend de la
+   taille de la boucle (plus on la referme, plus elle monte). On parle donc de
+   **risque faible / moyen / élevé**. Définition pratique : plus la fréquence
+   se met à « chanter » tôt, à volume bas, plus le risque est élevé.
+4. **Place dans l'interface** :
+   - la carte « **Ma salle** » reste sur l'accueil, sous « Bienvenue dans
+     InspireAir » : elle ouvre la fonction complète (nouveau profil,
+     questionnaire, mesure) ;
+   - un bouton « **Mes salles** » s'ajoute dans le panneau latéral,
+     **au-dessus de « Mes tranches »** : il n'ouvre que les salles
+     enregistrées par l'utilisateur.
