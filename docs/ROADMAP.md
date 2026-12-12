@@ -334,6 +334,12 @@ Preset standard (dépôt)  ×  Profil de salle (~/.local/share/inspireair/rooms/
   - **à côté, les fréquences à surveiller** — le pro, qui sait déjà si la
     salle est difficile, voit d'emblée ce qu'il va devoir surveiller ou traiter.
 
+- **Profil de salle réutilisable** : enregistré dans le dossier de
+  l'utilisateur, **à l'image de « Mes tranches »** (hors dépôt), nommé par
+  lieu, pour le retrouver quand on revient jouer dans la même salle.
+  Lors d'une prestation suivante : **comparer** la nouvelle mesure au profil
+  enregistré, puis le **compléter / affiner** et l'enregistrer.
+
 ### Questions ouvertes
 
 - [ ] Points de prise des envois USB de la XR18 (avant/après EQ ?) — à certifier
