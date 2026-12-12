@@ -188,3 +188,17 @@ def test_bibliotheque_conforme_a_la_taxonomie() -> None:
 
     for path in PRESETS_ROOT.rglob("*.yaml"):
         assert load_preset(path).instrument in SECTIONS, path
+
+
+def test_chaque_preset_livre_nomme_sa_tranche() -> None:
+    """Retour terrain du 12 décembre : la grosse caisse Funk sec ne renommait pas
+    la tranche (bloc config absent). Seule la Tranche neutre garde le nom, exprès."""
+    from inspireair.gui.library import PRESETS_ROOT
+    from inspireair.storage import load_preset
+
+    for path in PRESETS_ROOT.rglob("*.yaml"):
+        preset = load_preset(path)
+        if preset.instrument == "Divers":
+            continue
+        assert preset.config is not None and preset.config.name, path
+        assert preset.config.color is not None, path

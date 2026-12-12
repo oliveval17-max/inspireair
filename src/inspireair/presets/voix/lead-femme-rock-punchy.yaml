@@ -5,6 +5,9 @@ style: Rock punchy
 notes: Condensateur ou dynamique de chant serrés, bouche à 3-5 cm. Compte tenu de
   la tessiture féminine (fondamentale vers 165-255 Hz), HPF un peu plus haut que
   pour une voix homme ; présence centrée vers 2-4 kHz.
+config:
+  name: "Lead Vox F"
+  color: 5
 hpf:
   "on": true
   freq: 120

@@ -5,6 +5,9 @@ style: Funk sec
 notes: D6 ou Beta52 inséré dans l'ouverture du fût, pointé sur la peau de frappe
   juste après la batte. HPF assez bas mais raisonné pour laisser toute la place
   au sub basse et garder le kick sec et punchy.
+config:
+  name: "Kick"
+  color: 4
 hpf:
   "on": true
   freq: 45
