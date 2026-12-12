@@ -180,3 +180,7 @@ hors dépôt. Au concert suivant dans le même lieu :
       remettre les tranches comme avant — sinon elles resteraient à neutre
       (sans HPF ni EQ) juste avant un concert. L'état « mesure en cours » est
       donc **écrit sur disque** dès « Préparer la mesure ».
+6. **Retour aux (17-18) dans une mesure** : mesurable (il a un EQ), mais
+   **décoché par défaut** comme les fûts (souvent une source en ligne :
+   clavier, lecteur) ; mention dans la liste : « Retour aux : seul l'EQ est
+   remis à neutre (pas de HPF, gate ni compresseur sur cette tranche) ».
