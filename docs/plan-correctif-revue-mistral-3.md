@@ -1,7 +1,8 @@
 # Plan correctif — 3ᵉ revue de Mistral (12 décembre 2026)
 
 > Statut : **lots B et A faits** (PR #31, #32), **lots C et D faits**
-> (sauf C6 et D4, volontairement reportés). Lot E : en séance de conception.
+> (sauf C6 et D4, volontairement reportés). **Lot E tranché** le 12/12/2026 :
+> décisions dans `conception-ma-salle-stade-1.md`.
 >
 > Statut d'origine : plan uniquement, aucun code. Chaque point a été revérifié par
 > Claude sur `main` (commit 4612c74) avant d'entrer dans ce plan.
