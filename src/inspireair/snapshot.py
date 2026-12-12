@@ -58,7 +58,7 @@ def undo_history(channel: int, directory: Path | None = None) -> list[Path]:
     """Sauvegardes du canal, de la plus ancienne à la plus récente.
 
     Sans dossier explicite, l'ancien emplacement (~/.inspireair/snapshots,
-    versions ≤ 0.1.1) passe en premier : un envoi fait avant la mise à jour
+    des premières versions) passe en premier : un envoi fait avant la mise à jour
     reste annulable après.
     """
     if directory is not None:
