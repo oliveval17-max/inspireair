@@ -168,3 +168,15 @@ hors dépôt. Au concert suivant dans le même lieu :
    en clair (« La bande 2 (+1 dB à 800 Hz, effet léger) devient un creux de
    −6 dB à 270 Hz ») ; **en mode Pro, choix d'une autre bande possible** ;
    rien ne part sans accord, « Annuler » reste possible.
+5. **Pendant une mesure** :
+   1. « Pousser », « Kit » et « Annuler » sont **grisés** (bulle : « Mesure
+      en cours — terminez-la d'abord ») ; une **bannière** rappelle la mesure
+      en cours, avec « Terminer la mesure » toujours à portée ;
+   2. X-Air Edit reste libre (on ne peut pas le bloquer), mais l'utilisateur
+      est prévenu : « Terminer la mesure » remet les tranches comme avant la
+      mesure, en remplaçant un réglage fait entre-temps dans X-Air Edit ;
+   3. **mesure inachevée** (plantage, coupure, ordinateur éteint) : au
+      lancement suivant, InspireAir la **détecte** et propose aussitôt de
+      remettre les tranches comme avant — sinon elles resteraient à neutre
+      (sans HPF ni EQ) juste avant un concert. L'état « mesure en cours » est
+      donc **écrit sur disque** dès « Préparer la mesure ».
