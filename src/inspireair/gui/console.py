@@ -46,6 +46,12 @@ class ConsoleController(QObject):
     busy_changed = Signal(bool)
     # object et non dict : Qt convertirait les clés entières (canaux) en texte.
     names_loaded = Signal(object)  # {canal: nom de tranche} lus sur la console
+    # Internes : une tâche de fond ne modifie jamais l'état elle-même, elle le
+    # DEMANDE au fil de l'interface (revue Mistral n° 4). Émis depuis un autre
+    # fil, ces signaux sont mis en file et traités dans l'ordre d'émission,
+    # donc toujours avant connected / disconnected émis juste après.
+    _state_requested = Signal(object, object)  # (client, info)
+    _idle_requested = Signal()
 
     def __init__(
         self,
@@ -65,6 +71,8 @@ class ConsoleController(QObject):
         self.client: Any = None
         self.info: ConsoleInfo | None = None
         self.busy = False
+        self._state_requested.connect(self._apply_state)
+        self._idle_requested.connect(self._set_idle)
 
     # --- État -----------------------------------------------------------------
     @property
@@ -84,6 +92,12 @@ class ConsoleController(QObject):
         else:
             self._pool.start(_Task(job))
 
+    def _apply_state(self, client: Any, info: ConsoleInfo | None) -> None:
+        self.client, self.info = client, info
+
+    def _set_idle(self) -> None:
+        self._set_busy(False)
+
     def _set_busy(self, busy: bool) -> None:
         self.busy = busy
         self.busy_changed.emit(busy)
@@ -101,14 +115,14 @@ class ConsoleController(QObject):
                 client = self._client_factory(host)
                 info = services.connect_console(client)
             except (services.ServiceError, OSError, ValueError) as exc:
-                self.client, self.info = None, None
+                self._state_requested.emit(None, None)
                 self.disconnected.emit(str(exc))
             else:
-                self.client, self.info = client, info
+                self._state_requested.emit(client, info)
                 self.connected.emit(info)
                 self.names_loaded.emit(services.read_channel_names(client))
             finally:
-                self._set_busy(False)
+                self._idle_requested.emit()
 
         self._run(job)
 
@@ -127,13 +141,13 @@ class ConsoleController(QObject):
                 services.ensure_reachable(self.client)  # sinon 17 attentes de 2 s
                 names = services.read_channel_names(self.client)
             except services.ConsoleUnreachable as exc:
-                self.client, self.info = None, None
+                self._state_requested.emit(None, None)
                 self.task_failed.emit("names", str(exc))
                 self.disconnected.emit(str(exc))
             else:
                 self.names_loaded.emit(names)
             finally:
-                self._set_busy(False)
+                self._idle_requested.emit()
 
         self._run(job)
 
@@ -157,6 +171,17 @@ class ConsoleController(QObject):
                 self.client, preset, channel, blocks, snapshot_dir=self._snapshot_dir
             ),
         )
+
+    def undo_warning(self, channels: list[int]) -> str | None:
+        """Avertissement si une sauvegarde à rejouer vient d'une autre console."""
+        current = self.info.name if self.info else None
+        for channel in channels:
+            warning = services.origin_warning(
+                services.undo_origin(channel, self._snapshot_dir), current
+            )
+            if warning:
+                return warning + " " + tr("Restaurer quand même ?")
+        return None
 
     def undo(self, channel: int) -> None:
         self._gesture(
@@ -207,7 +232,7 @@ class ConsoleController(QObject):
             try:
                 report = action()
             except services.ConsoleUnreachable as exc:
-                self.client, self.info = None, None
+                self._state_requested.emit(None, None)
                 self.task_failed.emit(kind, str(exc))
                 self.disconnected.emit(str(exc))
             except (services.ServiceError, XAirError, PresetError, OSError, ValueError) as exc:
@@ -219,7 +244,7 @@ class ConsoleController(QObject):
                 if kind in ("push", "undo", "kit", "kit_undo"):
                     self._reload_names(report)
             finally:
-                self._set_busy(False)
+                self._idle_requested.emit()
 
         self._run(job)
 

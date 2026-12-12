@@ -150,6 +150,9 @@ class XAirClient:
         self.timeout = timeout
         self.pacing = pacing
         self._sender = SimpleUDPClient(host, port)
+        # Nom de la console (/info), retenu dans les sauvegardes d'annulation :
+        # une même console peut changer d'adresse IP, pas de nom.
+        self.console_name: str | None = None
 
     def push(self, items: list[OscItem]) -> int:
         """Envoie les couples (adresse, valeur) dans l'ordre fourni.
@@ -169,12 +172,14 @@ class XAirClient:
 
     def info(self) -> ConsoleInfo:
         """Identité de la console (modèle, nom, firmware) ; XAirError si muette."""
-        return parse_info(self._query("/info"), self.host)
+        info = parse_info(self._query("/info"), self.host)
+        self.console_name = info.name or None
+        return info
 
     def ping(self) -> bool:
         """True si la console répond à un /info."""
         try:
-            self._query("/info")
+            self.info()
             return True
         except XAirError:
             return False

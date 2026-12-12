@@ -415,6 +415,10 @@ X-Air Edit n&apos;est pas nécessaire. Le garder ouvert à côté est toutefois 
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Restaurer quand même ?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Aucune console connectée.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -857,6 +861,10 @@ d&apos;après les travaux de P. Maillot</source>
     </message>
     <message>
         <source>Le canal {channel} a été modifié après ce kit (envoi seul) : annulez d&apos;abord ce canal avec « Annuler », puis réessayez.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Attention : cette sauvegarde vient de la console « {saved} », vous êtes connecté à « {current} ».</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

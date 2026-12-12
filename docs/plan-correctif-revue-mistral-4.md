@@ -1,6 +1,9 @@
 # Plan correctif — 4ᵉ revue de Mistral (12 décembre 2026, soir)
 
-> Statut : **plan uniquement, aucun code**. Chaque point a été revérifié par
+> Statut : **lot F fait** (PR #36) ; **lot G fait** (PR #37) : G1, G2 et G3
+> (console émulée : `tests/xr18_emulator.py`, `tests/test_emulator.py`).
+>
+> Statut d'origine : plan uniquement, aucun code. Chaque point a été revérifié par
 > Claude sur `main` (commit cbec9b9). Les numéros de ligne cités par Mistral
 > ont un peu bougé, mais les constats sont exacts.
 > Méthode habituelle : un test qui **échoue** d'abord, puis la correction.
