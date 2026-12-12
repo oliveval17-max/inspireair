@@ -143,3 +143,14 @@ hors dépôt. Au concert suivant dans le même lieu :
    - sans mesure, le profil affiche l'estimation avec « **Estimation — à
      confirmer par une mesure** » et ne propose **aucune correction à
      envoyer** : on ne touche pas la console sur une supposition.
+3. **Sortie générale : règle des 2 micros** :
+   - une fréquence retrouvée sur **au moins 2 micros** devient une
+     « fréquence de salle » ; « même fréquence » = moins d'un tiers d'octave
+     d'écart (environ ±12 %, ex. 250 et 280 Hz) ;
+   - une fréquence de salle se corrige **une seule fois**, sur l'EQ de la
+     sortie générale, jamais en plus sur chaque micro (pas de double creux) ;
+   - les fréquences notées « de salle » à la main sont aussi candidates ;
+   - toujours une proposition, jamais un envoi automatique ;
+   - **la règle est expliquée à l'écran** : petite icône « ? » à côté des
+     fréquences de salle, qui ouvre une mini-fenêtre d'information (demande
+     du mainteneur).
