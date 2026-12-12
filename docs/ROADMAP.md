@@ -368,7 +368,15 @@ Preset standard (dépôt)  ×  Profil de salle (~/.local/share/inspireair/rooms/
   1. utiliser une bande libre ; sinon proposer de remplacer la correction la
      moins importante du preset, montrée clairement avant tout envoi ;
   2. insérer un des 4 effets de la XR18 (égaliseur graphique) sur la tranche :
-     à vérifier dans X-Air Edit (consomme un effet).
+     vérifié le 12/12/2026 dans X-Air Edit (onglet FX) : chacun des 4
+     emplacements d'effet a un réglage **Insert** (deux sélecteurs, tous sur
+     OFF), donc l'insert est possible ; mais les 4 emplacements sont occupés
+     par défaut (Vintage Room, Hall Reverb, Modulation Delay, Dimensional
+     Chorus). Utiliser un égaliseur en insert = **remplacer un effet** :
+     jamais automatique, seulement proposé, l'utilisateur choisit lequel
+     libérer. La voie principale reste les 4 bandes de la tranche.
+- **RTA dans l'onglet EQ de la tranche** (X-Air Edit) : le novice voit les
+  fréquences du micro au même endroit que l'EQ — point d'appui du stade 1.
 
 ### Questions ouvertes
 
