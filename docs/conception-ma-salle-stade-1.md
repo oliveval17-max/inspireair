@@ -1,6 +1,7 @@
 # « Ma salle » — stade 1 : synthèse de conception
 
-> Statut : **relue par le mainteneur le 12/12/2026** (réponses en fin de page). Aucune ligne de code avant sa
+> Statut : **relue par le mainteneur le 12/12/2026** ; décisions du lot E
+> (revue Mistral n° 3) en fin de page. Aucune ligne de code avant sa
 > validation. Décisions de la séance du 12 décembre 2026 : voir
 > `ROADMAP.md`, section « Ma salle ».
 
@@ -184,3 +185,27 @@ hors dépôt. Au concert suivant dans le même lieu :
    **décoché par défaut** comme les fûts (souvent une source en ligne :
    clavier, lecteur) ; mention dans la liste : « Retour aux : seul l'EQ est
    remis à neutre (pas de HPF, gate ni compresseur sur cette tranche) ».
+7. **Format du fichier de profil** : YAML lisible et modifiable à la main,
+   comme les presets, avec un **numéro de format** (`format: 1`) pour que
+   les stades suivants ajoutent des informations sans jamais perdre ni
+   convertir un profil existant ; noms de champs **neutres (anglais)** dans
+   le fichier, comme les presets ; anciennes versions rangées à côté,
+   datées. Esquisse (champs en français pour la lecture) :
+
+   ```yaml
+   format: 1
+   salle: Salle des fêtes de X
+   notes: Scène étroite, façade très proche des micros.
+   estimation:
+     indicateur: difficile
+   mesure:
+     date: 2026-12-20
+     frequences:
+       - {frequence: 270, risque: élevé, micro: 1}
+       - {frequence: 3100, risque: moyen, portee: salle}
+   ```
+
+**Lot E terminé** : les 7 questions de la revue de Mistral sont tranchées.
+Reste avant le code : le tableau des plages « probables » du questionnaire
+(brouillon de Claude, à valider à l'oreille). Relecture de cette section
+proposée par Mistral.
