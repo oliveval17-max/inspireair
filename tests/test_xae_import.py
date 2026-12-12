@@ -179,3 +179,16 @@ def test_import_types_eq_du_modele(raw: str, expected: str) -> None:
     """LCut / HCut / VEQ étaient ignorés à l'import (liste de types recopiée)."""
     values = chn_to_preset_values(f"/ch/01/eq/1/type {raw}", 1)
     assert values["eq"][0]["type"] == expected
+
+
+def test_import_couleur_seule_ne_vide_pas_le_nom() -> None:
+    """F2 (revue Mistral n° 4) : un fichier sans nom ne doit pas effacer celui de la tranche."""
+    from inspireair.oscmap import preset_to_osc
+
+    values = chn_to_preset_values("/ch/03/config/color 5\n/ch/03/hpf/on 1\n", 3)
+    preset = finalize_preset(values)
+    assert preset.config is not None and preset.config.color == 5
+    assert preset.config.name is None
+    addresses = [address for address, _ in preset_to_osc(preset, 3)]
+    assert "/ch/03/config/color" in addresses
+    assert "/ch/03/config/name" not in addresses

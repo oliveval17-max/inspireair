@@ -79,10 +79,10 @@ def preset_to_osc(preset: Preset, channel: int, blocks: set[str] | None = None) 
     for block in PUSH_ORDER:
         obj = getattr(scoped, block)
         if block == "config" and obj is not None:
-            # Un bloc config fixe TOUJOURS le nom, même vide : c'est ainsi que la
-            # Tranche neutre efface le nom (retour terrain du 12 décembre). Sans
-            # bloc config, le nom de la tranche n'est pas touché.
-            items.append((f"{prefix}/config/name", obj.name))
+            # Nom vide = on l'efface (Tranche neutre, retour terrain du 12 décembre) ;
+            # nom absent (None) = on n'y touche pas (revue Mistral n° 4).
+            if obj.name is not None:
+                items.append((f"{prefix}/config/name", obj.name))
             if obj.color is not None:
                 items.append((f"{prefix}/config/color", obj.color))
         elif block == "hpf" and obj is not None:
@@ -189,10 +189,10 @@ def snapshot_to_preset_values(
             # Pour l'undo (include_eq_on), une tranche SANS nom est aussi
             # mémorisée : sinon le nom posé par un preset ne serait jamais retiré.
             if include_eq_on or (entry.get("name", "") and entry["name"] != '"'):
-                preset_values["config"] = {
-                    "name": str(entry.get("name", "")).strip('"'),
-                    "color": int(entry.get("color", 0)),
-                }
+                config = {"name": str(entry.get("name", "")).strip('"')}
+                if entry.get("color") is not None:  # absente : on ne retient pas du noir
+                    config["color"] = int(entry["color"])
+                preset_values["config"] = config
         elif rel == "preamp":
             hpf_entry = {"on": bool(entry.get("hpon", False))}
             if entry.get("hpf") is not None:
@@ -211,7 +211,6 @@ def snapshot_to_preset_values(
         elif rel == "dyn":
             comp = {
                 "on": bool(entry.get("on", False)),
-                "ratio": decode_value("dyn", "ratio", entry.get("ratio", 7)),
                 "knee": round(float(decode_value("dyn", "knee", entry.get("knee", 0.0))), 2),
                 "mgain": round(float(decode_value("dyn", "mgain", entry.get("mgain", 0.0))), 2),
                 "mix": round(float(decode_value("dyn", "mix", entry.get("mix", 1.0))), 1),
@@ -223,6 +222,8 @@ def snapshot_to_preset_values(
                     if key in entry and entry[key] is not None
                 }
             )
+            if entry.get("ratio") is not None:  # absent : défaut du modèle, pas 5:1 inventé
+                comp["ratio"] = decode_value("dyn", "ratio", entry["ratio"])
             preset_values["comp"] = comp
         elif rel == "eq" and include_eq_on:
             preset_values["eq_on"] = bool(entry.get("on", False))
