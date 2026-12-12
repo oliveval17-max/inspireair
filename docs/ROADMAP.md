@@ -303,6 +303,28 @@ Preset standard (dépôt)  ×  Profil de salle (~/.local/share/inspireair/rooms/
 4. **Les presets standards restent purs** : la déclinaison vit chez
    l'utilisateur, jamais dans le dépôt.
 
+### Séance de conception du 12 décembre 2026 (décisions du mainteneur)
+
+- **Règles d'honnêteté adoptées** : la jauge n'est pas une garantie
+  (« fréquences à surveiller », jamais « larsen impossible ») ; les presets
+  de la bibliothèque ne sont jamais modifiés.
+- **Mesure par les micros de l'utilisateur** (clap comme balayage) : ils
+  captent la vraie boucle du larsen, enceinte → salle → ce micro → console.
+  Aucun matériel à acheter. Chemin : salle → micros → USB XR18 → ordinateur.
+- **Clap** = diagnostic rapide et approximatif ; **balayage** = mesure
+  précise. Idéal visé : InspireAir génère le WAV, l'envoie aux enceintes par
+  l'USB et enregistre les micros en même temps (synchronisé, sans téléphone).
+- **Quatre précautions validées** :
+  1. tranches neutres pendant la mesure (HPF, EQ, gate, comp à plat), puis
+     état rétabli (infrastructure Annuler) ;
+  2. gain d'entrée jamais touché (règle d'or ; c'est lui qui compte pour le
+     larsen) ;
+  3. volume du balayage modéré, monté progressivement (oreilles, tweeters),
+     expliqué clairement au débutant ;
+  4. **micros des fûts de batterie** (grosse caisse, caisse claire, toms…) :
+     gardés, mais **désactivés par défaut** dans la mesure, avec une option
+     pour les activer si besoin.
+
 ### Questions ouvertes
 
 - [ ] Points de prise des envois USB de la XR18 (avant/après EQ ?) — à certifier
