@@ -154,3 +154,17 @@ hors dépôt. Au concert suivant dans le même lieu :
    - **la règle est expliquée à l'écran** : petite icône « ? » à côté des
      fréquences de salle, qui ouvre une mini-fenêtre d'information (demande
      du mainteneur).
+4. **Les 4 bandes sont prises : quelle bande utiliser ?** Règle en deux
+   temps, validée par le mainteneur (« le genre de compromis où l'on trouve
+   la justesse à l'oreille ») :
+   1. **une bande travaille déjà près de la fréquence** (moins d'un tiers
+      d'octave) → on la **modifie** au lieu de sacrifier : si elle creuse,
+      creuser un peu plus et plus étroit ; si elle renforce, c'est sans doute
+      elle qui nourrit le larsen → réduire le renfort ou le changer en creux ;
+   2. **sinon**, sacrifier la bande au **gain le plus faible** (celle qui
+      agit le moins sur le son).
+
+   Dans les deux cas : courbe **avant / après** côte à côte, changement dit
+   en clair (« La bande 2 (+1 dB à 800 Hz, effet léger) devient un creux de
+   −6 dB à 270 Hz ») ; **en mode Pro, choix d'une autre bande possible** ;
+   rien ne part sans accord, « Annuler » reste possible.
