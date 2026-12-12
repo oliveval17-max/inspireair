@@ -84,7 +84,7 @@ FAMILIES: list[tuple[str, tuple[str, ...]]] = [
     ("caisse claire", ("snare", "sn", "sd", "cc", "caisseclaire", "claire")),
     ("charley", ("hh", "hihat", "hat", "charley", "charleston", "chh")),
     ("tom", ("tom", "tm", "floor")),
-    ("overhead", ("oh", "overhead", "overheads", "cymb", "cymbale", "cymbales")),
+    ("overhead", ("oh", "ovh", "overhd", "overhead", "overheads", "cymb", "cymbale", "cymbales")),
     ("lead", ("vox", "voix", "chant", "voc", "vocal", "vocals")),
 ]
 
@@ -136,7 +136,15 @@ def match_score(preset: Preset, channel_name: str) -> int:
     joined = "".join(name_tokens)
     if not any(alias in name_tokens or (len(alias) > 3 and alias in joined) for alias in aliases):
         return 0
-    return MATCH_THRESHOLD + (30 if preset_digits & name_digits else 0)
+    # Mots distinctifs en commun (« alto », « medium », « basse »…) : départagent
+    # « Tom Alto » et « Tom Medium » quand la console n'indique pas la taille.
+    family_words = {alias for alias in aliases}
+    element_words = {
+        word for word in _tokens(preset.element) if not word.isdigit() and word not in family_words
+    }
+    bonus = 30 if preset_digits & name_digits else 0
+    bonus += 20 if element_words & set(name_tokens) else 0
+    return MATCH_THRESHOLD + bonus
 
 
 def name_matches(preset: Preset, channel_name: str) -> bool:

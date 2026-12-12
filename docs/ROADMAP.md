@@ -118,6 +118,16 @@ de GUI.
   Confirmation en Novice, et aussi en Pro si un nom est suspect. Un seul
   envoi (toutes les sauvegardes d'abord) ; « Annuler le kit » restaure tous
   les canaux, tout ou rien.
+- **Kit complet, version 2** (retour terrain du 12 décembre 2026 : « je me
+  perds dans les deux listes ») : fenêtre organisée **par canal**. Numéro et
+  nom lu sur la console (état avant envoi) **fixes**, menu de l'élément de
+  la bibliothèque en face (« — rien — » = canal non touché) ; plus de cases
+  à cocher ni de « canal en double ». Un élément sans nom correspondant
+  n'est plus placé d'office (il écrasait un élément reconnu) : la fenêtre le
+  signale. Départage des toms sans taille (« Tom Alto » / « Tom Medium »).
+  Correctifs : boutons désactivés enfin visibles (style :disabled) et
+  confirmations ouvertes au-dessus de la fenêtre active — elles s'ouvraient
+  derrière, d'où un « Pousser le kit » qui semblait ne rien faire.
 
 ### Modes Novice / Pro
 

@@ -66,6 +66,10 @@ QPushButton#MesTranches {{
     border: 1px solid {CARD_BORDER}; border-radius: 8px; padding: 8px 12px;
 }}
 QPushButton#MesTranches:hover {{ border-color: {AZUR}; }}
+QPushButton#MesTranches:disabled {{
+    background-color: {BG_MID}; color: #4f6178; border-color: #1c2735;
+}}
+QPushButton:disabled {{ color: #5b6b80; }}
 """
 
 

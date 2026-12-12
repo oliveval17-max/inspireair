@@ -19,6 +19,7 @@ from dataclasses import replace
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
+    QApplication,
     QCheckBox,
     QComboBox,
     QHBoxLayout,
@@ -46,6 +47,10 @@ COMPARE_SHOWN = 8  # écarts affichés d'emblée ; la liste complète est dans l
 CHANNELS: list[tuple[str, int]] = [(f"Canal {n}", n) for n in range(1, 17)] + [
     ("Aux G/D (17-18)", 17)
 ]
+
+
+def canaux(count: int) -> str:
+    return f"{count} canal" if count == 1 else f"{count} canaux"
 
 
 def channel_text(channel: int, names: dict[int, str]) -> str:
@@ -165,8 +170,7 @@ class ConsoleActionsMixin:
     def _on_names_loaded(self, names: dict[int, str]) -> None:
         """Affiche le nom de chaque tranche dans le sélecteur : « 12 · Lead Guitar »."""
         self.channel_names.update(names)
-        if getattr(self, "kit_dialog", None) is not None:
-            self.kit_dialog.set_names(self.channel_names)
+        # Le dialogue Kit garde les noms lus à son ouverture (état avant envoi).
         if len(names) > 1:  # relecture complète (connexion ou bouton ↻)
             self.statusBar().showMessage("Noms des tranches à jour.", 4000)
         for index in range(self.channel_combo.count()):
@@ -334,8 +338,15 @@ class ConsoleActionsMixin:
         if not kits:
             self.alert("Kit complet", "Aucun kit disponible pour cette section.")
             return
-        self.kit_dialog = KitDialog(kits, CHANNELS, channel_text, self)
-        self.kit_dialog.set_names(self.channel_names, associate=bool(self.channel_names))
+        sections = {s for kit in kits for s in kit.sections}
+        elements = [p for s in sorted(sections) for _, p in self.library.get(s, [])]
+        self.kit_dialog = KitDialog(
+            kits,
+            elements,
+            [channel for _, channel in CHANNELS],
+            dict(self.channel_names),  # état AVANT envoi, figé dans le dialogue
+            self,
+        )
         self.kit_dialog.push_requested.connect(self.push_kit)
         self.kit_dialog.undo_requested.connect(self.undo_kit)
         self.kit_dialog.finished.connect(lambda _result: setattr(self, "kit_dialog", None))
@@ -370,7 +381,7 @@ class ConsoleActionsMixin:
                 for channel, preset in plan
             )
             text = (
-                f"Pousser le kit « {dialog.kit.name} » sur {len(plan)} canaux ?\n\n{lines}\n\n"
+                f"Pousser le kit « {dialog.kit.name} » sur {canaux(len(plan))} ?\n\n{lines}\n\n"
                 "L'état actuel de ces canaux sera d'abord sauvegardé : « Annuler le kit » "
                 "permettra d'y revenir. Le gain d'entrée et les faders ne sont jamais modifiés."
             )
@@ -392,7 +403,8 @@ class ConsoleActionsMixin:
         where = ", ".join(channel_text(channel, self.channel_names) for channel in channels)
         if self.mode == "novice" and not self.confirm(
             "Annuler le kit",
-            f"Remettre ces {len(channels)} canaux tels qu'ils étaient avant le kit ?\n\n{where}",
+            f"Remettre {'ce' if len(channels) == 1 else 'ces'} {canaux(len(channels))} "
+            f"comme avant le kit ?\n\n{where}",
             "Restaurer",
         ):
             return
@@ -475,11 +487,12 @@ class ConsoleActionsMixin:
             if kind == "kit":
                 self._settings.setValue("console/dernier_kit", ",".join(map(str, channels)))
                 message = (
-                    f"Kit envoyé : {len(channels)} canaux, {report.sent} réglages, "
+                    f"Kit envoyé : {canaux(len(channels))}, {report.sent} réglages, "
                     "état précédent sauvegardé."
                 )
             else:
-                message = f"Kit annulé : {len(channels)} canaux restaurés."
+                restored = "restauré" if len(channels) == 1 else "restaurés"
+                message = f"Kit annulé : {canaux(len(channels))} {restored}."
             self.statusBar().showMessage(message, 15000)
             if getattr(self, "kit_dialog", None) is not None:
                 self.kit_dialog.show_status(message)
@@ -516,8 +529,14 @@ class ConsoleActionsMixin:
         self.refresh_actions()
 
     # --- Dialogues (remplaçables en test) -------------------------------------
+    def dialog_parent(self) -> QWidget:
+        """Fenêtre au-dessus de laquelle afficher un message : la fenêtre modale
+        active (ex. Kit complet) s'il y en a une — sinon le message s'ouvrait
+        DERRIÈRE elle et « Pousser le kit » semblait ne rien faire."""
+        return QApplication.activeModalWidget() or self
+
     def confirm(self, title: str, text: str, yes_label: str = "Oui") -> bool:
-        box = QMessageBox(QMessageBox.Icon.Question, title, text, parent=self)
+        box = QMessageBox(QMessageBox.Icon.Question, title, text, parent=self.dialog_parent())
         yes = box.addButton(yes_label, QMessageBox.ButtonRole.AcceptRole)
         no = box.addButton("Non", QMessageBox.ButtonRole.RejectRole)
         box.setDefaultButton(no)  # Entrée par réflexe ne déclenche pas d'envoi
@@ -525,10 +544,10 @@ class ConsoleActionsMixin:
         return box.clickedButton() is yes
 
     def alert(self, title: str, text: str) -> None:
-        QMessageBox.warning(self, title, text)
+        QMessageBox.warning(self.dialog_parent(), title, text)
 
     def inform(self, title: str, text: str, details: str = "") -> None:
-        box = QMessageBox(QMessageBox.Icon.Information, title, text, parent=self)
+        box = QMessageBox(QMessageBox.Icon.Information, title, text, parent=self.dialog_parent())
         if details:
             box.setDetailedText(details)  # bouton « Montrer les détails… » (Qt en français)
         box.exec()

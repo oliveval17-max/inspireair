@@ -1,22 +1,33 @@
-"""Dialogue « Kit complet » : un élément par ligne, son canal cible, un seul envoi.
+"""Dialogue « Kit complet », organisé PAR CANAL (retour terrain du 12 décembre 2026).
 
-Le dialogue ne parle pas à la console : il présente le kit, associe les
-canaux d'après les noms lus sur la console (modifiable à la main), signale
-les noms qui ne collent pas, et émet push_requested / undo_requested. La
-fenêtre (gui/actions.py) confirme et envoie via le contrôleur.
+Une ligne par canal de la console, dans l'ordre de la table :
+
+    Canal | Sur la console (avant envoi) | Élément à envoyer          | ⚠
+    01    | Kick 22                      | Grosse caisse · …        ▾ |
+    02    | Snare 13                     | Caisse claire · Top · …  ▾ |
+    12    | Lead Guitar                  | — rien —                 ▾ |
+
+Le numéro et le nom lu sur la console restent FIXES ; seul l'élément se
+choisit. « — rien — » = on ne touche pas à ce canal. Un canal ne reçoit
+qu'un élément : la notion de « canal en double » disparaît d'elle-même.
+Un même élément peut aller sur deux canaux (paire d'overheads).
+
+Le dialogue ne parle pas à la console : il émet push_requested /
+undo_requested ; la fenêtre (gui/actions.py) confirme et envoie.
 """
 
 from __future__ import annotations
 
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
-    QCheckBox,
     QComboBox,
     QDialog,
+    QFrame,
     QGridLayout,
     QHBoxLayout,
     QLabel,
     QPushButton,
+    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
@@ -26,10 +37,20 @@ from inspireair.kit import KitInfo, auto_assign, name_matches
 from inspireair.model import Preset
 
 WARN = "#f59e0b"
+NOTHING = "— rien —"
 
 
 def element_label(preset: Preset) -> str:
     return " · ".join(part for part in (preset.element, preset.variant or "") if part)
+
+
+def element_choice_label(preset: Preset) -> str:
+    """Libellé du menu : élément, variante et style (deux grosses caisses diffèrent par le style)."""
+    return " · ".join(part for part in (preset.element, preset.variant or "", preset.style) if part)
+
+
+def channel_number(channel: int) -> str:
+    return "Aux" if channel >= 17 else f"{channel:02d}"
 
 
 class KitDialog(QDialog):
@@ -39,26 +60,27 @@ class KitDialog(QDialog):
     def __init__(
         self,
         kits: list[KitInfo],
-        channels: list[tuple[str, int]],
-        channel_text,
+        elements: list[Preset],
+        channels: list[int],
+        names: dict[int, str],
         parent=None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle("Kit complet")
-        self.setMinimumWidth(560)
+        self.setMinimumSize(700, 520)
+        self.resize(780, 680)
         self.kits = kits
-        self._channels = channels  # [(libellé par défaut, canal)]
-        self._channel_text = channel_text  # canal, noms -> « 12 · Lead Guitar »
-        self.names: dict[int, str] = {}
-        self.rows: list[tuple[Preset, QCheckBox, QComboBox, QLabel]] = []
+        self.elements = list(elements)
+        self.names = dict(names)  # lus à l'ouverture : l'état AVANT envoi, figé
+        self._can_push = False
+        self.rows: dict[int, tuple[QComboBox, QLabel]] = {}
 
         layout = QVBoxLayout(self)
         top = QHBoxLayout()
-        top.addWidget(QLabel("Kit :"))
+        top.addWidget(QLabel("Partir du kit :"))
         self.kit_combo = QComboBox()
         for kit in kits:
             self.kit_combo.addItem(kit.name)
-        self.kit_combo.currentIndexChanged.connect(self._load_kit)
         top.addWidget(self.kit_combo, stretch=1)
         layout.addLayout(top)
         self.kit_notes = QLabel("")
@@ -66,27 +88,64 @@ class KitDialog(QDialog):
         self.kit_notes.setStyleSheet(f"color: {MUTED};")
         layout.addWidget(self.kit_notes)
 
-        self.grid_host = QWidget()
-        self.grid = QGridLayout(self.grid_host)
-        self.grid.setContentsMargins(0, 6, 0, 6)
-        self.grid.setColumnStretch(1, 1)
-        layout.addWidget(self.grid_host)
+        # --- Tableau par canal, défilable ---------------------------------------
+        host = QWidget()
+        self.grid = QGridLayout(host)
+        self.grid.setContentsMargins(4, 4, 4, 4)
+        self.grid.setHorizontalSpacing(12)
+        self.grid.setVerticalSpacing(6)
+        self.grid.setColumnStretch(2, 1)
+        for column, title in enumerate(("Canal", "Sur la console (avant envoi)", "Élément à envoyer")):
+            head = QLabel(title)
+            head.setStyleSheet(f"color: {MUTED}; font-weight: 600;")
+            self.grid.addWidget(head, 0, column)
+        for row, channel in enumerate(channels, start=1):
+            number = QLabel(channel_number(channel))
+            number.setStyleSheet("font-weight: 700;")
+            name = self.names.get(channel, "")
+            console_name = QLabel(name or ("(sans nom)" if self.names else "—"))
+            if not name:
+                console_name.setStyleSheet(f"color: {MUTED};")
+            combo = QComboBox()
+            combo.addItem(NOTHING, None)
+            for index, preset in enumerate(self.elements):
+                combo.addItem(element_choice_label(preset), index)
+            combo.currentIndexChanged.connect(self.refresh)
+            warn = QLabel("")
+            warn.setStyleSheet(f"color: {WARN};")
+            self.grid.addWidget(number, row, 0)
+            self.grid.addWidget(console_name, row, 1)
+            self.grid.addWidget(combo, row, 2)
+            self.grid.addWidget(warn, row, 3)
+            self.rows[channel] = (combo, warn)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setWidget(host)
+        layout.addWidget(scroll, stretch=1)
 
-        assoc = QHBoxLayout()
+        tools = QHBoxLayout()
         self.assoc_button = QPushButton("Associer d'après les noms de la console")
-        self.assoc_button.clicked.connect(self.auto_associate)
-        assoc.addWidget(self.assoc_button)
-        assoc.addStretch(1)
-        layout.addLayout(assoc)
+        self.assoc_button.clicked.connect(self.apply_kit)
+        self.clear_button = QPushButton("Tout mettre à « rien »")
+        self.clear_button.clicked.connect(self.clear)
+        tools.addWidget(self.assoc_button)
+        tools.addWidget(self.clear_button)
+        tools.addStretch(1)
+        layout.addLayout(tools)
 
+        # Deux lignes : ce qui va partir (toujours à jour), et le dernier événement.
+        self.hint = QLabel("")
+        self.hint.setWordWrap(True)
+        layout.addWidget(self.hint)
         self.status = QLabel("")
         self.status.setWordWrap(True)
+        self.status.setStyleSheet(f"color: {MUTED};")
         layout.addWidget(self.status)
 
         buttons = QHBoxLayout()
         self.undo_button = QPushButton("Annuler le kit")
         self.undo_button.setObjectName("MesTranches")
-        self.undo_button.setToolTip("Remet tous les canaux du dernier kit comme avant son envoi.")
         self.undo_button.clicked.connect(self.undo_requested)
         buttons.addWidget(self.undo_button)
         buttons.addStretch(1)
@@ -99,114 +158,127 @@ class KitDialog(QDialog):
         buttons.addWidget(self.push_button)
         layout.addLayout(buttons)
 
+        self.kit_combo.currentIndexChanged.connect(self.apply_kit)
         if kits:
-            self._load_kit(0)
+            self.apply_kit()
 
-    # --- Contenu ----------------------------------------------------------------
+    # --- Remplissage -------------------------------------------------------------
     @property
     def kit(self) -> KitInfo:
         return self.kits[self.kit_combo.currentIndex()]
 
-    def _load_kit(self, _index: int = 0) -> None:
-        for preset, check, combo, warn in self.rows:
-            for widget in (check, combo, warn):
-                self.grid.removeWidget(widget)
-                widget.deleteLater()
-        self.rows.clear()
+    def _index_of(self, preset: Preset) -> int:
+        """Rang de l'élément dans les menus ; ajouté s'il n'est pas dans la bibliothèque."""
+        for index, element in enumerate(self.elements):
+            if element == preset:
+                return index
+        self.elements.append(preset)
+        index = len(self.elements) - 1
+        for combo, _ in self.rows.values():
+            combo.addItem(element_choice_label(preset), index)
+        return index
+
+    def _set_all(self, assignments: dict[int, Preset]) -> None:
+        for combo, _ in self.rows.values():
+            combo.blockSignals(True)
+            combo.setCurrentIndex(0)
+        for channel, preset in assignments.items():
+            if channel in self.rows:
+                combo = self.rows[channel][0]
+                combo.setCurrentIndex(combo.findData(self._index_of(preset)))
+        for combo, _ in self.rows.values():
+            combo.blockSignals(False)
+        self.refresh()
+
+    def clear(self) -> None:
+        self._set_all({})
+        self.status.setText("")
+
+    def apply_kit(self, *_args) -> None:
+        """Remplit les menus d'après le kit : canaux du fichier, puis noms de la console."""
         self.kit_notes.setText(self.kit.notes)
-        for row, (channel, preset) in enumerate(self.kit.plan):
-            check = QCheckBox(element_label(preset))
-            check.setChecked(True)
-            combo = QComboBox()
-            for label, value in self._channels:
-                combo.addItem(label, value)
-            combo.setCurrentIndex(max(0, combo.findData(channel)))
-            warn = QLabel("")
-            warn.setStyleSheet(f"color: {WARN};")
-            combo.currentIndexChanged.connect(self.refresh_warnings)
-            check.toggled.connect(self.refresh_warnings)
-            self.grid.addWidget(check, row, 0)
-            self.grid.addWidget(combo, row, 1)
-            self.grid.addWidget(warn, row, 2)
-            self.rows.append((preset, check, combo, warn))
-        self.set_names(self.names, associate=bool(self.names))
+        presets = [preset for _, preset in self.kit.plan]
+        if not self.names:
+            self._set_all({channel: preset for channel, preset in self.kit.plan})
+            self.status.setText("Éléments placés d'après le fichier du kit.")
+            return
+        # Avec les noms de la console : un élément non reconnu n'est PAS placé
+        # (il écraserait un élément reconnu sur « son » canal du fichier).
+        channels = auto_assign(presets, self.names, [0] * len(presets))
+        placed = {ch: p for ch, p in zip(channels, presets, strict=True) if ch in self.rows}
+        self._set_all(placed)
+        missing = [element_label(p) for ch, p in zip(channels, presets, strict=True) if ch not in self.rows]
+        text = "Éléments placés d'après les noms de la console : vérifiez chaque ligne."
+        if missing:
+            text += (
+                "\nNon placés (aucun nom ne correspond) : "
+                + ", ".join(missing)
+                + " — choisissez leur canal à la main."
+            )
+        self.status.setText(text)
 
-    def set_names(self, names: dict[int, str], *, associate: bool = False) -> None:
-        """Noms lus sur la console : libellés des canaux, puis association éventuelle."""
-        self.names = dict(names)
-        for _, _, combo, _ in self.rows:
-            for index in range(combo.count()):
-                combo.setItemText(index, self._channel_text(int(combo.itemData(index)), self.names))
-        if associate:
-            self.auto_associate()
-        self.refresh_warnings()
-
-    def auto_associate(self) -> None:
-        presets = [preset for preset, *_ in self.rows]
-        current = [self.channel_of(row) for row in range(len(self.rows))]
-        for row, channel in enumerate(auto_assign(presets, self.names, current)):
-            combo = self.rows[row][2]
-            combo.setCurrentIndex(max(0, combo.findData(channel)))
-        if self.names:
-            self.status.setText("Canaux associés d'après les noms de la console : vérifiez avant d'envoyer.")
-
-    def channel_of(self, row: int) -> int:
-        return int(self.rows[row][2].currentData())
+    def choose(self, channel: int, preset: Preset | None) -> None:
+        """Place un élément sur un canal (None = rien)."""
+        combo = self.rows[channel][0]
+        combo.setCurrentIndex(0 if preset is None else combo.findData(self._index_of(preset)))
 
     # --- Lecture par la fenêtre --------------------------------------------------
+    def element_on(self, channel: int) -> Preset | None:
+        data = self.rows[channel][0].currentData()
+        return None if data is None else self.elements[int(data)]
+
     def plan(self) -> list[tuple[int, Preset]]:
         return [
-            (self.channel_of(row), preset)
-            for row, (preset, check, _, _) in enumerate(self.rows)
-            if check.isChecked()
+            (channel, preset)
+            for channel in self.rows
+            if (preset := self.element_on(channel)) is not None
         ]
 
     def mismatches(self) -> list[tuple[Preset, int]]:
-        """Éléments cochés dont le canal porte un nom qui ne leur ressemble pas."""
-        out = []
-        for channel, preset in self.plan():
-            name = self.names.get(channel, "")
-            if name and not name_matches(preset, name):
-                out.append((preset, channel))
-        return out
+        """Éléments placés sur un canal dont le nom ne leur ressemble pas."""
+        return [
+            (preset, channel)
+            for channel, preset in self.plan()
+            if self.names.get(channel) and not name_matches(preset, self.names[channel])
+        ]
 
-    def duplicates(self) -> list[int]:
-        channels = [channel for channel, _ in self.plan()]
-        return sorted({channel for channel in channels if channels.count(channel) > 1})
-
-    def refresh_warnings(self, *_args) -> None:
-        bad = {(id(preset), channel) for preset, channel in self.mismatches()}
-        dup = set(self.duplicates())
-        for row, (preset, check, combo, warn) in enumerate(self.rows):
-            channel = self.channel_of(row)
-            combo.setEnabled(check.isChecked())
-            if not check.isChecked():
-                warn.setText("")
-            elif channel in dup:
-                warn.setText("⚠ canal en double")
-            elif (id(preset), channel) in bad:
+    def refresh(self, *_args) -> None:
+        suspicious = {channel for _, channel in self.mismatches()}
+        for channel, (_, warn) in self.rows.items():
+            if channel in suspicious:
+                preset = self.element_on(channel)
                 warn.setText("⚠ nom différent")
                 warn.setToolTip(
-                    f"Le canal s'appelle « {self.names.get(channel, '')} » sur la console : "
+                    f"Ce canal s'appelle « {self.names.get(channel, '')} » sur la console : "
                     f"est-ce bien {element_label(preset)} ?"
                 )
             else:
                 warn.setText("")
                 warn.setToolTip("")
-        self.push_button.setEnabled(self._can_push and bool(self.plan()) and not dup)
-
-    _can_push = False
+        count = len(self.plan())
+        self.push_button.setEnabled(self._can_push and count > 0)
+        if not self._can_push:
+            hint = "Connectez d'abord la console pour pouvoir envoyer."
+        elif count == 0:
+            hint = "Choisissez au moins un élément à envoyer."
+        else:
+            hint = f"{count} élément{'s' if count > 1 else ''} à envoyer."
+            if suspicious:
+                n = len(suspicious)
+                hint += f"  ⚠ {n} nom{'s' if n > 1 else ''} à vérifier."
+        self.hint.setText(hint)
+        self.push_button.setToolTip(hint)
 
     def set_console_ready(self, ready: bool, can_undo: bool) -> None:
         self._can_push = ready
         self.undo_button.setEnabled(ready and can_undo)
+        self.undo_button.setToolTip(
+            "Remet tous les canaux du dernier kit comme avant son envoi."
+            if can_undo
+            else "Aucun kit envoyé pour l'instant : rien à annuler."
+        )
         self.assoc_button.setEnabled(bool(self.names))
-        self.refresh_warnings()
-        if not ready:
-            self.push_button.setToolTip("Connectez d'abord la console.")
-        else:
-            self.push_button.setToolTip("Envoie tous les éléments cochés, chacun sur son canal.")
+        self.refresh()
 
     def show_status(self, text: str) -> None:
         self.status.setText(text)
-
