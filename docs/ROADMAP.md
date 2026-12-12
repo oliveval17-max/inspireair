@@ -351,6 +351,25 @@ Preset standard (dépôt)  ×  Profil de salle (~/.local/share/inspireair/rooms/
   fréquences « probables » à surveiller —, présenté clairement comme une
   **estimation** à confirmer par une vraie mesure.
 
+- **Vécu terrain du mainteneur** : le larsen vient dans ~95 % des cas
+  **d'un micro précis**, et d'abord par **la façade** (petites salles
+  communales, bars : scènes étroites, non professionnelles — c'est la façade
+  qui « chante » la première).
+- **Où corriger — décision : deux étages, chacun pour son problème** :
+  - **le larsen → sur la tranche du micro concerné** (cran étroit, ce micro
+    seulement) : c'est l'étage principal ; la mesure par les micros dit quel
+    micro accroche et où ;
+  - **la salle qui « sonne »** (réverbération, harmoniques) → sur l'EQ de la
+    sortie générale, en complément, seulement si la mesure le montre
+    (ouverture très encadrée de la règle d'or : EQ du Main LR uniquement,
+    jamais fader ni mute) ;
+  - **retours de scène** : dans un second temps.
+- **Contrainte des 4 bandes d'EQ par tranche** — deux pistes à vérifier :
+  1. utiliser une bande libre ; sinon proposer de remplacer la correction la
+     moins importante du preset, montrée clairement avant tout envoi ;
+  2. insérer un des 4 effets de la XR18 (égaliseur graphique) sur la tranche :
+     à vérifier dans X-Air Edit (consomme un effet).
+
 ### Questions ouvertes
 
 - [ ] Points de prise des envois USB de la XR18 (avant/après EQ ?) — à certifier
