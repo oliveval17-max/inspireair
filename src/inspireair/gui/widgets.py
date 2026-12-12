@@ -37,11 +37,21 @@ from inspireair.gui.theme import (
 
 
 def clear_layout(layout) -> None:
-    """Vide un layout de ses widgets (avant de re-rendre une vue)."""
+    """Vide un layout (avant de re-rendre une vue), sous-rangées comprises.
+
+    Une sous-rangée (ex. titre de section + bouton « Kit complet… ») n'est
+    pas un widget : sans cette descente, ses widgets restaient affichés sous
+    ceux de la vue suivante (« Voix » par-dessus « Cuivres & Vents »).
+    """
     while layout.count():
         item = layout.takeAt(0)
-        if item.widget():
-            item.widget().deleteLater()
+        widget = item.widget()
+        if widget is not None:
+            widget.setParent(None)  # retiré tout de suite de l'affichage
+            widget.deleteLater()
+        elif item.layout() is not None:
+            clear_layout(item.layout())
+            item.layout().deleteLater()
 
 
 def _icon_pixmap() -> QPixmap | None:
