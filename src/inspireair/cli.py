@@ -148,6 +148,19 @@ def cmd_compare(args: argparse.Namespace) -> int:
     return 1
 
 
+def cmd_desktop(args: argparse.Namespace) -> int:
+    from . import desktop
+
+    if args.remove:
+        removed = desktop.remove()
+        print("InspireAir retiré du menu des applications." if removed else "Rien à retirer.")
+        return 0
+    entry, _icon = desktop.install()
+    print(f"InspireAir ajouté au menu des applications ({entry}).")
+    print("Il peut falloir quelques secondes (ou une reconnexion) pour qu'il apparaisse.")
+    return 0
+
+
 def cmd_kit(args: argparse.Namespace) -> int:
     plan = expand_kit_plan(load_kit(Path(args.path)))  # paire « OH G/D » -> OH G + OH D
     blocks = _parse_blocks(args.blocks)
@@ -263,6 +276,12 @@ def build_parser() -> argparse.ArgumentParser:
     imp.add_argument("-o", "--output", required=True)
     imp.add_argument("--fmt", choices=("yaml", "json"), default="yaml")
     imp.set_defaults(func=cmd_import)
+
+    desk = sub.add_parser(
+        "desktop", help="ajoute InspireAir au menu des applications (Linux, sans sudo)"
+    )
+    desk.add_argument("--remove", action="store_true", help="retire l'entrée du menu")
+    desk.set_defaults(func=cmd_desktop)
 
     exp = sub.add_parser("export", help="exporte un preset en lignes OSC (.chn)")
     exp.add_argument("path")

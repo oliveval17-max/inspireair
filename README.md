@@ -27,14 +27,37 @@ le résultat est visible en direct dans X-Air Edit.
 
 ## Installation
 
+### En une commande (Ubuntu, Debian, Linux Mint…)
+
+Ouvrez un terminal et collez :
+
 ```bash
-pip install .
-inspireair --help
+curl -fsSL https://raw.githubusercontent.com/oliveval17-max/inspireair/main/install.sh | bash
 ```
 
-La bibliothèque de presets, les exemples de kits et l'icône sont embarqués
-dans le paquet : l'interface graphique fonctionne aussi hors dépôt, et vos
-propres tranches restent dans `~/.local/share/inspireair/` (« Mes tranches »).
+Le script vérifie Python (3.10 ou plus), installe si besoin `pipx` et
+`libxcb-cursor0` (votre mot de passe administrateur est alors demandé),
+installe InspireAir avec son interface dans un environnement isolé, puis
+l'ajoute au **menu des applications** avec son icône. Lancez-le ensuite
+depuis le menu (cherchez « InspireAir »), ou avec `inspireair-gui`.
+
+- **Mettre à jour** : relancez la même commande.
+- **Désinstaller** : `inspireair desktop --remove && pipx uninstall inspireair`
+- Vous préférez lire le script avant de l'exécuter (c'est une bonne
+  habitude) : [`install.sh`](install.sh), commenté ligne à ligne.
+
+La bibliothèque de presets, les kits et l'icône sont embarqués dans le
+paquet ; vos propres tranches restent dans `~/.local/share/inspireair/`
+(« Mes tranches ») et ne sont jamais touchées par une mise à jour.
+
+### Pour développer
+
+```bash
+git clone https://github.com/oliveval17-max/inspireair.git && cd inspireair
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev,gui]"
+inspireair-gui
+```
 
 ## Interface graphique (aperçu développeur)
 
@@ -57,11 +80,6 @@ signale un nom qui ne colle pas, et **Annuler le kit** remet tous les canaux
 comme avant.
 En mode Novice, chaque envoi est confirmé ; en mode Pro, des cases
 permettent de choisir les blocs envoyés. Mêmes garde-fous que le CLI.
-
-```bash
-pip install ".[gui]"
-inspireair-gui
-```
 
 ## Usage CLI
 
@@ -103,6 +121,8 @@ inspireair kit mon-kit.yaml --host 192.168.1.100
   ```
 
   Dans la GUI, le plus simple est la fenêtre **Kit complet…** (« Kit libre »).
+- `desktop` : ajoute InspireAir au menu des applications (`--remove` pour le
+  retirer) ; fait automatiquement par `install.sh`.
 - `import` : convertit un fichier `.chn` / `.scn` de X-Air Edit en preset
   (formes strip agrégée et scène supportées, notation k « 4k52 » = 4520 Hz ;
   trim et fader jamais importés, ligne `/preamp` omise à l'export pour ne
