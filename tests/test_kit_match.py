@@ -109,3 +109,20 @@ def test_annulation_du_kit_tout_ou_rien(tmp_path) -> None:
     with pytest.raises(services.ServiceError, match="canal 2"):
         services.undo_kit(console, [1, 2], snapshot_dir=tmp_path)
     assert console.pushed == []
+
+
+def test_association_noms_sans_taille_capture_du_12_decembre(rock_kit) -> None:
+    """Noms relevés sur la capture du mainteneur : toms sans taille, kick sur le 6."""
+    names = {4: "Tom Medium", 5: "Tom Alto", 6: "Kick", 7: "Blabla", 8: "HiHat",
+             9: "Overhd G", 10: "Overhd D", 11: "Rythm Guitar", 12: "Snare 13"}
+    presets = [preset for _, preset in rock_kit.plan]
+    by_element: dict[str, list[int]] = {}
+    for preset, channel in zip(presets, auto_assign(presets, names, [0] * 9), strict=True):
+        by_element.setdefault(preset.element, []).append(channel)
+    assert by_element["Grosse caisse"] == [6]
+    assert by_element["Caisse claire"] == [12]
+    assert by_element["Charley"] == [8]
+    assert by_element["Tom alto 12"] == [5]
+    assert by_element["Tom médium 13"] == [4]
+    assert by_element["Tom basse 14"] == [0] and by_element["Tom basse 16"] == [0]  # non placés
+    assert sorted(by_element["Overhead"]) == [9, 10]

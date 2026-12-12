@@ -423,7 +423,7 @@ def test_comparer_en_pro_ne_porte_que_sur_les_blocs_coches(setup) -> None:
         window.toggle_mode()
 
 
-# --- Kit complet ----------------------------------------------------------------
+# --- Kit complet (par canal) ---------------------------------------------------
 
 DRUMS = {1: "Kick 22", 2: "Snare 13", 3: "HiHat", 4: "Tom 12", 5: "Tom 13", 6: "Tom 14",
          7: "Tom 16", 8: "OH G/D", 9: "OH G/D", 12: "Lead Guitar"}
@@ -439,22 +439,37 @@ def open_kit(window):
     return dialog
 
 
-def test_kit_associe_et_pousse_tout_puis_annule(setup) -> None:
+def elements_by_channel(dialog) -> dict[int, str]:
+    return {channel: preset.element for channel, preset in dialog.plan()}
+
+
+def test_kit_une_ligne_par_canal_noms_figes(setup) -> None:
+    window, fake, _ = setup
+    fake.names = dict(DRUMS)
+    window.connect_console("192.0.2.41")
+    dialog = open_kit(window)
+    assert list(dialog.rows) == [*range(1, 17), 17]  # canaux fixes, dans l'ordre
+    assert elements_by_channel(dialog) == {
+        1: "Grosse caisse", 2: "Caisse claire", 3: "Charley", 4: "Tom alto 12",
+        5: "Tom médium 13", 6: "Tom basse 14", 7: "Tom basse 16", 8: "Overhead", 9: "Overhead",
+    }
+    assert dialog.element_on(12) is None  # Lead Guitar : rien
+    assert dialog.hint.text() == "9 éléments à envoyer."
+    assert not dialog.undo_button.isEnabled()
+    assert "Aucun kit envoyé" in dialog.undo_button.toolTip()
+
+
+def test_kit_pousse_tout_puis_annule(setup) -> None:
     window, fake, calls = setup
     fake.names = dict(DRUMS)
     window.connect_console("192.0.2.41")
     dialog = open_kit(window)
-    assert [channel for channel, _ in dialog.plan()] == list(range(1, 10))
-    assert dialog.mismatches() == [] and dialog.push_button.isEnabled()
-    assert not dialog.undo_button.isEnabled()
-
     dialog.push_requested.emit()
     assert "sur 9 canaux" in calls["confirm"][0]
     assert "• Grosse caisse · Micro unique → 01 · Kick 22" in calls["confirm"][0]
     touched = sorted({address.split("/")[2] for address, _ in fake.pushed})
     assert touched == [f"{n:02d}" for n in range(1, 10)]
     assert "Kit envoyé : 9 canaux" in dialog.status.text()
-    assert window.last_kit_channels() == list(range(1, 10))
     assert dialog.undo_button.isEnabled()
 
     fake.pushed.clear()
@@ -464,17 +479,18 @@ def test_kit_associe_et_pousse_tout_puis_annule(setup) -> None:
     assert "Kit annulé" in dialog.status.text()
 
 
-def test_kit_signale_un_nom_suspect_meme_en_pro(setup) -> None:
+def test_kit_choix_manuel_et_nom_suspect_meme_en_pro(setup) -> None:
     window, fake, calls = setup
     fake.names = dict(DRUMS)
     window.connect_console("192.0.2.41")
     window.toggle_mode()  # Pro : pas de confirmation… sauf nom suspect
     try:
         dialog = open_kit(window)
-        snare_row = next(i for i, (p, *_ ) in enumerate(dialog.rows) if p.element == "Caisse claire")
-        combo = dialog.rows[snare_row][2]
-        combo.setCurrentIndex(combo.findData(12))  # caisse claire sur « Lead Guitar »
-        assert dialog.rows[snare_row][3].text() == "⚠ nom différent"
+        snare = dialog.element_on(2)
+        dialog.choose(2, None)
+        dialog.choose(12, snare)  # caisse claire sur « Lead Guitar »
+        assert dialog.rows[12][1].text() == "⚠ nom différent"
+        assert "1 nom à vérifier" in dialog.hint.text()
         calls["answer"] = False
         dialog.push_requested.emit()
         assert "⚠ Nom différent" in calls["confirm"][0] and "« Lead Guitar »" in calls["confirm"][0]
@@ -483,32 +499,60 @@ def test_kit_signale_un_nom_suspect_meme_en_pro(setup) -> None:
         window.toggle_mode()
 
 
-def test_kit_canal_en_double_bloque(setup) -> None:
-    window, fake, _ = setup
-    fake.names = dict(DRUMS)
-    window.connect_console("192.0.2.41")
-    dialog = open_kit(window)
-    combo = dialog.rows[1][2]
-    combo.setCurrentIndex(combo.findData(1))  # caisse claire sur le canal de la grosse caisse
-    assert dialog.duplicates() == [1]
-    assert "double" in dialog.rows[1][3].text()
-    assert not dialog.push_button.isEnabled()
-
-
-def test_kit_elements_decoches_et_hors_connexion(setup) -> None:
+def test_kit_seulement_quelques_elements_et_hors_connexion(setup) -> None:
     window, fake, calls = setup
-    dialog = open_kit(window)  # pas de console : on peut regarder, pas envoyer
-    assert not dialog.push_button.isEnabled() and not dialog.assoc_button.isEnabled()
+    dialog = open_kit(window)  # pas de console : on peut préparer, pas envoyer
+    assert not dialog.push_button.isEnabled()
+    assert dialog.hint.text().startswith("Connectez d'abord la console")
+    dialog.clear()
     window.connect_console("192.0.2.41")
+    assert not dialog.push_button.isEnabled()
+    assert dialog.hint.text() == "Choisissez au moins un élément à envoyer."
+    kick = next(p for p in dialog.elements if p.element == "Grosse caisse" and p.style == "Rock punchy")
+    dialog.choose(1, kick)
     assert dialog.push_button.isEnabled()
-    for _, check, _, _ in dialog.rows[3:]:
-        check.setChecked(False)  # ce soir : pas de toms ni d'overheads
     dialog.push_requested.emit()
-    assert "sur 3 canaux" in calls["confirm"][0]
-    assert sorted({a.split("/")[2] for a, _ in fake.pushed}) == ["01", "02", "03"]
+    assert "sur 1 canal ?" in calls["confirm"][0]
+    assert sorted({a.split("/")[2] for a, _ in fake.pushed}) == ["01"]
+
+
+def test_confirmation_au_dessus_de_la_fenetre_du_kit(setup) -> None:
+    """Le message de confirmation doit s'ouvrir sur la fenêtre modale active."""
+    from PySide6.QtWidgets import QApplication
+
+    window, _, _ = setup
+    dialog = open_kit(window)
+    original = QApplication.activeModalWidget
+    QApplication.activeModalWidget = staticmethod(lambda: dialog)
+    try:
+        assert window.dialog_parent() is dialog
+    finally:
+        QApplication.activeModalWidget = original
+    assert window.dialog_parent() is window
+
+
+def test_boutons_desactives_ont_un_style(setup) -> None:
+    from inspireair.gui.theme import DARK_QSS
+
+    assert "QPushButton#MesTranches:disabled" in DARK_QSS
+    assert "QPushButton:disabled" in DARK_QSS
 
 
 def test_pas_de_bouton_kit_sans_kit(setup) -> None:
     window, _, _ = setup
     window.open_section("Guitares")
     assert window.kit_button is None
+
+
+def test_kit_elements_non_reconnus_non_places(setup) -> None:
+    """Un élément sans nom correspondant n'écrase pas un élément reconnu."""
+    window, fake, _ = setup
+    fake.names = {4: "Tom Medium", 5: "Tom Alto", 6: "Kick", 7: "Blabla", 8: "HiHat",
+                  9: "Overhd G", 10: "Overhd D", 12: "Snare 13"}
+    window.connect_console("192.0.2.41")
+    dialog = open_kit(window)
+    assert elements_by_channel(dialog) == {
+        4: "Tom médium 13", 5: "Tom alto 12", 6: "Grosse caisse", 8: "Charley",
+        9: "Overhead", 10: "Overhead", 12: "Caisse claire",
+    }
+    assert "Non placés" in dialog.status.text() and "Tom basse 16" in dialog.status.text()

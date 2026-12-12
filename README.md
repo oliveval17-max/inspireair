@@ -50,10 +50,11 @@ plus **Aspirer…** (ranger le réglage d'un canal dans « Mes tranches ») et
 En mode Pro, Pousser **et** Comparer ne portent que sur les blocs cochés.
 Le bouton **↻** à côté du canal cible relit les noms des tranches (après un
 renommage dans X-Air Edit, par exemple).
-Sur la page Batterie, **Kit complet…** pousse tout un kit en un envoi : chaque
-élément est associé à son canal d'après les noms de la console (modifiable),
-un ⚠ signale un nom qui ne colle pas, et **Annuler le kit** remet tous les
-canaux comme avant.
+Sur la page Batterie, **Kit complet…** pousse tout un kit en un envoi : une
+ligne par canal (numéro et nom de la console fixes), l'élément de la
+bibliothèque choisi en face, pré-rempli d'après les noms de la console ; un ⚠
+signale un nom qui ne colle pas, et **Annuler le kit** remet tous les canaux
+comme avant.
 En mode Novice, chaque envoi est confirmé ; en mode Pro, des cases
 permettent de choisir les blocs envoyés. Mêmes garde-fous que le CLI.
 
