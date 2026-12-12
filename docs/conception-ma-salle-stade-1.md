@@ -135,3 +135,11 @@ hors dépôt. Au concert suivant dans le même lieu :
    problèmes à la fois. En contrepartie, **toute fréquence à risque élevé
    s'affiche en tête de liste, en rouge**, avec la mention « chante dès un
    volume bas » : l'indicateur résume la salle, la liste dit où est le danger.
+2. **Estimation contre mesure** :
+   - la **mesure remplace l'estimation** : c'est elle qui donne l'indicateur,
+     les fréquences à surveiller et la base des suggestions ;
+   - l'estimation reste visible **en note** (« Estimé avant mesure :
+     difficile — Mesuré : moyenne ») : le novice apprend à lire une salle ;
+   - sans mesure, le profil affiche l'estimation avec « **Estimation — à
+     confirmer par une mesure** » et ne propose **aucune correction à
+     envoyer** : on ne touche pas la console sur une supposition.
