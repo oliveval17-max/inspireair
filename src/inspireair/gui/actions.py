@@ -14,6 +14,7 @@ contrôleur) : la fenêtre ne fait que demander, confirmer et afficher.
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 
 from PySide6.QtCore import Qt
@@ -38,6 +39,7 @@ from inspireair.gui.kit_dialog import KitDialog, element_label
 from inspireair.gui.library import personal_preset_path
 from inspireair.kit import list_kits
 from inspireair.model import BLOCKS, Preset
+from inspireair.snapshot import UNDO_DEPTH
 from inspireair.storage import save_preset
 
 BLOCK_LABELS = {"config": "Nom/couleur", "hpf": "HPF", "eq": "EQ", "comp": "Comp", "gate": "Gate"}
@@ -47,6 +49,18 @@ COMPARE_SHOWN = 8  # écarts affichés d'emblée ; la liste complète est dans l
 CHANNELS: list[tuple[str, int]] = [(f"Canal {n}", n) for n in range(1, 17)] + [
     ("Aux G/D (17-18)", 17)
 ]
+
+
+def undo_hint(where: str, depth: int) -> str:
+    """Infobulle d'Annuler : combien de retours restent sur ce canal."""
+    if depth == 0:
+        return f"Rien à annuler sur {where}."
+    more = (
+        "c'est le dernier retour possible."
+        if depth == 1
+        else f"encore {depth} retours possibles (clics successifs)."
+    )
+    return f"Remet {where} comme avant le dernier envoi (Ctrl+Z) — {more}"
 
 
 def canaux(count: int) -> str:
@@ -247,7 +261,7 @@ class ConsoleActionsMixin:
                 else "Ouvrez un preset pour pouvoir le pousser."
             )
             self.btn_undo.setToolTip(
-                f"Remet {self.channel_label()} comme avant le dernier envoi (Ctrl+Z)."
+                undo_hint(self.channel_label(), console.undo_depth(self.selected_channel()))
             )
 
     def _channel_changed(self, _index: int) -> None:
@@ -332,9 +346,31 @@ class ConsoleActionsMixin:
     # --- Kit complet -----------------------------------------------------------
     kit_dialog: KitDialog | None = None
 
+    # Pile des kits envoyés (le plus récent en dernier) : Annuler le kit les
+    # remonte un par un, comme Annuler remonte l'historique d'un canal.
+    def kit_history(self) -> list[dict]:
+        raw = self._settings.value("console/kits", "") or ""
+        try:
+            history = json.loads(str(raw)) if raw else []
+        except ValueError:
+            history = []
+        if not history:  # réglage d'une version précédente : un seul kit, sans identifiant
+            legacy = str(self._settings.value("console/dernier_kit", "") or "")
+            channels = [int(p) for p in legacy.split(",") if p.strip().isdigit()]
+            history = [{"group": None, "channels": channels}] if channels else []
+        return [entry for entry in history if entry.get("channels")]
+
+    def _save_kit_history(self, history: list[dict]) -> None:
+        self._settings.setValue("console/kits", json.dumps(history[-UNDO_DEPTH:]))
+        self._settings.remove("console/dernier_kit")
+
+    def last_kit(self) -> dict | None:
+        history = self.kit_history()
+        return history[-1] if history else None
+
     def last_kit_channels(self) -> list[int]:
-        raw = self._settings.value("console/dernier_kit", "") or ""
-        return [int(part) for part in str(raw).split(",") if part.strip().isdigit()]
+        kit = self.last_kit()
+        return list(kit["channels"]) if kit else []
 
     def open_kit_dialog(self, section: str | None = None) -> None:
         kits = list_kits(section=section)
@@ -369,7 +405,9 @@ class ConsoleActionsMixin:
         if dialog is None:
             return
         ready = self.console.is_connected and not self.console.busy
-        dialog.set_console_ready(ready, self.console.can_undo_all(self.last_kit_channels()))
+        kit = self.last_kit()
+        can_undo = bool(kit) and self.console.can_undo_kit(kit["channels"], kit.get("group"))
+        dialog.set_console_ready(ready, can_undo, len(self.kit_history()))
 
     def push_kit(self) -> None:
         dialog = self.kit_dialog
@@ -407,8 +445,16 @@ class ConsoleActionsMixin:
         self.console.push_kit(plan)
 
     def undo_kit(self) -> None:
-        channels = self.last_kit_channels()
-        if not self.console.can_undo_all(channels):
+        kit = self.last_kit()
+        if kit is None:
+            return
+        channels = list(kit["channels"])
+        if not self.console.can_undo_kit(channels, kit.get("group")):
+            self.alert(
+                "Annuler le kit",
+                "Un canal de ce kit a été modifié seul après le kit : annulez d'abord ce "
+                "canal avec « Annuler » (panneau de gauche), puis réessayez.",
+            )
             return
         where = ", ".join(channel_text(channel, self.channel_names) for channel in channels)
         if self.mode == "novice" and not self.confirm(
@@ -420,7 +466,7 @@ class ConsoleActionsMixin:
             return
         if self.kit_dialog is not None:
             self.kit_dialog.show_status("Restauration du kit…")
-        self.console.undo_kit(channels)
+        self.console.undo_kit(channels, kit.get("group"))
 
     # --- Aspirer / Comparer ---------------------------------------------------
     def grab_current(self) -> None:
@@ -494,15 +540,20 @@ class ConsoleActionsMixin:
     def _on_task_done(self, kind: str, report) -> None:
         if kind in ("kit", "kit_undo"):
             channels = [c.channel for c in report.channels]
+            history = self.kit_history()
             if kind == "kit":
-                self._settings.setValue("console/dernier_kit", ",".join(map(str, channels)))
+                history.append({"group": report.group, "channels": channels})
                 message = (
                     f"Kit envoyé : {canaux(len(channels))}, {report.sent} réglages, "
                     "état précédent sauvegardé."
                 )
             else:
+                history = history[:-1]
                 restored = "restauré" if len(channels) == 1 else "restaurés"
                 message = f"Kit annulé : {canaux(len(channels))} {restored}."
+                if history:
+                    message += f" Encore {len(history)} kit{'s' if len(history) > 1 else ''} annulable{'s' if len(history) > 1 else ''}."
+            self._save_kit_history(history)
             self.statusBar().showMessage(message, 15000)
             if getattr(self, "kit_dialog", None) is not None:
                 self.kit_dialog.show_status(message)
@@ -520,7 +571,12 @@ class ConsoleActionsMixin:
             if report.skipped:
                 message += f" Ignorés (absents de cette tranche) : {', '.join(report.skipped)}."
         else:
-            message = f"{where} restauré ({report.sent} réglages)."
+            message = f"{where} restauré ({report.sent} réglages). " + (
+                f"Encore {report.remaining} retour{'s' if report.remaining > 1 else ''} possible"
+                f"{'s' if report.remaining > 1 else ''}."
+                if report.remaining
+                else "C'était le plus ancien retour : le canal est à son état d'origine."
+            )
         self.statusBar().showMessage(message, 15000)
         self.refresh_actions()
 

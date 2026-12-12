@@ -58,7 +58,7 @@ def preset():
 def test_push_sauvegarde_puis_envoie(tmp_path: Path, preset) -> None:
     console = FakeConsole()
     report = services.push_preset(console, preset, 2, snapshot_dir=tmp_path)
-    assert report.undo_file == tmp_path / "undo-ch02.yaml" and report.undo_file.exists()
+    assert report.undo_file == tmp_path / "undo-ch02-0001.yaml" and report.undo_file.exists()
     assert report.sent == len(console.pushed) > 0
     assert report.gate_last
 

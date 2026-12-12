@@ -27,42 +27,95 @@ class CapturingClient(Protocol):
     def capture(self, channel: int, nodes: list[str] | None = None) -> dict[str, list[Any]]: ...
 
 
+# --- Historique d'annulation (12 décembre 2026) ------------------------------------
+#
+# Chaque envoi EMPILE l'état d'avant dans undo-chNN-0001.yaml, -0002… ;
+# chaque Annuler rejoue le plus récent puis le RETIRE. Un débutant qui essaie
+# Rock punchy, puis Funk sec, retrouve son réglage d'origine en deux Annuler.
+# L'ancien fichier unique undo-chNN.yaml (versions précédentes, y compris dans
+# ~/.inspireair/snapshots) compte comme l'entrée la plus ancienne.
+
+UNDO_DEPTH = 20
+"""Retours possibles par canal ; au-delà, les plus anciens sont oubliés."""
+
+
 def undo_path(channel: int, directory: Path | None = None) -> Path:
-    """Où écrire le snapshot undo du canal (dossier de données InspireAir)."""
+    """Ancien fichier unique du canal (format d'avant l'historique)."""
     base = Path(directory) if directory else snapshot_dir()
     return base / f"undo-ch{channel:02d}.yaml"
 
 
-def find_undo(channel: int, directory: Path | None = None) -> Path | None:
-    """Snapshot undo à relire pour ce canal, ou None s'il n'y en a pas.
+def _numbered(channel: int, base: Path) -> list[Path]:
+    return sorted(Path(base).glob(f"undo-ch{channel:02d}-[0-9][0-9][0-9][0-9].yaml"))
+
+
+def _history_in(channel: int, base: Path) -> list[Path]:
+    legacy = undo_path(channel, base)
+    return ([legacy] if legacy.exists() else []) + _numbered(channel, base)
+
+
+def undo_history(channel: int, directory: Path | None = None) -> list[Path]:
+    """Sauvegardes du canal, de la plus ancienne à la plus récente.
 
     Sans dossier explicite, l'ancien emplacement (~/.inspireair/snapshots,
-    versions ≤ 0.1.1) est consulté en secours : un push fait avant la mise à
-    jour reste annulable après.
+    versions ≤ 0.1.1) passe en premier : un envoi fait avant la mise à jour
+    reste annulable après.
     """
-    path = undo_path(channel, directory)
-    if path.exists():
-        return path
-    if directory is None:
-        legacy = undo_path(channel, LEGACY_SNAPSHOT_DIR)
-        if legacy.exists():
-            return legacy
-    return None
+    if directory is not None:
+        return _history_in(channel, Path(directory))
+    return _history_in(channel, LEGACY_SNAPSHOT_DIR) + _history_in(channel, snapshot_dir())
 
 
-def capture_snapshot(client: CapturingClient, channel: int, directory: Path | None = None) -> Path:
-    """Capture l'état courant du canal et l'écrit dans le fichier undo."""
+def undo_depth(channel: int, directory: Path | None = None) -> int:
+    """Nombre de retours encore possibles sur ce canal."""
+    return len(undo_history(channel, directory))
+
+
+def find_undo(channel: int, directory: Path | None = None) -> Path | None:
+    """Sauvegarde que le prochain Annuler rejouera (la plus récente), ou None."""
+    history = undo_history(channel, directory)
+    return history[-1] if history else None
+
+
+def pop_undo(path: Path) -> None:
+    """Retire une sauvegarde de l'historique, une fois rejouée."""
+    Path(path).unlink(missing_ok=True)
+
+
+def snapshot_group(path: Path) -> str | None:
+    """Identifiant du kit qui a créé cette sauvegarde (None pour un envoi seul)."""
+    try:
+        group = load_snapshot(path).get("group")
+    except (OSError, ValueError, yaml.YAMLError):
+        return None
+    return str(group) if group else None
+
+
+def capture_snapshot(
+    client: CapturingClient,
+    channel: int,
+    directory: Path | None = None,
+    group: str | None = None,
+) -> Path:
+    """Capture l'état courant du canal et l'EMPILE dans son historique."""
     replies = client.capture(channel)
     values = snapshot_to_preset_values(replies, channel_prefix(channel), include_eq_on=True)
     payload = {
         "channel": channel,
         "host": client.host,
         "saved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "group": group,
         "values": values,
     }
-    path = undo_path(channel, directory)
-    path.parent.mkdir(parents=True, exist_ok=True)
+    base = Path(directory) if directory else snapshot_dir()
+    base.mkdir(parents=True, exist_ok=True)
+    numbered = _numbered(channel, base)
+    sequence = int(numbered[-1].stem.rsplit("-", 1)[1]) + 1 if numbered else 1
+    path = base / f"undo-ch{channel:02d}-{sequence:04d}.yaml"
     path.write_text(yaml.safe_dump(payload, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    history = undo_history(channel, directory)
+    for old in history[: max(0, len(history) - UNDO_DEPTH)]:
+        pop_undo(old)  # au-delà de UNDO_DEPTH, les plus anciennes sont oubliées
     return path
 
 

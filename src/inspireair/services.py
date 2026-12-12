@@ -18,6 +18,7 @@ au milieu à cause d'une sauvegarde ratée.
 
 from __future__ import annotations
 
+import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
@@ -37,7 +38,10 @@ from .snapshot import (
     compare_details,
     compare_preset,
     find_undo,
+    pop_undo,
     restore_items,
+    snapshot_group,
+    undo_depth,
     undo_path,
 )
 
@@ -72,6 +76,7 @@ class PushReport:
     undo_file: Path | None = None
     label: str = ""
     skipped: list[str] = field(default_factory=list)
+    remaining: int = 0  # retours encore possibles sur ce canal après ce geste
     """Blocs du preset que ce canal ne possède pas (ex. gate/comp sur 17-18)."""
 
     @property
@@ -82,6 +87,7 @@ class PushReport:
 @dataclass
 class KitReport:
     channels: list[PushReport] = field(default_factory=list)
+    group: str | None = None  # identifiant du kit, porté par ses sauvegardes
 
     @property
     def sent(self) -> int:
@@ -108,9 +114,11 @@ def check_guard(items: list[OscItem]) -> None:
             raise ServiceError(f"adresse interdite pour la sécurité ({reason}) : {address}")
 
 
-def _save_undo(client: ConsoleClient, channel: int, snapshot_dir: Path | None) -> Path:
+def _save_undo(
+    client: ConsoleClient, channel: int, snapshot_dir: Path | None, group: str | None = None
+) -> Path:
     try:
-        return capture_snapshot(client, channel, snapshot_dir)
+        return capture_snapshot(client, channel, snapshot_dir, group)
     except XAirError as exc:
         raise ServiceError(
             f"Capture du snapshot undo impossible sur le canal {channel} ({exc}) "
@@ -214,6 +222,8 @@ def undo_channel(
     if check:
         ensure_reachable(client)
     report.sent = client.push(report.items)
+    pop_undo(report.undo_file)  # rejouée : le prochain Annuler remonte plus loin
+    report.remaining = undo_depth(channel, snapshot_dir)
     return report
 
 
@@ -317,11 +327,14 @@ def apply_kit(
 ) -> KitReport:
     """Applique un kit en deux temps : toutes les sauvegardes, puis tous les envois."""
     report = plan_kit(plan, blocks)
+    report.group = uuid.uuid4().hex[:12]
     if check:
         ensure_reachable(client)
     if undo:
         for channel_report in report.channels:
-            channel_report.undo_file = _save_undo(client, channel_report.channel, snapshot_dir)
+            channel_report.undo_file = _save_undo(
+                client, channel_report.channel, snapshot_dir, report.group
+            )
     for channel_report in report.channels:
         channel_report.sent = client.push(channel_report.items)
     return report
@@ -330,17 +343,38 @@ def apply_kit(
 def undo_kit(
     client: ConsoleClient,
     channels: list[int],
+    group: str | None = None,
     *,
     check: bool = True,
     snapshot_dir: Path | None = None,
 ) -> KitReport:
-    """Annule un kit : vérifie TOUTES les sauvegardes avant de restaurer quoi que ce soit."""
-    report = KitReport([plan_undo(channel, snapshot_dir) for channel in channels])
+    """Annule un kit : vérifie TOUTES les sauvegardes avant de restaurer quoi que ce soit.
+
+    Avec son identifiant (group), refuse si un canal a été retouché seul
+    APRÈS le kit : sa dernière sauvegarde n'est alors plus celle du kit.
+    """
+    report = KitReport([plan_undo(channel, snapshot_dir) for channel in channels], group)
+    if group is not None:
+        for channel_report in report.channels:
+            if snapshot_group(channel_report.undo_file) != group:
+                raise ServiceError(
+                    f"Le canal {channel_report.channel} a été modifié après ce kit (envoi "
+                    "seul) : annulez d'abord ce canal avec « Annuler », puis réessayez."
+                )
     if check:
         ensure_reachable(client)
     for channel_report in report.channels:
         channel_report.sent = client.push(channel_report.items)
+    for channel_report in report.channels:
+        pop_undo(channel_report.undo_file)
+        channel_report.remaining = undo_depth(channel_report.channel, snapshot_dir)
     return report
+
+
+def kit_undoable(channels: list[int], group: str, snapshot_dir: Path | None = None) -> bool:
+    """Ce kit peut-il être annulé maintenant (aucun canal retouché seul depuis) ?"""
+    tops = [find_undo(channel, snapshot_dir) for channel in channels]
+    return bool(channels) and all(top is not None and snapshot_group(top) == group for top in tops)
 
 
 def preset_label(preset: Preset) -> str:
