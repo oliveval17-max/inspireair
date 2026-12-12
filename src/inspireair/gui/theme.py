@@ -70,6 +70,14 @@ QPushButton#MesTranches:disabled {{
     background-color: {BG_MID}; color: #4f6178; border-color: #1c2735;
 }}
 QPushButton:disabled {{ color: #5b6b80; }}
+QFrame#ConsoleBox {{
+    border: 1px solid {CARD_BORDER}; border-radius: 12px;
+    background-color: rgba(76, 201, 240, 0.04);
+}}
+QFrame#ConsoleBox QLabel {{ background: transparent; border: none; }}
+QLabel#ConsoleBoxTitle {{
+    color: {AZUR_LIGHT}; font-weight: 700; font-size: 12px; letter-spacing: 1px;
+}}
 """
 
 

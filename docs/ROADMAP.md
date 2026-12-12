@@ -146,6 +146,13 @@ de GUI.
   essaie Rock punchy puis Funk sec retrouve son réglage d'origine. Annuler le
   kit remonte de même la pile des kits, et refuse (en expliquant) si un canal
   du kit a été retouché seul après lui.
+- **Neutralité et cadre « Console »** (12 décembre 2026) : InspireAir ne doit
+  orienter personne vers un style. « Kit libre » est le premier choix et la
+  sélection par défaut de la fenêtre Kit complet ; le kit d'exemple (styles
+  mêlés, doublon du Kit libre) est supprimé ; la doc du CLI montre un fichier
+  de kit générique. Dans le panneau latéral, un cadre « Console » à liseré
+  regroupe tout ce qui agit sur le canal cible (canal, ↻, Aspirer, Comparer,
+  Pousser, Annuler) ; « Mes tranches » reste au-dessus, côté bibliothèque.
 
 ### Modes Novice / Pro
 

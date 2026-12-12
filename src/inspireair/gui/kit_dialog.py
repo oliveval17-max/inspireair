@@ -92,7 +92,9 @@ class KitDialog(QDialog):
         self.setWindowTitle("Kit complet")
         self.setMinimumSize(760, 540)
         self.resize(860, 700)
-        self.kits = [*kits, free_kit()]
+        # « Kit libre » en premier et par défaut : InspireAir reste neutre et
+        # n'oriente personne vers un style (décision du mainteneur).
+        self.kits = [free_kit(), *kits]
         self.library = list(elements)  # toute la section, avant filtrage par style
         self.neutral = neutral
         self.menu: list[Preset] = []  # éléments proposés pour le kit affiché

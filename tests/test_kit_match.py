@@ -148,6 +148,12 @@ def test_style_du_kit(rock_kit) -> None:
     from inspireair.kit import free_kit
 
     assert rock_kit.style == "Rock punchy"
-    exemple = next(kit for kit in list_kits() if kit.name == "Exemple kit batterie")
+    from inspireair.kit import KitInfo
+
+    mixed = [(1, p) for p in {p.style: p for _, p in rock_kit.plan}.values()]
+    from inspireair.gui.library import scan_library
+
+    funk = next(p for _, p in scan_library()["Batterie"] if p.style == "Funk sec")
+    exemple = KitInfo(None, "Mélange", "", [*mixed, (2, funk)])
     assert exemple.style is None  # Funk sec + Rock punchy : styles mêlés
     assert free_kit().style is None and free_kit().plan == []

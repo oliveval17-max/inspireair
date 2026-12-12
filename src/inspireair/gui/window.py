@@ -7,6 +7,7 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QApplication,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QListWidget,
@@ -163,17 +164,28 @@ class InspireAirWindow(
         self.btn_mes_tranches.clicked.connect(self.open_personal)
         layout.addWidget(self.btn_mes_tranches)
 
-        layout.addSpacing(8)
-        # Barre d'actions (ROADMAP) : canal cible, puis les deux gros boutons.
+        layout.addSpacing(4)
+        # Cadre « Console » (retour du mainteneur, 12 décembre 2026) : tout ce
+        # qui agit sur le canal cible est regroupé et entouré d'un liseré, pour
+        # qu'un débutant voie d'un coup d'œil que ces gestes vont ensemble.
+        box = QFrame()
+        box.setObjectName("ConsoleBox")
+        box_layout = QVBoxLayout(box)
+        box_layout.setContentsMargins(10, 8, 10, 10)
+        box_layout.setSpacing(8)
+        box_title = QLabel("Console")
+        box_title.setObjectName("ConsoleBoxTitle")
+        box_layout.addWidget(box_title)
         target = QLabel("Canal cible")
         target.setStyleSheet(f"color: {MUTED}; font-size: 12px;")
-        layout.addWidget(target)
-        layout.addWidget(self._build_channel_selector())
-        layout.addLayout(self._build_secondary_actions())
+        box_layout.addWidget(target)
+        box_layout.addWidget(self._build_channel_selector())
+        box_layout.addLayout(self._build_secondary_actions())
         self.btn_push = QPushButtonBig("Pousser")
         self.btn_undo = QPushButtonBig("Annuler", undo=True)
-        layout.addWidget(self.btn_push)
-        layout.addWidget(self.btn_undo)
+        box_layout.addWidget(self.btn_push)
+        box_layout.addWidget(self.btn_undo)
+        layout.addWidget(box)
 
         credits = QLabel(
             "Conception oliveval17-max\navec Mistral (Vibe Code)\net Claude (Anthropic)\nd'après les travaux de P. Maillot"

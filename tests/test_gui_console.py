@@ -603,10 +603,12 @@ def test_kit_menus_du_style_avec_rien_neutre_et_paires(setup) -> None:
 
 def test_kit_libre_et_styles_meles_proposent_toute_la_batterie(setup) -> None:
     window, _, _ = setup
-    dialog = open_kit(window)
-    dialog.kit_combo.setCurrentIndex(dialog.kit_combo.findText("Exemple kit batterie"))
-    assert any("Funk sec" in label for label in menu_labels(dialog))  # styles mêlés
-    dialog.kit_combo.setCurrentIndex(dialog.kit_combo.count() - 1)
+    window.run_kit_dialog = lambda dialog: None
+    window.open_section("Batterie")
+    window.kit_button.click()
+    dialog = window.kit_dialog
+    # Neutralité : « Kit libre » en premier et sélectionné à l'ouverture.
+    assert dialog.kit_combo.currentIndex() == 0
     assert dialog.kit.free and dialog.plan() == []
     labels = menu_labels(dialog)
     assert any("Funk sec" in label for label in labels)
@@ -690,3 +692,15 @@ def test_kits_empiles_puis_refus_si_canal_retouche(setup) -> None:
     dialog.undo_requested.emit()  # … puis le 1er
     assert window.kit_history() == []
     assert not dialog.undo_button.isEnabled()
+
+
+def test_cadre_console_regroupe_les_gestes_du_canal(setup) -> None:
+    from PySide6.QtWidgets import QFrame
+
+    window, _, _ = setup
+    box = window.findChild(QFrame, "ConsoleBox")
+    assert box is not None
+    for widget in (window.channel_combo, window.btn_refresh, window.btn_grab,
+                   window.btn_compare, window.btn_push, window.btn_undo):
+        assert box.isAncestorOf(widget)
+    assert not box.isAncestorOf(window.btn_mes_tranches)  # côté bibliothèque
