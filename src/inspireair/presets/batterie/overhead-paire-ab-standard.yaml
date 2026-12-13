@@ -19,7 +19,7 @@ notes: 'Micro : Rode M3. Courbe Standard recalculée le 13/12/2026 (docs/batteri
   et droit).'
 config:
   name: OH G/D
-  color: 3
+  color: 1
 hpf:
   'on': true
   freq: 150

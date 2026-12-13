@@ -8,8 +8,8 @@ notes: 'Guitare en DI via un multi-effets avec simulation d''ampli et de baffle
   en balance. Guitare rythmique : creuse 3,2 kHz et coupe plus tôt dans les aigus
   pour laisser la place à la lead. Compresseur coupé : la simulation compresse déjà.'
 config:
-  name: Guitar Rhy
-  color: 3
+  name: Rythm Guitar
+  color: 2
 hpf:
   'on': true
   freq: 100

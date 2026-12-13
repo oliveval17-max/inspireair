@@ -17,7 +17,7 @@ notes: 'Micro : t.bone BD 200. Courbe Standard recalculée le 13/12/2026 (docs/b
   Hz, plus bas que le 14" (voir tom-basse-14).'
 config:
   name: Tom 16
-  color: 7
+  color: 1
 hpf:
   'on': true
   freq: 50

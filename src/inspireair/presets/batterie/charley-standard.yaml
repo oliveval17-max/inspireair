@@ -17,7 +17,7 @@ notes: 'Micro : t.bone SC 1000 (cellule du Rode M3). Courbe Standard recalculée
   brutal, il mange le swing.'
 config:
   name: Hi-Hat
-  color: 4
+  color: 1
 hpf:
   'on': true
   freq: 390

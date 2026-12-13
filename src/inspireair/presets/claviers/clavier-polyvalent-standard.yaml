@@ -7,8 +7,8 @@ notes: 'Clavier d''accompagnement dans un groupe, sorties jack en niveau ligne s
   : centre logarithmique des plages publiées, gains modérés. À corriger à l''oreille
   en balance. Un clavier seul (piano solo) demanderait plus de grave et de brillance.'
 config:
-  name: Keys
-  color: 7
+  name: Keyboard
+  color: 6
 eq:
 - band: 1
   type: LCut

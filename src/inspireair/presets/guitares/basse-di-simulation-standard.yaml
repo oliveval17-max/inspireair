@@ -8,8 +8,8 @@ notes: 'Basse en DI via un multi-effets avec simulation d''ampli (studio MVM : Z
   en balance. Plénitude à 126 Hz, au-dessus du punch de la grosse caisse (69 Hz)
   : chacun sa place.'
 config:
-  name: Bass
-  color: 6
+  name: Bass Guitar
+  color: 4
 hpf:
   'on': true
   freq: 35

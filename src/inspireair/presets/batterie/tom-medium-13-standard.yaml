@@ -15,7 +15,7 @@ notes: 'Micro : t.bone CD 55. Courbe Standard recalculée le 13/12/2026 (docs/ba
   300 ms) : un tom médium résonne plus longtemps qu''un alto.'
 config:
   name: Tom 13
-  color: 6
+  color: 1
 hpf:
   'on': true
   freq: 60

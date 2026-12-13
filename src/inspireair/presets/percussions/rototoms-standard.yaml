@@ -7,7 +7,7 @@ notes: 'Rototoms au micro dynamique de tom (studio MVM : t.bone CD 55). FRAGILE
   des plages publiées, gains modérés. À corriger à l''oreille en balance.'
 config:
   name: Rototoms
-  color: 4
+  color: 9
 hpf:
   'on': true
   freq: 80
