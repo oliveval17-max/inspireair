@@ -33,7 +33,9 @@ def strip_state(state: dict, prefix: str) -> dict:
             for k, v in state.items() if k.startswith(prefix)}
 
 
-def client_for(console: EmulatedXR18, pacing: float = 0.0) -> XAirClient:
+def client_for(console: EmulatedXR18, pacing: float = 0.001) -> XAirClient:
+    # Une petite pause, comme le vrai client (15 ms) : sans elle, sur une machine
+    # chargée (CI), la file UDP peut déborder et des messages se perdre.
     return XAirClient(console.host, port=console.port, timeout=1.0, pacing=pacing)
 
 
