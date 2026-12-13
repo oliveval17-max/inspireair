@@ -905,3 +905,22 @@ def test_etat_du_controleur_modifie_dans_le_fil_de_l_interface(tmp_path) -> None
     controller.push(preset, 6)  # console muette → déconnexion depuis la tâche de fond
     wait(lambda: not controller.is_connected and not controller.busy)
     assert writes and all(in_gui for _, in_gui in writes), writes
+
+
+def test_kit_sur_console_sans_aucun_nom_suit_le_fichier(setup) -> None:
+    """Retour terrain du 13/12 : console remise à zéro (aucune tranche nommée) →
+    le kit se place d'après son fichier, au lieu de ne rien placer du tout."""
+    window, fake, _ = setup
+    fake.names = {channel: "" for channel in range(1, 18)}
+    window.connect_console("192.0.2.41")
+    window.run_kit_dialog = lambda dialog: None
+    window.open_section("Batterie")
+    window.kit_button.click()
+    dialog = window.kit_dialog
+    dialog.kit_combo.setCurrentIndex(
+        dialog.kit_combo.findText("Kit complet Studio MVM (exemple de plan de scène)")
+    )
+    placed = elements_by_channel(dialog)
+    assert sorted(placed) == list(range(1, 18))
+    assert placed[1] == "Basse" and placed[3] == "Grosse caisse" and placed[17] == "Clavier polyvalent"
+    assert dialog.status.text() == "Éléments placés d'après le fichier du kit."
