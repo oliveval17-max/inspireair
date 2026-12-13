@@ -141,10 +141,12 @@ def test_kit_complet_studio_mvm_sur_toute_la_console(xr18, tmp_path: Path) -> No
     assert [channel for channel, _ in plan] == list(range(1, 18))
     names = {channel: p.config.name for channel, p in plan}
     assert (names[10], names[11]) == ("OH G", "OH D")
-    client = client_for(xr18)
+    # ~570 messages : sans pause, la file UDP de réception déborde et des messages
+    # se perdent (c'est exactement pour ça que le vrai client fait 15 ms de pause).
+    client = client_for(xr18, pacing=0.002)
     report = services.apply_kit(client, plan, snapshot_dir=tmp_path)
     sent = sum(len(r.items) for r in report.channels)
-    xr18.wait_for(sent, timeout=10)
+    xr18.wait_for_sets(sent, timeout=10)
     for channel, preset in plan:
         assert services.compare_channel_explained(client, preset, channel).identical, channel
     assert not xr18.problems, xr18.problems
