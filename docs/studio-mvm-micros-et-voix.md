@@ -79,10 +79,11 @@ réduite à +1 dB pour laisser la place à la voix lead.
    cellule du Rode M3 ; on utilise donc les données du M3.
 2. ~~Clavier~~ : réponse du mainteneur — jack stéréo vers deux jacks mono,
    sans DI, sur le retour aux.
-3. **Ancienne voix femme** (non vérifiée) : on la **retire**, remplacée par
-   les nouvelles voix femme SM58 et e945 ? Ou on la recalcule aussi pour
-   l'e835 ?
-4. **Chœurs** : un seul preset « chœurs SM58 », ou homme / femme ?
+3. ~~Ancienne voix femme~~ : réponse du mainteneur — **retirée**, remplacée
+   par les voix femme SM58 et e945. Vérifications formelles prévues avec
+   deux chanteuses (une professionnelle, une amatrice).
+4. ~~Chœurs~~ : réponse du mainteneur — **un seul preset « Chœurs SM58 »**,
+   on fait simple.
 
 ## Sources
 
