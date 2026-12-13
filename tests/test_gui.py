@@ -103,14 +103,14 @@ def test_mode_pro_preset_voix_valeurs_exactes():
 
     for presets in scan_library()["Voix"]:
         _path, preset = presets
-        if preset.element == "Lead" and preset.tessiture == "Homme":
+        if preset.element == "Lead" and preset.variant == "Micro e835":
             joined = "\n".join(format_raw_processing(preset))
             assert "HPF : ON 100 Hz" in joined
             assert "ratio 3:1" in joined
             assert "seuil -18 dB" in joined
             assert "250 Hz -2 dB" in joined
             return
-    pytest.fail("preset lead-homme-standard introuvable dans la bibliothèque")
+    pytest.fail("preset lead-homme-e835-standard introuvable dans la bibliothèque")
 
 
 def test_preset_title_avec_config():

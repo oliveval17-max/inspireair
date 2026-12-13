@@ -91,6 +91,10 @@ VARIANT_IDS: dict[str, str] = {
     "Mono": "mono",
     "Paire A-B": "spaced-pair-ab",
     "RAZ": "reset",
+    # Un preset de voix par micro (décision du 13/12/2026) : le micro est la variante.
+    "Micro e835": "mic-e835",
+    "Micro SM58": "mic-sm58",
+    "Micro e945": "mic-e945",
 }
 
 TESSITURE_IDS: dict[str, str] = {"Homme": "male", "Femme": "female"}

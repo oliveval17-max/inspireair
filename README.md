@@ -89,7 +89,7 @@ permettent de choisir les blocs envoyés. Mêmes garde-fous que le CLI.
 
 ```bash
 inspireair show src/inspireair/presets/batterie/grosse-caisse-micro-unique-standard.yaml
-inspireair validate src/inspireair/presets/voix/lead-femme-standard.yaml
+inspireair validate src/inspireair/presets/voix/lead-femme-sm58-standard.yaml
 inspireair push src/inspireair/presets/batterie/caisse-claire-top-standard.yaml \
     --host 192.168.1.100 --channel 2 --blocks hpf,eq,comp,gate
 inspireair grab --host 192.168.1.100 --channel 2 -o ma-balance.yaml \

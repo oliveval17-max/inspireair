@@ -151,9 +151,9 @@ def test_style_du_kit(rock_kit) -> None:
     from inspireair.kit import KitInfo
 
     mixed = [(1, p) for p in {p.style: p for _, p in rock_kit.plan}.values()]
-    from inspireair.gui.library import scan_library
-
     from dataclasses import replace
+
+    from inspireair.gui.library import scan_library
 
     kick = next(p for _, p in scan_library()["Batterie"] if p.element == "Grosse caisse")
     autre = replace(kick, style="Funk sec")  # un second style (réglage d'un ami, par ex.)

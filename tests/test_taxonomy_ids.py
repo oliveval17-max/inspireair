@@ -52,9 +52,9 @@ def test_les_presets_livres_sont_neutres() -> None:
 
 
 def test_le_programme_voit_toujours_du_francais() -> None:
-    preset = load_preset(PRESETS_ROOT / "voix" / "lead-femme-standard.yaml")
-    assert (preset.instrument, preset.element, preset.tessiture, preset.style) == (
-        "Voix", "Lead", "Femme", "Standard",
+    preset = load_preset(PRESETS_ROOT / "voix" / "lead-femme-sm58-standard.yaml")
+    assert (preset.instrument, preset.element, preset.variant, preset.tessiture, preset.style) == (
+        "Voix", "Lead", "Micro SM58", "Femme", "Standard",
     )
 
 
