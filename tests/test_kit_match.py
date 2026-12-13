@@ -175,3 +175,54 @@ def test_paire_posee_trois_fois_refusee(rock_kit) -> None:
     assert [p.config.name for _, p in expand_kit_plan([(9, oh), (10, oh)])] == ["OH G", "OH D"]
     with pytest.raises(ValueError, match="trois fois"):
         expand_kit_plan([(9, oh), (10, oh), (11, oh)])
+
+
+# --- Retour terrain du 13/12 : kit complet sur une console déjà nommée --------
+
+CONSOLE_MVM = {
+    1: "Bass", 2: "Rototoms", 3: "Kick 22", 4: "Tom 16", 5: "Tom 14", 6: "Tom 13",
+    7: "Tom 12", 8: "Snare 13", 9: "Hi-Hat", 10: "OH G", 11: "OH D", 12: "Guitar Rhy",
+    13: "Guitar Lead", 14: "Lead Vox H", 15: "Lead Vox F", 16: "Choeurs", 17: "Keys",
+}
+
+
+def studio_kit():
+    from inspireair.kit import KITS_ROOT, expand_kit_plan, load_kit
+
+    return expand_kit_plan(load_kit(KITS_ROOT / "kit-complet-studio-mvm.yaml"))
+
+
+def test_kit_complet_reconnu_sur_la_console_deja_nommee() -> None:
+    """Les tranches gardaient les anciens noms (Bass, Guitar Rhy, Keys…) : tout doit
+    quand même se placer, y compris basse, guitares et clavier."""
+    plan = studio_kit()
+    presets = [preset for _, preset in plan]
+    assert auto_assign(presets, CONSOLE_MVM, [0] * len(presets)) == [c for c, _ in plan]
+
+
+def test_familles_basse_guitares_clavier_percussions() -> None:
+    by_element = {(p.instrument, p.element): p for _, p in studio_kit()}
+    basse = by_element[("Guitares", "Basse")]
+    rythmique = by_element[("Guitares", "Rythmique")]
+    lead_gtr = by_element[("Guitares", "Lead")]
+    clavier = by_element[("Claviers", "Clavier polyvalent")]
+    roto = by_element[("Percussions", "Rototoms")]
+    lead_vox = by_element[("Voix", "Lead")]
+    for name in ("Bass", "Basse", "BASS GTR", "Bass Guitar"):
+        assert name_matches(basse, name), name
+    assert not name_matches(basse, "Kick")
+    for name in ("Keys", "Keyboard", "Clavier", "Synth", "Kybd G-D", "Piano"):
+        assert name_matches(clavier, name), name
+    for name in ("Rototoms", "Roto", "Percus"):
+        assert name_matches(roto, name), name
+    # Guitares : « Guitar Rhy » va à la rythmique, « Guitar Lead » à la lead.
+    assert match_score(rythmique, "Guitar Rhy") > match_score(lead_gtr, "Guitar Rhy")
+    assert match_score(lead_gtr, "Guitar Lead") > match_score(rythmique, "Guitar Lead")
+    assert match_score(rythmique, "Rythm Guitar") > match_score(lead_gtr, "Rythm Guitar")
+    choeurs = by_element[("Voix", "Chœurs")]
+    for name in ("Choeurs", "Chœurs", "Chorus", "BV 1"):
+        assert name_matches(choeurs, name), name
+    assert match_score(choeurs, "Choeurs") > match_score(lead_vox, "Choeurs")
+    # Pas de confusion entre guitare lead et voix lead.
+    assert not name_matches(lead_gtr, "Lead Vox H")
+    assert not name_matches(lead_vox, "Lead Guitar")

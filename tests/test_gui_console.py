@@ -548,17 +548,20 @@ def test_pas_de_bouton_kit_sans_kit(setup) -> None:
 
 
 def test_kit_elements_non_reconnus_non_places(setup) -> None:
-    """Un élément sans nom correspondant n'écrase pas un élément reconnu."""
+    """Un élément sans nom correspondant n'écrase pas un élément reconnu ; il reprend
+    le canal du fichier s'il est libre, signalé « ⚠ nom différent » (13/12)."""
     window, fake, _ = setup
     fake.names = {4: "Tom Medium", 5: "Tom Alto", 6: "Kick", 7: "Blabla", 8: "HiHat",
                   9: "Overhd G", 10: "Overhd D", 12: "Snare 13"}
     window.connect_console("192.0.2.41")
     dialog = open_kit(window)
     assert elements_by_channel(dialog) == {
-        4: "Tom médium 13", 5: "Tom alto 12", 6: "Grosse caisse", 8: "Charley",
-        9: "Overhead", 10: "Overhead", 12: "Caisse claire",
+        4: "Tom médium 13", 5: "Tom alto 12", 6: "Grosse caisse", 7: "Tom basse 16",
+        8: "Charley", 9: "Overhead", 10: "Overhead", 12: "Caisse claire",
     }
-    assert "Non placés" in dialog.status.text() and "Tom basse 16" in dialog.status.text()
+    # Tom basse 14 : son canal du fichier (6) est pris par la grosse caisse reconnue.
+    assert "Non placés" in dialog.status.text() and "Tom basse 14" in dialog.status.text()
+    assert "nom différent" in dialog.rows[7][1].text()
 
 
 def test_titres_de_section_ne_se_superposent_pas(setup) -> None:
@@ -924,3 +927,21 @@ def test_kit_sur_console_sans_aucun_nom_suit_le_fichier(setup) -> None:
     assert sorted(placed) == list(range(1, 18))
     assert placed[1] == "Basse" and placed[3] == "Grosse caisse" and placed[17] == "Clavier polyvalent"
     assert dialog.status.text() == "Éléments placés d'après le fichier du kit."
+
+
+def test_kit_nom_inconnu_reprend_le_canal_du_fichier_s_il_est_libre(setup) -> None:
+    """Retour terrain du 13/12 : une tranche au nom inconnu ne doit pas faire sauter
+    l'élément prévu pour elle dans le fichier du kit."""
+    window, fake, _ = setup
+    fake.names = {1: "Truc", 3: "Kick 22", 8: "Snare 13", 17: "Machin"}
+    window.connect_console("192.0.2.41")
+    window.run_kit_dialog = lambda dialog: None
+    window.open_section("Batterie")
+    window.kit_button.click()
+    dialog = window.kit_dialog
+    dialog.kit_combo.setCurrentIndex(
+        dialog.kit_combo.findText("Kit complet Studio MVM (exemple de plan de scène)")
+    )
+    placed = elements_by_channel(dialog)
+    assert sorted(placed) == list(range(1, 18))
+    assert placed[1] == "Basse" and placed[17] == "Clavier polyvalent"
