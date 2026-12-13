@@ -59,7 +59,7 @@ class KitInfo:
 
     @property
     def style(self) -> str | None:
-        """Le style du kit s'il est homogène (Rock punchy), sinon None (styles mêlés)."""
+        """Le style du kit s'il est homogène (Standard), sinon None (styles mêlés)."""
         styles = {preset.style for _, preset in self.plan if preset.instrument != "Divers"}
         return styles.pop() if len(styles) == 1 and not self.free else None
 
@@ -74,8 +74,8 @@ def free_kit() -> KitInfo:
         tr(FREE_KIT_NAME),
         tr(
             "Aucun élément imposé : choisissez, canal par canal, n'importe quel élément "
-            "de la bibliothèque, tous styles confondus (ex. grosse caisse Funk sec et "
-            "caisse claire Rock punchy dans le même kit)."
+            "de la bibliothèque, tous styles confondus (ex. grosse caisse et caisse "
+            "claire de deux styles différents dans le même kit)."
         ),
         [],
         free=True,

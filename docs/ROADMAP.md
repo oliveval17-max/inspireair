@@ -877,3 +877,20 @@ affiché dans son application.
 - **Lacune modèle identifiée** : le filtre side-chain du gate réel
   (`/gate/filter`, ex. `ON 5.0 4k52`) n'est pas modélisé dans notre Preset —
   futur champ possible, à décider à part.
+
+## 13 décembre 2026 — la bibliothèque repart de « Standard »
+
+Décision du mainteneur : les presets « Rock punchy » et « Funk sec » (ex-FMR)
+venaient de recherches de courbes et d'essais, **pas de réglages vérifiés à
+l'oreille**. Donc :
+
+- « Grosse caisse Funk sec » est **supprimée** de la bibliothèque ;
+- les presets « Rock punchy » sont **renommés « Standard »** (mêmes
+  références de micros) ;
+- chaque courbe est ensuite **affinée une par une**, à partir de données
+  publiées, puis **corrigée à l'oreille** en balance réelle (le mainteneur et
+  son fils à la batterie) — exactement le parcours d'un débutant.
+
+Les styles « Rock punchy », « Funk sec »… restent connus du logiciel (anciens
+fichiers, futurs réglages d'amis musiciens).
+

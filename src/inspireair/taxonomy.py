@@ -96,6 +96,10 @@ VARIANT_IDS: dict[str, str] = {
 TESSITURE_IDS: dict[str, str] = {"Homme": "male", "Femme": "female"}
 
 STYLE_IDS: dict[str, str] = {
+    # « Standard » : la base de la base — points de départ neutres, affinés à
+    # l'oreille (décision du 13/12/2026). Les autres styles viendront de vrais
+    # réglages d'amis musiciens ; ils restent connus pour les fichiers existants.
+    "Standard": "standard",
     "Rock punchy": "rock-punchy",
     "Funk sec": "funk-dry",
     "Jazz ouvert": "jazz-open",

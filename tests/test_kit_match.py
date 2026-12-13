@@ -147,15 +147,18 @@ def test_paire_overheads_en_g_et_d(rock_kit) -> None:
 def test_style_du_kit(rock_kit) -> None:
     from inspireair.kit import free_kit
 
-    assert rock_kit.style == "Rock punchy"
+    assert rock_kit.style == "Standard"
     from inspireair.kit import KitInfo
 
     mixed = [(1, p) for p in {p.style: p for _, p in rock_kit.plan}.values()]
     from inspireair.gui.library import scan_library
 
-    funk = next(p for _, p in scan_library()["Batterie"] if p.style == "Funk sec")
-    exemple = KitInfo(None, "Mélange", "", [*mixed, (2, funk)])
-    assert exemple.style is None  # Funk sec + Rock punchy : styles mêlés
+    from dataclasses import replace
+
+    kick = next(p for _, p in scan_library()["Batterie"] if p.element == "Grosse caisse")
+    autre = replace(kick, style="Funk sec")  # un second style (réglage d'un ami, par ex.)
+    exemple = KitInfo(None, "Mélange", "", [*mixed, (2, autre)])
+    assert exemple.style is None  # Standard + Funk sec : styles mêlés
     assert free_kit().style is None and free_kit().plan == []
 
 

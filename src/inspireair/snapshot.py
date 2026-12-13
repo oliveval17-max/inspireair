@@ -31,7 +31,7 @@ class CapturingClient(Protocol):
 #
 # Chaque envoi EMPILE l'état d'avant dans undo-chNN-0001.yaml, -0002… ;
 # chaque Annuler rejoue le plus récent puis le RETIRE. Un débutant qui essaie
-# Rock punchy, puis Funk sec, retrouve son réglage d'origine en deux Annuler.
+# un style, puis un autre, retrouve son réglage d'origine en deux Annuler.
 # L'ancien fichier unique undo-chNN.yaml (versions précédentes, y compris dans
 # ~/.inspireair/snapshots) compte comme l'entrée la plus ancienne.
 

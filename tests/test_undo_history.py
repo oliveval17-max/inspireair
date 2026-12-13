@@ -50,9 +50,9 @@ def presets_by_style():
     from inspireair.gui.library import scan_library
 
     drums = [p for _, p in scan_library()["Batterie"]]
-    rock = next(p for p in drums if p.element == "Caisse claire")
-    funk = next(p for p in drums if p.element == "Grosse caisse" and p.style == "Funk sec")
-    return rock, funk
+    snare = next(p for p in drums if p.element == "Caisse claire")
+    kick = next(p for p in drums if p.element == "Grosse caisse")
+    return snare, kick
 
 
 def test_le_debutant_retrouve_son_reglage_d_origine(tmp_path: Path) -> None:

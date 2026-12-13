@@ -110,7 +110,7 @@ def test_mode_pro_preset_voix_valeurs_exactes():
             assert "seuil -18 dB" in joined
             assert "250 Hz -2 dB" in joined
             return
-    pytest.fail("preset lead-homme-rock-punchy introuvable dans la bibliothèque")
+    pytest.fail("preset lead-homme-standard introuvable dans la bibliothèque")
 
 
 def test_preset_title_avec_config():
