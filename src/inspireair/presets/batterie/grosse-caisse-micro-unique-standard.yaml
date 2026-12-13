@@ -18,7 +18,7 @@ notes: 'Micro : EV PL33. Courbe Standard recalculée le 13/12/2026 (docs/batteri
   (4:1, attaque lente) laisse la transitoire passer puis tient le bas.'
 config:
   name: Kick 22
-  color: 4
+  color: 1
 hpf:
   'on': true
   freq: 30

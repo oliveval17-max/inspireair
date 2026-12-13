@@ -16,7 +16,7 @@ notes: 'Micro : t.bone CD 55. Courbe Standard recalculée le 13/12/2026 (docs/ba
   à release longue. Voir tom-basse-16 pour l''autre tom.'
 config:
   name: Tom 14
-  color: 6
+  color: 1
 hpf:
   'on': true
   freq: 55

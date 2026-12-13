@@ -894,3 +894,13 @@ l'oreille**. Donc :
 Les styles « Rock punchy », « Funk sec »… restent connus du logiciel (anciens
 fichiers, futurs réglages d'amis musiciens).
 
+## 13 décembre 2026 — couleurs et noms des tranches
+
+- **Une couleur par famille** dans tous les presets livrés (palette X-Air) :
+  batterie rouge, percussions rouge inversé, basse bleue, guitares vertes,
+  claviers cyan, voix magenta, cuivres et vents jaune. Vérifié par
+  `tests/test_couleurs_familles.py`.
+- Noms de tranches renommés par le mainteneur : « Bass Guitar »,
+  « Rythm Guitar » (« Rhythm Guitar » dépasserait les 12 caractères de la
+  console), « Lead Guitar », « Keyboard ».
+

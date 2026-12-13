@@ -8,8 +8,8 @@ notes: 'Guitare en DI via un multi-effets avec simulation d''ampli et de baffle
   en balance. Guitare lead : renforce 3,2 kHz (présence du solo) et garde ses aigus
   jusqu''à 9,5 kHz. Compresseur coupé : la simulation compresse déjà.'
 config:
-  name: Guitar Lead
-  color: 3
+  name: Lead Guitar
+  color: 2
 hpf:
   'on': true
   freq: 100
