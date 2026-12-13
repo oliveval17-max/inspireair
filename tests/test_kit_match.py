@@ -30,7 +30,11 @@ def rock_kit():
 def test_kits_livres(rock_kit) -> None:
     assert rock_kit.sections == {"Batterie"}
     assert len(rock_kit.plan) == 9
-    assert list_kits(section="Voix") == []
+    # Seul le kit complet d'exemple touche aux voix.
+    assert [kit.name for kit in list_kits(section="Voix")] == [
+        "Kit complet Studio MVM (exemple de plan de scène)"
+    ]
+    assert list_kits(section="Cuivres & Vents") == []
 
 
 def test_association_sur_la_console_du_mainteneur(rock_kit) -> None:

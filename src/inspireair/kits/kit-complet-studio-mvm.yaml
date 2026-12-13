@@ -1,0 +1,44 @@
+name: Kit complet Studio MVM (exemple de plan de scène)
+notes: >-
+  Exemple de plan de scène complet sur XR18 (studio MVM, 13/12/2026), avec
+  les presets « Standard » : basse et guitares en DI via simulateurs d'ampli,
+  batterie repiquée (PL33, SM57, CD 55, BD 200, SC 1000, paire de M3), trois
+  voix et le clavier sur le retour aux. Si ta console est câblée autrement,
+  pars plutôt du « Kit libre ». Chaque canal est sauvegardé avant l'envoi
+  (« Annuler le kit » pour revenir en arrière). Gain d'entrée et faders ne
+  sont jamais touchés. Tout est à corriger à l'oreille en balance.
+entries:
+  - channel: 1
+    preset: ../presets/guitares/basse-di-simulation-standard.yaml
+  - channel: 2
+    preset: ../presets/percussions/rototoms-standard.yaml
+  - channel: 3
+    preset: ../presets/batterie/grosse-caisse-micro-unique-standard.yaml
+  - channel: 4
+    preset: ../presets/batterie/tom-basse-16-standard.yaml
+  - channel: 5
+    preset: ../presets/batterie/tom-basse-14-standard.yaml
+  - channel: 6
+    preset: ../presets/batterie/tom-medium-13-standard.yaml
+  - channel: 7
+    preset: ../presets/batterie/tom-alto-12-standard.yaml
+  - channel: 8
+    preset: ../presets/batterie/caisse-claire-top-standard.yaml
+  - channel: 9
+    preset: ../presets/batterie/charley-standard.yaml
+  - channel: 10
+    preset: ../presets/batterie/overhead-paire-ab-standard.yaml
+  - channel: 11
+    preset: ../presets/batterie/overhead-paire-ab-standard.yaml
+  - channel: 12
+    preset: ../presets/guitares/rythmique-di-simulation-standard.yaml
+  - channel: 13
+    preset: ../presets/guitares/lead-di-simulation-standard.yaml
+  - channel: 14
+    preset: ../presets/voix/lead-homme-sm58-standard.yaml
+  - channel: 15
+    preset: ../presets/voix/lead-femme-e945-standard.yaml
+  - channel: 16
+    preset: ../presets/voix/choeurs-sm58-standard.yaml
+  - channel: 17
+    preset: ../presets/claviers/clavier-polyvalent-standard.yaml

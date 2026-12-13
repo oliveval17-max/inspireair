@@ -543,7 +543,7 @@ def test_boutons_desactives_ont_un_style(setup) -> None:
 
 def test_pas_de_bouton_kit_sans_kit(setup) -> None:
     window, _, _ = setup
-    window.open_section("Guitares")
+    window.open_section("Cuivres & Vents")  # aucun kit ne touche cette section
     assert window.kit_button is None
 
 

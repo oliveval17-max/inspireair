@@ -152,6 +152,14 @@ class EmulatedXR18:
         self.state[address] = value
 
     # --- Aide aux tests ---------------------------------------------------------
+    def wait_for_sets(self, count: int, timeout: float = 5.0) -> None:
+        """Attend que `count` réglages (messages avec valeur) aient été appliqués."""
+        deadline = time.monotonic() + timeout
+        while sum(1 for r in self.received if r.params) < count and time.monotonic() < deadline:
+            time.sleep(0.005)
+        done = sum(1 for r in self.received if r.params)
+        assert done >= count, f"{done} réglages reçus sur {count} attendus"
+
     def wait_for(self, count: int, timeout: float = 3.0) -> None:
         """Attend que `count` messages au total soient arrivés (UDP : sans accusé)."""
         deadline = time.monotonic() + timeout

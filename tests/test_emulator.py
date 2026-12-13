@@ -131,3 +131,22 @@ def test_kit_puis_annuler_le_kit(xr18, tmp_path: Path) -> None:
             k: v for k, v in xr18.state.items() if k.startswith(prefix)
         }
     assert not xr18.problems, xr18.problems
+
+
+def test_kit_complet_studio_mvm_sur_toute_la_console(xr18, tmp_path: Path) -> None:
+    """Le kit d'exemple couvre les 17 tranches et passe en vrai OSC, sans faute."""
+    from inspireair.kit import KITS_ROOT, expand_kit_plan, load_kit
+
+    plan = expand_kit_plan(load_kit(KITS_ROOT / "kit-complet-studio-mvm.yaml"))
+    assert [channel for channel, _ in plan] == list(range(1, 18))
+    names = {channel: p.config.name for channel, p in plan}
+    assert (names[10], names[11]) == ("OH G", "OH D")
+    # ~570 messages : sans pause, la file UDP de réception déborde et des messages
+    # se perdent (c'est exactement pour ça que le vrai client fait 15 ms de pause).
+    client = client_for(xr18, pacing=0.002)
+    report = services.apply_kit(client, plan, snapshot_dir=tmp_path)
+    sent = sum(len(r.items) for r in report.channels)
+    xr18.wait_for_sets(sent, timeout=10)
+    for channel, preset in plan:
+        assert services.compare_channel_explained(client, preset, channel).identical, channel
+    assert not xr18.problems, xr18.problems
