@@ -1,0 +1,51 @@
+instrument: percussion
+element: rototoms
+style: standard
+notes: 'Rototoms au micro dynamique de tom (studio MVM : t.bone CD 55). FRAGILE
+  : aucune source sérieuse ; règle des toms aigus décalée vers le haut. Courbe Standard
+  calculée le 13/12/2026 (docs/instruments-standard-calcul.md) : centre logarithmique
+  des plages publiées, gains modérés. À corriger à l''oreille en balance.'
+config:
+  name: Rototoms
+  color: 4
+hpf:
+  'on': true
+  freq: 80
+gate:
+  'on': true
+  thr: -45.0
+  range: 50.0
+  attack: 1
+  hold: 80
+  release: 250
+eq:
+- band: 1
+  type: PEQ
+  freq: 155
+  gain: 2.0
+  q: 1.8
+- band: 2
+  type: PEQ
+  freq: 490
+  gain: -3.0
+  q: 1.8
+- band: 3
+  type: PEQ
+  freq: 3500
+  gain: 2.0
+  q: 1.4
+- band: 4
+  type: HShv
+  freq: 8000
+  gain: 0.0
+  q: 0.8
+comp:
+  'on': true
+  thr: -20.0
+  ratio: 3.0
+  attack: 10
+  hold: 10
+  release: 200
+  knee: 2
+  mgain: 5.0
+  mix: 100

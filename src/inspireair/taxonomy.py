@@ -46,6 +46,7 @@ ELEMENT_IDS: dict[str, dict[str, str]] = {
         "Charley": "hi-hat",
     },
     "Percussions": {
+        "Rototoms": "rototoms",
         "Djembés": "djembe",
         "Bongos": "bongos",
         "Congas": "congas",
@@ -71,6 +72,7 @@ ELEMENT_IDS: dict[str, dict[str, str]] = {
         "Piano électrique": "electric-piano",
         "Orgue": "organ",
         "Synthés": "synth",
+        "Clavier polyvalent": "all-round-keyboard",
     },
     "Cuivres & Vents": {
         "Trompette": "trumpet",
@@ -95,6 +97,7 @@ VARIANT_IDS: dict[str, str] = {
     "Micro e835": "mic-e835",
     "Micro SM58": "mic-sm58",
     "Micro e945": "mic-e945",
+    "DI simulation d'ampli": "di-amp-sim",
 }
 
 TESSITURE_IDS: dict[str, str] = {"Homme": "male", "Femme": "female"}

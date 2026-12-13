@@ -1,0 +1,32 @@
+instrument: keys
+element: all-round-keyboard
+style: standard
+notes: 'Clavier d''accompagnement dans un groupe, sorties jack en niveau ligne sur
+  le retour aux (pas de HPF ni de compresseur sur ce retour : la bande 1 en coupe-bas
+  les remplace). Courbe Standard calculée le 13/12/2026 (docs/instruments-standard-calcul.md)
+  : centre logarithmique des plages publiées, gains modérés. À corriger à l''oreille
+  en balance. Un clavier seul (piano solo) demanderait plus de grave et de brillance.'
+config:
+  name: Keys
+  color: 7
+eq:
+- band: 1
+  type: LCut
+  freq: 140
+  gain: 0.0
+  q: 0.7
+- band: 2
+  type: PEQ
+  freq: 250
+  gain: -3.0
+  q: 1.4
+- band: 3
+  type: PEQ
+  freq: 2800
+  gain: -2.0
+  q: 1.4
+- band: 4
+  type: HShv
+  freq: 10000
+  gain: 0.0
+  q: 0.7

@@ -1,0 +1,47 @@
+instrument: guitars
+element: bass-guitar
+variant: di-amp-sim
+style: standard
+notes: 'Basse en DI via un multi-effets avec simulation d''ampli (studio MVM : Zoom
+  B1on). Courbe Standard calculée le 13/12/2026 (docs/instruments-standard-calcul.md)
+  : centre logarithmique des plages publiées, gains modérés. À corriger à l''oreille
+  en balance. Plénitude à 126 Hz, au-dessus du punch de la grosse caisse (69 Hz)
+  : chacun sa place.'
+config:
+  name: Bass
+  color: 6
+hpf:
+  'on': true
+  freq: 35
+gate:
+  'on': false
+eq:
+- band: 1
+  type: PEQ
+  freq: 126
+  gain: 2.0
+  q: 1.4
+- band: 2
+  type: PEQ
+  freq: 280
+  gain: -3.0
+  q: 1.6
+- band: 3
+  type: PEQ
+  freq: 840
+  gain: 2.0
+  q: 1.4
+- band: 4
+  type: HCut
+  freq: 5000
+  gain: 0.0
+  q: 0.7
+comp:
+  'on': true
+  thr: -20.0
+  ratio: 3.0
+  attack: 10
+  release: 150
+  knee: 2
+  mgain: 2.0
+  mix: 100

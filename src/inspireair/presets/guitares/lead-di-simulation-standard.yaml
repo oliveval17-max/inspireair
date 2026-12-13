@@ -1,0 +1,40 @@
+instrument: guitars
+element: lead-guitar
+variant: di-amp-sim
+style: standard
+notes: 'Guitare en DI via un multi-effets avec simulation d''ampli et de baffle
+  (studio MVM : Zoom G1X on). Courbe Standard calculée le 13/12/2026 (docs/instruments-standard-calcul.md)
+  : centre logarithmique des plages publiées, gains modérés. À corriger à l''oreille
+  en balance. Guitare lead : renforce 3,2 kHz (présence du solo) et garde ses aigus
+  jusqu''à 9,5 kHz. Compresseur coupé : la simulation compresse déjà.'
+config:
+  name: Guitar Lead
+  color: 3
+hpf:
+  'on': true
+  freq: 100
+gate:
+  'on': false
+eq:
+- band: 1
+  type: PEQ
+  freq: 280
+  gain: -3.0
+  q: 1.6
+- band: 2
+  type: PEQ
+  freq: 3200
+  gain: 2.0
+  q: 1.4
+- band: 3
+  type: PEQ
+  freq: 1000
+  gain: 0.0
+  q: 1.0
+- band: 4
+  type: HCut
+  freq: 9500
+  gain: 0.0
+  q: 0.7
+comp:
+  'on': false
