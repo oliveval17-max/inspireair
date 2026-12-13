@@ -155,13 +155,47 @@ def list_kits(root: Path = KITS_ROOT, section: str | None = None) -> list[KitInf
 # --- Association élément -> canal d'après les noms de la console -----------------
 
 # Familles d'éléments et façons courantes de les nommer sur une console.
-FAMILIES: list[tuple[str, tuple[str, ...]]] = [
-    ("grosse caisse", ("kick", "kik", "bd", "gc", "bassdrum", "grossecaisse")),
-    ("caisse claire", ("snare", "sn", "sd", "cc", "caisseclaire", "claire")),
-    ("charley", ("hh", "hihat", "hat", "charley", "charleston", "chh")),
-    ("tom", ("tom", "tm", "floor")),
-    ("overhead", ("oh", "ovh", "overhd", "overhead", "overheads", "cymb", "cymbale", "cymbales")),
-    ("lead", ("vox", "voix", "chant", "voc", "vocal", "vocals")),
+VOCAL = ("vox", "voix", "chant", "voc", "vocal", "vocals")
+GUITAR = ("gtr", "guitar", "guitare", "guit", "gt")
+CHORUS = ("choeur", "choeurs", "chorus", "choir", "bv", "backing", "backs")
+
+
+@dataclass(frozen=True)
+class Family:
+    """Façons courantes de nommer un élément sur une console.
+
+    `section` limite la famille à une section (None = toutes) ; `aliases` :
+    mots qui désignent la famille ; `distinct` : mots qui départagent deux
+    éléments d'une même famille (rythmique / lead) ; `exclude` : mots qui
+    l'écartent (« Bass Drum » n'est pas une basse, « Lead Guitar » pas une voix).
+    """
+
+    section: str | None
+    key: str
+    aliases: tuple[str, ...]
+    distinct: tuple[str, ...] = ()
+    exclude: tuple[str, ...] = ()
+
+
+FAMILIES: list[Family] = [
+    Family("Guitares", "basse", ("bass", "basse", "bg"), exclude=("drum", "kick")),
+    Family("Guitares", "rythmique", GUITAR,
+           distinct=("rhy", "rythm", "rhythm", "rythmique", "rhythmique", "rtm", "rhytm")),
+    Family("Guitares", "lead", GUITAR, distinct=("lead", "solo", "ld")),
+    Family("Claviers", "", ("keys", "key", "keyboard", "keyboards", "kbd", "kybd", "kb",
+                            "clavier", "claviers", "synth", "synthe", "piano", "pno",
+                            "orgue", "organ", "pad", "pads")),
+    Family("Percussions", "rototoms", ("roto", "rototom", "rototoms", "perc", "percu",
+                                       "percus", "percussion", "percussions")),
+    Family(None, "grosse caisse", ("kick", "kik", "bd", "gc", "bassdrum", "grossecaisse")),
+    Family(None, "caisse claire", ("snare", "sn", "sd", "cc", "caisseclaire", "claire")),
+    Family(None, "charley", ("hh", "hihat", "hat", "charley", "charleston", "chh")),
+    Family(None, "tom", ("tom", "tm", "floor")),
+    Family(None, "overhead", ("oh", "ovh", "overhd", "overhead", "overheads", "cymb",
+                              "cymbale", "cymbales")),
+    Family("Voix", "choeurs", VOCAL + CHORUS, distinct=CHORUS),
+    Family("Voix", "lead", VOCAL, distinct=("lead", "lv", "main"),
+           exclude=GUITAR + CHORUS),
 ]
 
 MATCH_THRESHOLD = 50
@@ -169,7 +203,8 @@ MATCH_THRESHOLD = 50
 
 def _tokens(text: str) -> list[str]:
     """« Tom12 / OH G-D » -> ['tom', '12', 'oh', 'g', 'd'] (sans accents, minuscules)."""
-    ascii_text = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode()
+    text = (text or "").replace("œ", "oe").replace("Œ", "Oe").replace("æ", "ae").replace("Æ", "Ae")
+    ascii_text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
     out: list[str] = []
     for raw in "".join(c.lower() if c.isalnum() else " " for c in ascii_text).split():
         word = ""
@@ -186,11 +221,13 @@ def _digits(text: str) -> set[str]:
     return {token for token in _tokens(text) if token.isdigit()}
 
 
-def _family(preset: Preset) -> tuple[str, ...] | None:
+def _family(preset: Preset) -> Family | None:
     element = " ".join(_tokens(preset.element))
-    for key, aliases in FAMILIES:
-        if key in element:
-            return aliases
+    for family in FAMILIES:
+        if family.section not in (None, preset.instrument):
+            continue
+        if family.key in element:
+            return family
     return None
 
 
@@ -206,20 +243,27 @@ def match_score(preset: Preset, channel_name: str) -> int:
     name_digits = {token for token in name_tokens if token.isdigit()}
     if preset_digits and name_digits and not preset_digits & name_digits:
         return 0  # Tom 14 ≠ Tom 16 : les tailles se contredisent
-    aliases = _family(preset)
-    if not aliases:
+    family = _family(preset)
+    if family is None:
         return 0
     joined = "".join(name_tokens)
-    if not any(alias in name_tokens or (len(alias) > 3 and alias in joined) for alias in aliases):
+    if any(word in name_tokens or (len(word) > 3 and word in joined) for word in family.exclude):
+        return 0
+    found = [
+        alias for alias in family.aliases
+        if alias in name_tokens or (len(alias) > 3 and alias in joined)
+    ]
+    if not found:
         return 0
     # Mots distinctifs en commun (« alto », « medium », « basse »…) : départagent
     # « Tom Alto » et « Tom Medium » quand la console n'indique pas la taille.
-    family_words = {alias for alias in aliases}
+    family_words = set(family.aliases)
     element_words = {
         word for word in _tokens(preset.element) if not word.isdigit() and word not in family_words
     }
     bonus = 30 if preset_digits & name_digits else 0
     bonus += 20 if element_words & set(name_tokens) else 0
+    bonus += 20 if set(family.distinct) & set(name_tokens) else 0
     return MATCH_THRESHOLD + bonus
 
 

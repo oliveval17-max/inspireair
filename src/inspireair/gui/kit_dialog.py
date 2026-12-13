@@ -247,9 +247,15 @@ class KitDialog(QDialog):
             self._set_all({channel: preset for channel, preset in plan})
             self.status.setText(tr("Éléments placés d'après le fichier du kit."))
             return
-        # Avec les noms de la console : un élément non reconnu n'est PAS placé
-        # (il écraserait un élément reconnu sur « son » canal du fichier).
+        # Avec les noms de la console : d'abord les éléments reconnus ; un élément
+        # non reconnu reprend le canal du fichier SEULEMENT s'il est resté libre
+        # (sinon il écraserait un élément reconnu — retour terrain du 13/12).
         channels = auto_assign(presets, self.names, [0] * len(presets))
+        used = {channel for channel in channels if channel}
+        for row, (file_channel, _) in enumerate(plan):
+            if not channels[row] and file_channel not in used:
+                channels[row] = file_channel
+                used.add(file_channel)
         pairs = list(zip(channels, presets, strict=True))
         self._set_all({ch: p for ch, p in pairs if ch in self.rows})
         missing = [element_label(p) for ch, p in pairs if ch not in self.rows]
