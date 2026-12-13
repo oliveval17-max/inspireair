@@ -13,13 +13,13 @@
 | 4 | Tom basse 16 | t.bone BD 200 |
 | 5-7 | Toms 14, 13, 12 | t.bone CD 55 |
 | 8 | Caisse claire | Shure SM57 |
-| 9 | Charley | t.bone « SC 1000 » (modèle à confirmer) |
+| 9 | Charley | t.bone SC 1000 (même cellule que le Rode M3, d'après le mainteneur) |
 | 10-11 | Overheads G / D | Rode M3 |
 | 12-13 | Guitares rythmique et lead | DI via Zoom G1X on (multi-effets) |
 | 14 | Lead Vox homme | Shure SM58S |
 | 15 | Lead Vox femme | Sennheiser e945 |
 | 16 | Chœurs | Shure SM58 |
-| 17-18 | Clavier G / D | à préciser (retour aux : EQ seulement) |
+| 17-18 | Clavier G / D | sortie jack stéréo 6,35 → deux jacks mono 6,35 sur le retour aux, **sans DI** (niveau ligne ; EQ seulement) |
 
 ## Ce que disent les fabricants (et ce que ça change)
 
@@ -29,7 +29,7 @@
 | **t.bone CD 55** (toms 12-13-14, rototoms) | 50 Hz-12 kHz, cardioïde | rien sous 50 Hz ni au-dessus de 12 kHz : pas d'« air » à chercher |
 | **t.bone BD 200** (tom 16) | 20 Hz-16 kHz ; **bosse de présence à partir de 3 kHz** ; renfort vers 100 Hz si le micro est loin (> 1 m) | l'attaque est déjà poussée par le micro : **moins de boost vers 3-5 kHz** |
 | **Shure SM57** (caisse claire) | 40 Hz-15 kHz ; bosse de présence là où se trouve le « claquement » ; grave atténué (moins de grosse caisse) | **peu ou pas de boost dans les aigus** ; corps vers 150-250 Hz |
-| **Rode M3** (overheads) | 40 Hz-20 kHz ; environ −3 dB à 100 Hz et −10 dB à 40 Hz ; filtre interne 80 Hz | le micro coupe déjà un peu le grave : HPF console comme filet de sécurité |
+| **Rode M3** (overheads ; et charley via le t.bone SC 1000, même cellule) | 40 Hz-20 kHz ; environ −3 dB à 100 Hz et −10 dB à 40 Hz ; filtre interne 80 Hz | le micro coupe déjà un peu le grave : HPF console comme filet de sécurité |
 | **Shure SM58** (voix homme, chœurs) | 50 Hz-15 kHz ; médiums « éclaircis », grave atténué ; **effet de proximité +6 à +10 dB vers 100 Hz** quand on chante collé | **HPF un peu plus haut** que pour l'e835 (qui a peu d'effet de proximité) |
 | **Sennheiser e945** (voix femme) | 40 Hz-18 kHz, supercardioïde ; **présence +5 dB de 3 à 6 kHz**, pic secondaire à 10 kHz | plus brillant que l'e835 : **moins de boost de présence, pas d'étagère aiguë** |
 | **Sennheiser e835** (référence) | 40 Hz-16 kHz ; présence douce vers 4-5 kHz ; peu d'effet de proximité | c'est la courbe vérifiée à l'oreille, gardée intacte |
@@ -75,9 +75,10 @@ réduite à +1 dB pour laisser la place à la voix lead.
 
 ## Questions pour le mainteneur
 
-1. **Charley** : « t.bone SC 1000 » — introuvable dans le catalogue ;
-   peux-tu vérifier le modèle exact (inscription sur le micro) ?
-2. **Clavier (17-18)** : DI ? Quel boîtier ?
+1. ~~Charley~~ : réponse du mainteneur — le t.bone SC 1000 reprend la
+   cellule du Rode M3 ; on utilise donc les données du M3.
+2. ~~Clavier~~ : réponse du mainteneur — jack stéréo vers deux jacks mono,
+   sans DI, sur le retour aux.
 3. **Ancienne voix femme** (non vérifiée) : on la **retire**, remplacée par
    les nouvelles voix femme SM58 et e945 ? Ou on la recalcule aussi pour
    l'e835 ?
