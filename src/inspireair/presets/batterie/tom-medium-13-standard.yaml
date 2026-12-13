@@ -1,43 +1,54 @@
 instrument: drums
 element: mid-tom-13
 style: standard
-notes: >-
-  Standard tom 13", micro dynamique type cardioïde (T-Bone CD55 ou
-  équivalent), pointé vers le centre de la peau, 30° d'angle. Peau Evans G2 blanche. Même logique
-  que le tom 12 avec tout décalé vers le bas : HPF 70 Hz, corps à 100 Hz,
-  creux de "carton" à 450 Hz. Gate un peu plus patient (release 300 ms) :
-  un tom médium résonne plus longtemps qu'un alto.
+notes: 'Micro : t.bone CD 55. Courbe Standard recalculée le 13/12/2026 (docs/batterie-standard-calcul.md)
+  : centre logarithmique des plages publiées, gains modérés, compensation du micro.
+  À corriger à l''oreille en balance. Les bandes à 0 dB sont neutralisées volontairement
+  (rien d''imposé).
+
+
+  Notes d''origine, pour le placement des micros (les valeurs de réglage qui y sont
+  citées sont les anciennes) : Standard tom 13", micro dynamique type cardioïde
+  (T-Bone CD55 ou équivalent), pointé vers le centre de la peau, 30° d''angle. Peau
+  Evans G2 blanche. Même logique que le tom 12 avec tout décalé vers le bas : HPF
+  70 Hz, corps à 100 Hz, creux de "carton" à 450 Hz. Gate un peu plus patient (release
+  300 ms) : un tom médium résonne plus longtemps qu''un alto.'
 config:
-  name: "Tom 13"
+  name: Tom 13
   color: 6
 hpf:
-  "on": true
-  freq: 70
+  'on': true
+  freq: 60
 gate:
-  "on": true
+  'on': true
   thr: -45.0
   range: 50.0
   attack: 1
   hold: 100
   release: 300
 eq:
-  - band: 1
-    type: PEQ
-    freq: 100
-    gain: 4.0
-    q: 1.8
-  - band: 2
-    type: PEQ
-    freq: 450
-    gain: -4.0
-    q: 1.8
-  - band: 3
-    type: HShv
-    freq: 6500
-    gain: 2.0
-    q: 0.8
+- band: 1
+  type: PEQ
+  freq: 120
+  gain: 2.0
+  q: 1.8
+- band: 2
+  type: PEQ
+  freq: 490
+  gain: -3.0
+  q: 1.8
+- band: 3
+  type: PEQ
+  freq: 3500
+  gain: 2.0
+  q: 1.4
+- band: 4
+  type: HShv
+  freq: 6500
+  gain: 0.0
+  q: 0.8
 comp:
-  "on": true
+  'on': true
   thr: -20.0
   ratio: 3.0
   attack: 10

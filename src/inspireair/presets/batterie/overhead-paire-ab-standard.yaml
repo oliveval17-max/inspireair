@@ -2,39 +2,50 @@ instrument: drums
 element: overheads
 variant: spaced-pair-ab
 style: standard
-notes: >-
-  Standard paire d'overheads (condensateurs cardioïdes, type Rode M3),
-  montage A-B : deux micros espacés, chacun équidistant du centre de la
-  caisse claire, pour une image stéréo stable. PAS DE GATE ici : les
-  overheads portent l'ambiance du kit, un gate les détruirait. HPF à
-  150 Hz (la grosse caisse a son propre micro). EQ : on retire un peu de
-  "boîte" à 500 Hz, une pointe de définition à 4 kHz, de l'air au-delà
-  de 12 kHz. Compresseur très doux (2:1) juste pour tenir l'ensemble.
-  À appliquer sur les DEUX canaux (kit : canaux OH gauche et droit).
+notes: 'Micro : Rode M3. Courbe Standard recalculée le 13/12/2026 (docs/batterie-standard-calcul.md)
+  : centre logarithmique des plages publiées, gains modérés, compensation du micro.
+  À corriger à l''oreille en balance. Les bandes à 0 dB sont neutralisées volontairement
+  (rien d''imposé).
+
+
+  Notes d''origine, pour le placement des micros (les valeurs de réglage qui y sont
+  citées sont les anciennes) : Standard paire d''overheads (condensateurs cardioïdes,
+  type Rode M3), montage A-B : deux micros espacés, chacun équidistant du centre
+  de la caisse claire, pour une image stéréo stable. PAS DE GATE ici : les overheads
+  portent l''ambiance du kit, un gate les détruirait. HPF à 150 Hz (la grosse caisse
+  a son propre micro). EQ : on retire un peu de "boîte" à 500 Hz, une pointe de
+  définition à 4 kHz, de l''air au-delà de 12 kHz. Compresseur très doux (2:1) juste
+  pour tenir l''ensemble. À appliquer sur les DEUX canaux (kit : canaux OH gauche
+  et droit).'
 config:
-  name: "OH G/D"
+  name: OH G/D
   color: 3
 hpf:
-  "on": true
+  'on': true
   freq: 150
 eq:
-  - band: 1
-    type: PEQ
-    freq: 500
-    gain: -3.0
-    q: 1.6
-  - band: 2
-    type: PEQ
-    freq: 4000
-    gain: 1.5
-    q: 1.2
-  - band: 3
-    type: HShv
-    freq: 12000
-    gain: 3.0
-    q: 0.7
+- band: 1
+  type: PEQ
+  freq: 460
+  gain: -3.0
+  q: 1.6
+- band: 2
+  type: PEQ
+  freq: 1700
+  gain: 1.0
+  q: 1.2
+- band: 3
+  type: HShv
+  freq: 14000
+  gain: 2.0
+  q: 0.7
+- band: 4
+  type: PEQ
+  freq: 1000
+  gain: 0.0
+  q: 1.0
 comp:
-  "on": true
+  'on': true
   thr: -18.0
   ratio: 2.0
   attack: 15

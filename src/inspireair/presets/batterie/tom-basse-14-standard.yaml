@@ -1,44 +1,55 @@
 instrument: drums
 element: floor-tom-14
 style: standard
-notes: >-
-  Standard tom basse 14", micro dynamique type cardioïde (T-Bone
-  CD55 ou équivalent), pointé vers le centre de la peau, 30° d'angle. Peau Evans G2 blanche.
-  HPF à 70 Hz. Gate patient (hold 100 ms, release 350 ms) : les toms
-  basse résonnent longuement, un gate court les décapite. EQ : corps
-  autour de 100 Hz (plus haut que le 16"), creux de "carton" à 400 Hz.
-  Compresseur 3:1 à release longue. Voir tom-basse-16 pour l'autre tom.
+notes: 'Micro : t.bone CD 55. Courbe Standard recalculée le 13/12/2026 (docs/batterie-standard-calcul.md)
+  : centre logarithmique des plages publiées, gains modérés, compensation du micro.
+  À corriger à l''oreille en balance. Les bandes à 0 dB sont neutralisées volontairement
+  (rien d''imposé).
+
+
+  Notes d''origine, pour le placement des micros (les valeurs de réglage qui y sont
+  citées sont les anciennes) : Standard tom basse 14", micro dynamique type cardioïde
+  (T-Bone CD55 ou équivalent), pointé vers le centre de la peau, 30° d''angle. Peau
+  Evans G2 blanche. HPF à 70 Hz. Gate patient (hold 100 ms, release 350 ms) : les
+  toms basse résonnent longuement, un gate court les décapite. EQ : corps autour
+  de 100 Hz (plus haut que le 16"), creux de "carton" à 400 Hz. Compresseur 3:1
+  à release longue. Voir tom-basse-16 pour l''autre tom.'
 config:
-  name: "Tom 14"
+  name: Tom 14
   color: 6
 hpf:
-  "on": true
-  freq: 70
+  'on': true
+  freq: 55
 gate:
-  "on": true
+  'on': true
   thr: -42.0
   range: 50.0
   attack: 1
   hold: 100
   release: 350
 eq:
-  - band: 1
-    type: PEQ
-    freq: 100
-    gain: 4.0
-    q: 1.8
-  - band: 2
-    type: PEQ
-    freq: 400
-    gain: -4.0
-    q: 1.8
-  - band: 3
-    type: HShv
-    freq: 5000
-    gain: 1.5
-    q: 0.8
+- band: 1
+  type: PEQ
+  freq: 100
+  gain: 2.0
+  q: 1.8
+- band: 2
+  type: PEQ
+  freq: 390
+  gain: -3.0
+  q: 1.8
+- band: 3
+  type: PEQ
+  freq: 2400
+  gain: 1.5
+  q: 1.4
+- band: 4
+  type: HShv
+  freq: 5000
+  gain: 0.0
+  q: 0.8
 comp:
-  "on": true
+  'on': true
   thr: -18.0
   ratio: 3.0
   attack: 12
