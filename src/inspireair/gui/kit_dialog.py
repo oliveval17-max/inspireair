@@ -241,7 +241,9 @@ class KitDialog(QDialog):
             self.status.setText(tr("Kit libre : choisissez l'élément de chaque canal."))
             return
         presets = [preset for _, preset in plan]
-        if not self.names:
+        # Console sans aucun nom de tranche (neuve, ou tout juste remise à zéro) :
+        # rien à reconnaître, on suit le fichier du kit (retour terrain du 13/12).
+        if not any(str(name).strip() for name in self.names.values()):
             self._set_all({channel: preset for channel, preset in plan})
             self.status.setText(tr("Éléments placés d'après le fichier du kit."))
             return
