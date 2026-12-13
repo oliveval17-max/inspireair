@@ -2,49 +2,56 @@ instrument: drums
 element: snare-drum
 variant: top
 style: standard
-notes: >-
-  Standard caisse claire, micro dynamique SM57 (ou équivalent) à 3 cm du bord,
-  pointé vers le centre de la peau, 20° d'angle, entre la charley et les toms.
-  Référence terrain : caisse claire artisanale 13"x6" (Crash Custom Drums),
-  peau frappée Remo Powerstroke clear. Attaque marquée à 3-4 kHz, corps à 200 Hz, gate rapide
-  pour couper le charley. Pour un son plus large : variante Top+Bottom avec
-  un second SM57 sous la caisse, polarité inversée à vérifier à l'oreille.
+notes: 'Micro : Shure SM57. Courbe Standard recalculée le 13/12/2026 (docs/batterie-standard-calcul.md)
+  : centre logarithmique des plages publiées, gains modérés, compensation du micro.
+  À corriger à l''oreille en balance. Les bandes à 0 dB sont neutralisées volontairement
+  (rien d''imposé).
+
+
+  Notes d''origine, pour le placement des micros (les valeurs de réglage qui y sont
+  citées sont les anciennes) : Standard caisse claire, micro dynamique SM57 (ou
+  équivalent) à 3 cm du bord, pointé vers le centre de la peau, 20° d''angle, entre
+  la charley et les toms. Référence terrain : caisse claire artisanale 13"x6" (Crash
+  Custom Drums), peau frappée Remo Powerstroke clear. Attaque marquée à 3-4 kHz,
+  corps à 200 Hz, gate rapide pour couper le charley. Pour un son plus large : variante
+  Top+Bottom avec un second SM57 sous la caisse, polarité inversée à vérifier à
+  l''oreille.'
 config:
-  name: "Snare 13"
+  name: Snare 13
   color: 9
 hpf:
-  "on":  true
-  freq: 100
+  'on': true
+  freq: 125
 gate:
-  "on":  true
+  'on': true
   thr: -28.0
   range: 18.0
   attack: 1
   hold: 15
   release: 120
 eq:
-  - band: 1
-    type: PEQ
-    freq: 200
-    gain: 3.5
-    q: 2.0
-  - band: 2
-    type: PEQ
-    freq: 450
-    gain: -4.0
-    q: 3.0
-  - band: 3
-    type: PEQ
-    freq: 3500
-    gain: 4.0
-    q: 1.8
-  - band: 4
-    type: HShv
-    freq: 8000
-    gain: 2.5
-    q: 1.0
+- band: 1
+  type: PEQ
+  freq: 190
+  gain: 2.0
+  q: 2.0
+- band: 2
+  type: PEQ
+  freq: 390
+  gain: -3.0
+  q: 2.0
+- band: 3
+  type: PEQ
+  freq: 2600
+  gain: 1.5
+  q: 1.8
+- band: 4
+  type: HShv
+  freq: 8000
+  gain: 0.0
+  q: 1.0
 comp:
-  "on":  true
+  'on': true
   thr: -16.0
   ratio: 4.0
   attack: 12
