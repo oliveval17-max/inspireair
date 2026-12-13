@@ -88,15 +88,15 @@ permettent de choisir les blocs envoyés. Mêmes garde-fous que le CLI.
 ## Usage CLI
 
 ```bash
-inspireair show src/inspireair/presets/batterie/grosse-caisse-micro-unique-funk-sec.yaml
-inspireair validate src/inspireair/presets/voix/lead-femme-rock-punchy.yaml
-inspireair push src/inspireair/presets/batterie/caisse-claire-top-rock-punchy.yaml \
+inspireair show src/inspireair/presets/batterie/grosse-caisse-micro-unique-standard.yaml
+inspireair validate src/inspireair/presets/voix/lead-femme-sm58-standard.yaml
+inspireair push src/inspireair/presets/batterie/caisse-claire-top-standard.yaml \
     --host 192.168.1.100 --channel 2 --blocks hpf,eq,comp,gate
 inspireair grab --host 192.168.1.100 --channel 2 -o ma-balance.yaml \
-    --instrument Batterie --element "Caisse claire" --style "Rock punchy"
+    --instrument Batterie --element "Caisse claire" --style "Standard"
 inspireair import scene.xchn -o scene-importee.yaml
 inspireair undo --host 192.168.1.100 --channel 2
-inspireair compare src/inspireair/presets/batterie/caisse-claire-top-rock-punchy.yaml \
+inspireair compare src/inspireair/presets/batterie/caisse-claire-top-standard.yaml \
     --host 192.168.1.100 --channel 2
 inspireair kit mon-kit.yaml --host 192.168.1.100
 ```
@@ -141,7 +141,7 @@ Chaque preset est un fichier JSON ou YAML lisible et versionnable :
   "instrument": "Batterie",
   "element": "Caisse claire",
   "variant": "Top",
-  "style": "Rock punchy",
+  "style": "Standard",
   "notes": "SM57 à 3 cm du bord, peau sablée.",
   "hpf": { "on": true, "freq": 100 },
   "gate": { "on": true, "thr": -28.0, "range": 18.0, "attack": 1, "hold": 15, "release": 120 },

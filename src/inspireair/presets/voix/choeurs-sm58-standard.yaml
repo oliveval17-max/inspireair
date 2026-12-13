@@ -1,0 +1,42 @@
+instrument: vocals
+element: choir
+variant: mic-sm58
+style: standard
+notes: >-
+  Chœurs au Shure SM58 : soutenir la voix lead sans la masquer.
+  HPF haut (180 Hz, les sources conseillent jusqu'à 200 Hz pour les voix
+  d'appoint), présence réduite à +1 dB pour laisser la place à la lead.
+  Calculé (13/12/2026) à partir de la voix homme e835 vérifiée à l'oreille, en compensant l'écart de réponse entre micros (docs/studio-mvm-micros-et-voix.md). À valider à l'oreille.
+config:
+  name: "Choeurs"
+  color: 5
+hpf:
+  "on": true
+  freq: 180
+gate:
+  "on": false
+eq:
+  - band: 1
+    type: PEQ
+    freq: 250
+    gain: -2.0
+    q: 2.5
+  - band: 2
+    type: PEQ
+    freq: 3200
+    gain: 1.0
+    q: 1.2
+  - band: 3
+    type: HShv
+    freq: 10000
+    gain: 1.5
+    q: 0.7
+comp:
+  "on": true
+  thr: -18.0
+  ratio: 3.0
+  attack: 20
+  release: 180
+  knee: 2
+  mgain: 2.0
+  mix: 100

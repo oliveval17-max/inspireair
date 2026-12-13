@@ -246,7 +246,7 @@ def build_parser() -> argparse.ArgumentParser:
     grab.add_argument("--notes", default="Capturée depuis la console")
     grab.add_argument("--instrument", default="Capture", help="section taxonomie (ex. Batterie)")
     grab.add_argument("--element", default=None, help="élément (défaut : Canal N)")
-    grab.add_argument("--style", default="Balance capturée", help="caractère (ex. Funk sec)")
+    grab.add_argument("--style", default="Balance capturée", help="caractère (ex. Standard)")
     grab.add_argument("--variant", default=None, help="variante (ex. Top, Top+Bottom)")
     grab.add_argument("--tessiture", default=None, choices=TESSITURES)
     grab.set_defaults(func=cmd_grab)

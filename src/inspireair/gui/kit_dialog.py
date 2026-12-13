@@ -3,15 +3,15 @@
 Une ligne par canal de la console, dans l'ordre de la table :
 
     Canal | Sur la console | Élément à envoyer                              |
-    01    | Kick 22       | Grosse caisse · Micro unique · Rock punchy ▾   |
-    08    | OH G/D        | Overhead G · Paire A-B · Rock punchy « OH G » ▾ |
+    01    | Kick 22       | Grosse caisse · Micro unique · Standard ▾      |
+    08    | OH G/D        | Overhead G · Paire A-B · Standard « OH G » ▾    |
     12    | Lead Guitar   | — rien (canal non touché) — ▾                  | non touché
 
 Le numéro et le nom lu sur la console restent fixes ; seul l'élément se
 choisit. Menus :
 - « — rien — » : le canal n'est pas touché (et c'est affiché) ;
 - « ↺ Tranche neutre » : remise à zéro propre (EQ plat, dynamiques coupées) ;
-- les éléments du STYLE du kit (Rock punchy…) ; « Kit libre » ou kit aux
+- les éléments du STYLE du kit (Standard…) ; « Kit libre » ou kit aux
   styles mêlés : toute la bibliothèque de la section ;
 - une paire stéréo (« OH G/D ») apparaît en deux côtés, G et D.
 

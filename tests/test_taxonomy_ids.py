@@ -52,14 +52,14 @@ def test_les_presets_livres_sont_neutres() -> None:
 
 
 def test_le_programme_voit_toujours_du_francais() -> None:
-    preset = load_preset(PRESETS_ROOT / "voix" / "lead-femme-rock-punchy.yaml")
-    assert (preset.instrument, preset.element, preset.tessiture, preset.style) == (
-        "Voix", "Lead", "Femme", "Rock punchy",
+    preset = load_preset(PRESETS_ROOT / "voix" / "lead-femme-sm58-standard.yaml")
+    assert (preset.instrument, preset.element, preset.variant, preset.tessiture, preset.style) == (
+        "Voix", "Lead", "Micro SM58", "Femme", "Standard",
     )
 
 
 def test_aller_retour_et_texte_libre(tmp_path: Path) -> None:
-    preset = load_preset(PRESETS_ROOT / "batterie" / "caisse-claire-top-rock-punchy.yaml")
+    preset = load_preset(PRESETS_ROOT / "batterie" / "caisse-claire-top-standard.yaml")
     preset.style = "Soirée jazz du jeudi"  # style personnel : gardé tel quel
     path = save_preset(preset, tmp_path / "ma-caisse.yaml")
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))

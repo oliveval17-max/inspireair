@@ -28,7 +28,7 @@ def test_shipped_presets_validate(path: Path) -> None:
 
 
 def test_yaml_json_roundtrip(tmp_path: Path) -> None:
-    preset = load_preset(ROOT / "presets" / "batterie" / "caisse-claire-top-rock-punchy.yaml")
+    preset = load_preset(ROOT / "presets" / "batterie" / "caisse-claire-top-standard.yaml")
     json_path = save_preset(preset, tmp_path / "x.json", fmt="json")
     yaml_path = save_preset(preset, tmp_path / "x.yaml", fmt="yaml")
     assert load_preset(json_path) == preset

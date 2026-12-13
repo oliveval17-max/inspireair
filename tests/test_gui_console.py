@@ -435,7 +435,7 @@ def open_kit(window):
     assert window.kit_button is not None
     window.kit_button.click()
     dialog = window.kit_dialog
-    dialog.kit_combo.setCurrentIndex(dialog.kit_combo.findText("Kit batterie Rock punchy 9 micros"))
+    dialog.kit_combo.setCurrentIndex(dialog.kit_combo.findText("Kit batterie Standard 9 micros"))
     return dialog
 
 
@@ -511,7 +511,7 @@ def test_kit_seulement_quelques_elements_et_hors_connexion(setup) -> None:
     window.connect_console("192.0.2.41")
     assert not dialog.push_button.isEnabled()
     assert dialog.hint.text() == "Choisissez au moins un élément à envoyer."
-    kick = next(p for p in dialog.menu if p.element == "Grosse caisse" and p.style == "Rock punchy")
+    kick = next(p for p in dialog.menu if p.element == "Grosse caisse" and p.style == "Standard")
     dialog.choose(1, kick)
     assert dialog.push_button.isEnabled()
     dialog.push_requested.emit()
@@ -590,14 +590,14 @@ def menu_labels(dialog, channel=1) -> list[str]:
 
 def test_kit_menus_du_style_avec_rien_neutre_et_paires(setup) -> None:
     window, _, _ = setup
-    dialog = open_kit(window)  # Rock punchy
+    dialog = open_kit(window)  # Standard
     labels = menu_labels(dialog)
     assert labels[0] == "— rien (canal non touché) —"
     assert labels[1] == "↺ Tranche neutre (remise à zéro)"
     assert not any("Funk sec" in label for label in labels)  # style du kit seulement
-    assert "Charley · Rock punchy  « Hi-Hat »" in labels  # le Hi-Hat se reconnaît
-    assert "Overhead G · Paire A-B · Rock punchy  « OH G »" in labels
-    assert "Overhead D · Paire A-B · Rock punchy  « OH D »" in labels
+    assert "Charley · Standard  « Hi-Hat »" in labels  # le Hi-Hat se reconnaît
+    assert "Overhead G · Paire A-B · Standard  « OH G »" in labels
+    assert "Overhead D · Paire A-B · Standard  « OH D »" in labels
     assert dialog.rows[12][1].text() == "non touché"
 
 
@@ -611,8 +611,10 @@ def test_kit_libre_et_styles_meles_proposent_toute_la_batterie(setup) -> None:
     assert dialog.kit_combo.currentIndex() == 0
     assert dialog.kit.free and dialog.plan() == []
     labels = menu_labels(dialog)
-    assert any("Funk sec" in label for label in labels)
-    assert any("Rock punchy" in label for label in labels)
+    # Toute la batterie de la bibliothèque, tous styles confondus.
+    drums = {p.element for _, p in window.library["Batterie"]}
+    assert all(any(element in label for label in labels) for element in drums)
+    assert any("Standard" in label for label in labels)
 
 
 def test_kit_tranche_neutre_remet_a_zero_sans_alerte(setup) -> None:
@@ -653,7 +655,7 @@ def test_annuler_plusieurs_fois_retrouve_l_origine(setup) -> None:
     window.connect_console("192.0.2.41")
     choose_channel(window, 2)
     for path, preset in window.library["Batterie"]:
-        if preset.style in ("Rock punchy", "Funk sec") and preset.element == "Grosse caisse":
+        if preset.element in ("Grosse caisse", "Caisse claire"):
             window.open_detail("Batterie", path, preset, preset.style)
             window.push_current()
     assert window.console.undo_depth(2) == 2

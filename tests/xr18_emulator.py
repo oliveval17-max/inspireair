@@ -109,11 +109,14 @@ class EmulatedXR18:
                 continue
             message = OscMessage(data)
             tags = _typetags(data)
-            self.received.append(Received(message.address, tags, list(message.params), time.monotonic()))
+            at = time.monotonic()
             if not message.params:
                 self._answer(message.address, sender)
             else:
                 self._set(message.address, tags, message.params)
+            # Noté APRÈS traitement : wait_for() ne rend la main que lorsque l'état
+            # est à jour (sinon le test lit l'état une fraction de seconde trop tôt).
+            self.received.append(Received(message.address, tags, list(message.params), at))
 
     def _answer(self, address: str, sender) -> None:
         if address == "/info":

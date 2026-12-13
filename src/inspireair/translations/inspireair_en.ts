@@ -816,7 +816,7 @@ d&apos;après les travaux de P. Maillot</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Aucun élément imposé : choisissez, canal par canal, n&apos;importe quel élément de la bibliothèque, tous styles confondus (ex. grosse caisse Funk sec et caisse claire Rock punchy dans le même kit).</source>
+        <source>Aucun élément imposé : choisissez, canal par canal, n&apos;importe quel élément de la bibliothèque, tous styles confondus (ex. grosse caisse et caisse claire de deux styles différents dans le même kit).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
