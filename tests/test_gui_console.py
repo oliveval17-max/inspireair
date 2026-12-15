@@ -988,3 +988,24 @@ def test_kit_interrompu_annulable_apres_reconnexion(setup) -> None:
     dialog.undo_requested.emit()
     assert "Kit annulé : 3 canaux restaurés." in dialog.status.text()
     assert window.kit_history() == []
+
+
+def test_blocs_du_mode_pro_visibles_et_cliquables(setup) -> None:
+    """Un bloc se lit d'un coup d'œil : coche et azur s'il part, gris sinon."""
+    window, fake, _ = setup
+    window.connect_console("192.0.2.41")
+    window.toggle_mode()  # Pro
+    try:
+        open_snare(window)
+        assert [chip.text() for chip in window.block_checks.values()] == [
+            "✓ Nom/couleur", "✓ HPF", "✓ EQ", "✓ Comp", "✓ Gate"
+        ]
+        chip = window.block_checks["config"]
+        chip.click()
+        assert chip.text() == "Nom/couleur" and "Ne sera pas envoyé" in chip.toolTip()
+        window.push_current()
+        assert fake.pushed and not any("/config/" in address for address, _ in fake.pushed)
+        chip.click()
+        assert chip.text() == "✓ Nom/couleur"
+    finally:
+        window.toggle_mode()  # retour Novice

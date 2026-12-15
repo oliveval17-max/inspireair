@@ -61,6 +61,14 @@ QPushButton#ModeButton {{
     border: 1px solid {CARD_BORDER}; border-radius: 10px; padding: 3px 14px;
 }}
 QPushButton#ModeButton:hover {{ border-color: {AZUR}; color: {TEXT}; }}
+QPushButton#BlockChip {{
+    background-color: transparent; color: {MUTED}; font-weight: 600;
+    border: 1px solid #4f6178; border-radius: 10px; padding: 5px 14px; min-height: 16px;
+}}
+QPushButton#BlockChip:checked {{
+    background-color: {AZUR}; color: #04121d; border-color: {AZUR};
+}}
+QPushButton#BlockChip:hover, QPushButton#BlockChip:focus {{ border-color: {AZUR_LIGHT}; }}
 QPushButton#MesTranches {{
     background-color: {CARD}; color: {AZUR_LIGHT}; font-weight: 600;
     border: 1px solid {CARD_BORDER}; border-radius: 8px; padding: 8px 12px;

@@ -85,8 +85,23 @@ ligne par canal (numéro et nom de la console fixes), l'élément de la
 bibliothèque choisi en face, pré-rempli d'après les noms de la console ; un ⚠
 signale un nom qui ne colle pas, et **Annuler le kit** remet tous les canaux
 comme avant.
-En mode Novice, chaque envoi est confirmé ; en mode Pro, des cases
-permettent de choisir les blocs envoyés. Mêmes garde-fous que le CLI.
+En mode Novice, tout le preset est envoyé, avec une confirmation.
+
+**Mode Pro** (bouton « Mode : Novice », qui devient « Mode : Pro ») : Pousser
+et Annuler partent **sans confirmation**, et vous choisissez les blocs envoyés.
+Un bloc bleu avec ✓ part vers la console ; un bloc gris ne part pas, et la
+console garde ses réglages actuels.
+
+| Bloc | Ce qu'il envoie |
+|---|---|
+| **Nom/couleur** | nom et couleur de la tranche |
+| **HPF** | coupe-bas |
+| **EQ** | les 4 bandes d'égaliseur |
+| **Comp** | compresseur |
+| **Gate** | noise gate |
+
+Dans « Kit complet… », les presets partent toujours en entier. Les garde-fous
+sont les mêmes que ceux du CLI.
 
 ## Usage CLI
 

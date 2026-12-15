@@ -336,8 +336,9 @@ de GUI.
   barre d'état.
 - **Confirmation** : en mode Novice, chaque Pousser (et chaque Annuler) est
   confirmé, « Non » par défaut ; en mode Pro, envoi direct (l'undo reste là).
-- **Blocs** : en mode Pro, cases à cocher (Nom/couleur, HPF, EQ, Comp, Gate)
-  dans la vue détail ; en Novice, tout le preset est envoyé.
+- **Blocs** : en mode Pro, petits boutons (Nom/couleur, HPF, EQ, Comp, Gate),
+  azur avec ✓ si le bloc part, gris sinon (affichage choisi par le mainteneur le
+  15 décembre 2026, à la place de cases peu visibles), dans la vue détail ; en Novice, tout le preset est envoyé.
 - **Canal cible** : sélecteur au-dessus des gros boutons (Canal 1 à 16,
   Aux G/D 17-18), mémorisé.
 - **Raccourcis** : Ctrl+Entrée = Pousser, Ctrl+Z = Annuler.
