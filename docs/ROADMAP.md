@@ -920,8 +920,11 @@ danger pour le son ni les scènes.
 
       traps: X-AIR-Edit[11050] general protection fault ip:8e599b error:0 in X-AIR-Edit[416000+57f000]
 
+- **Même plantage sous d'autres systèmes**, essayés le même soir : Linux Mint
+  22.3 (PC Maître), Zorin OS 18 et « LX Linux » (nom exact à confirmer), avec un
+  zip **retéléchargé** pour ces essais.
 - **Conclusion** : défaut du programme X-Air Edit 1.8.1 pour Linux. Ni le PC, ni
-  l'installation, ni le firmware n'y changent rien. La règle ci-dessous reste
+  le zip, ni la distribution, ni le firmware n'y changent rien. La règle ci-dessous reste
   valable.
 
 ### Règle d'or (désormais basée sur des preuves, pas une superstition)
