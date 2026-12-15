@@ -908,6 +908,14 @@ danger pour le son ni les scènes.
    Crash **déterministe**, dans le chemin « confirmer l'écrasement » du binaire
    lui-même (piste probable : le dialogue de confirmation natif Qt sous Linux).
 
+### Nouvel essai du 15 décembre 2026 : défaut toujours présent
+
+- X-Air Edit 1.8.1 supprimé puis réinstallé depuis une nouvelle extraction du
+  zip, XR18 en firmware 1.26. Charger plusieurs scènes : aucun problème.
+  Réécrire une scène d'essai **sous le même nom** : figeage, puis plantage.
+- La piste d'un programme abîmé à l'extraction devient donc peu probable, et
+  le changement de firmware n'y change rien. La règle ci-dessous reste valable.
+
 ### Règle d'or (désormais basée sur des preuves, pas une superstition)
 
 **Ne jamais sauvegarder en écrasant un fichier existant dans X-Air Edit.**
