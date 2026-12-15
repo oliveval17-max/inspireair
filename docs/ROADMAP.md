@@ -910,6 +910,8 @@ danger pour le son ni les scènes.
 
 ### Nouvel essai du 15 décembre 2026 : défaut toujours présent
 
+- Essai sur le **PC Maître**, un autre PC que celui du studio (enquête de
+  novembre) : le défaut est donc reproduit sur **deux machines**.
 - X-Air Edit 1.8.1 supprimé puis réinstallé depuis une nouvelle extraction du
   zip, XR18 en firmware 1.26. Charger plusieurs scènes : aucun problème.
   Réécrire une scène d'essai **sous le même nom** : figeage, puis plantage.
@@ -932,7 +934,8 @@ d'écrasement en place, toujours un historique/versionné.
   question « Are you sure you want to overwrite it? » (le texte de confirmation
   s'affiche parfois côté terminal — la réponse au clavier n'a pas encore été
   tentée).
-- Noter la version de X-Air Edit du PC bureau (jamais relevée) pour comparer.
+- Compléter le rapport avec l'essai du 15 décembre (deuxième PC, firmware 1.26)
+  avant de l'envoyer.
 
 ## Signature : Mistral et Vibe Code (décision du 29 novembre 2026)
 
