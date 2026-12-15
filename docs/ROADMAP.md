@@ -915,8 +915,14 @@ danger pour le son ni les scènes.
 - X-Air Edit 1.8.1 supprimé puis réinstallé depuis une nouvelle extraction du
   zip, XR18 en firmware 1.26. Charger plusieurs scènes : aucun problème.
   Réécrire une scène d'essai **sous le même nom** : figeage, puis plantage.
-- La piste d'un programme abîmé à l'extraction devient donc peu probable, et
-  le changement de firmware n'y change rien. La règle ci-dessous reste valable.
+- **Preuve noyau sur le PC Maître : même instruction qu'en novembre**
+  (`ip 8e599b`) :
+
+      traps: X-AIR-Edit[11050] general protection fault ip:8e599b error:0 in X-AIR-Edit[416000+57f000]
+
+- **Conclusion** : défaut du programme X-Air Edit 1.8.1 pour Linux. Ni le PC, ni
+  l'installation, ni le firmware n'y changent rien. La règle ci-dessous reste
+  valable.
 
 ### Règle d'or (désormais basée sur des preuves, pas une superstition)
 
