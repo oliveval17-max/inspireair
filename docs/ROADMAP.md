@@ -10,8 +10,8 @@ avec l'utilisateur ; rien ici n'engage de date.
 
 > **C'est la section à suivre.** Elle remplace les « Priorités » de novembre,
 > gardées plus bas comme historique. Analyse faite par Claude sur `main`
-> (commit 518ea0b), sans s'appuyer sur les revues précédentes. Aucun code
-> modifié à ce stade.
+> (commit 518ea0b), sans s'appuyer sur les revues précédentes. État
+> des lieux ci-dessous : avant les corrections ; les cases cochées sont faites.
 
 ### État des lieux
 
@@ -34,9 +34,11 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
 
 ### Lot 1 — Avant la prochaine balance (ce qui s'entend, ou perd un réglage)
 
-> **Fait le 15 décembre 2026** (tests : `tests/test_lot1.py`). Reste à
-> confirmer sur la vraie XR18 : un preset poussé puis annulé, et un kit complet
-> poussé puis annulé, sans message « Envoi à vérifier ».
+> **Fait le 15 décembre 2026** (tests : `tests/test_lot1.py`), fusionné
+> (PR n° 48) et **validé le soir même par le mainteneur sur sa XR18** : preset
+> et kit complet poussés puis annulés, sans message « Envoi à vérifier » ; le
+> coupe-haut d'une guitare ne reste plus sous une voix. Les descriptions
+> ci-dessous sont celles des défauts **avant** correction.
 
 - [x] **1.1 Les anciens réglages restent sous le nouveau preset.** *Reproduit.*
   Un preset n'envoie que ce qu'il contient ; le reste garde la valeur
@@ -160,12 +162,10 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
   QtWidgets : `PySide6-Essentials` suffit et évite environ 57 Mo. Vérifier que
   les outils de traduction de la CI suivent.
 - [ ] **3.4 README et ARCHITECTURE à jour.**
-  - « La GUI catalogue est planifiée » ; « le push depuis la GUI attend le
-    milestone 2 » : c'est fait.
-  - « InspireAir ne remplace pas la page blanche, pas l'écoute » dit l'inverse
-    de la devise : il **remplace** la page blanche, pas l'écoute.
-  - Ajouter des captures d'écran et une FAQ (objection « à quoi bon ? »,
-    Mixing Station, X32), déjà rédigées dans cette feuille de route.
+  - Phrases périmées ou fausses (GUI « planifiée », devise inversée) :
+    corrigées le 15 décembre 2026.
+  - Reste à ajouter des captures d'écran et une FAQ (objection « à quoi bon ? »,
+    Mixing Station, X32), déjà rédigée dans cette feuille de route.
 - [ ] **3.5 Notes de la batterie à réécrire.** Elles citent encore les anciennes
   valeurs (grosse caisse : « punch à 55 Hz » écrit, 69 Hz envoyé). Un avertissement le
   dit, mais un débutant lit deux chiffres contradictoires. Garder le placement
@@ -173,14 +173,13 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
   (« ta console ») alors que l'interface vouvoie.
 - [ ] **3.6 Support prévu, jamais fait** : fenêtre « À propos » avec la
   checklist, adresse mail, modèles d'issue GitHub, `CONTRIBUTING.md`.
-- [ ] **3.7 Confidentialité.** Un pseudonyme de membre subsiste dans « Retours
-  de la communauté », contre la convention du 1er décembre. À remplacer par un
-  rôle (il restera dans l'historique Git).
-- [ ] **3.8 Erreur sur la X32** dans la section Compatibilité : ses **canaux**
-  ont 4 bandes d'EQ ; ce sont ses bus et sorties qui en ont 6.
-- [ ] **3.9 Modèles annoncés.** Le README cite XR16 et XR12, mais le sélecteur
-  propose toujours 16 canaux + aux et seule la XR18 est certifiée. Écrire
-  « certifié XR18, autres modèles à confirmer » et chercher des testeurs.
+- [x] **3.7 Confidentialité.** Pseudonyme d'un membre remplacé par un rôle le
+  15 décembre 2026 (il reste dans l'historique Git).
+- [x] **3.8 Erreur sur la X32** (nombre de bandes d'EQ par canal) : corrigée le
+  15 décembre 2026 dans la section Compatibilité.
+- [ ] **3.9 Modèles annoncés.** README corrigé le 15 décembre 2026 (XR18 essayée,
+  autres à confirmer). Reste à trouver des testeurs, et à adapter le sélecteur :
+  il propose toujours 16 canaux + aux, même sur XR16 et XR12.
 - [ ] **3.10 CI** : ajouter Python 3.13 (la suite y passe déjà). Renforcer les
   tests de la CLI (60 % couverts).
 - [ ] **3.11 Export `.chn`** : seul BandPilot l'a confirmé. *À vérifier* dans
@@ -720,7 +719,7 @@ de la future GUI :
 - **Réponse : pas directement.** InspireAir est taillé pour la famille X-Air
   (XR18/X18/XR12) : port OSC **10024**, EQ **4 bandes**, formats de scène
   `.scn`/`.chn` propres à cette famille. La X32 est la grande sœur : port OSC
-  **10023**, 32 canaux, 16 buses, 8 racks FX, EQ **6 bandes** par tranche,
+  **10023**, 32 canaux, 16 buses, 8 racks FX, EQ **4 bandes** par canal (6 sur les bus et sorties),
   formats et plages de paramètres différents.
 - **Statut : projet frère possible**, noté, **sans date** — même régime que
   Windows/Mac : réévalué après la v1 Linux. Les valeurs musicales des presets
@@ -794,7 +793,7 @@ Première présentation d'InspireAir sur un groupe Facebook français Behringer 
 Retours positifs ; demandes concrètes à traiter comme backlog de presets :
 
 - **Voix** : féminine (micro Sennheiser), masculine (Sennheiser e835) —
-  demande explicite de Twipsi K.
+  demande explicite d'un membre du groupe.
 - **Guitares** : acoustique en DI, électrique (SM58) — demande explicite ;
   une remarque nuancée d'un autre utilisateur (« moins utile pour la guitare
   électrique ») confirme que la valeur perçue porte sur les instruments
