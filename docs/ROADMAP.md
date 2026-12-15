@@ -230,8 +230,8 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
 
 - [x] **Compensation du compresseur** : tranché le 15 décembre 2026 — 0 dB
   envoyé, valeur conseillée dans la note (voir 1.6).
-- [ ] **Relecture après envoi (1.3)** : automatique (proposé) ; elle allonge un
-  peu chaque envoi, surtout celui d'un kit.
+- [x] **Relecture après envoi (1.3)** : tranché le 15 décembre 2026 —
+  automatique, même si l'envoi d'un kit dure quelques secondes de plus.
 - [ ] **« Mes tranches » dans le Kit complet** : absentes du menu aujourd'hui.
   Utile après la séance d'écoute, mais c'est une fonction nouvelle.
 - [ ] **Import `.chn` / `.scn` dans la fenêtre** : prévu en novembre, présent
