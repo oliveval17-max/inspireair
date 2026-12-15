@@ -152,7 +152,12 @@ def format_raw_processing(preset) -> list[str]:
         )
     if preset.eq:
         parts = [f"{b.type} {b.freq:g} Hz {b.gain:+g} dB Q{b.q:g}" for b in preset.eq]
-        lines.append(tr("EQ : {bands}").format(bands="  |  ".join(parts)))
+        bands = "  |  ".join(parts)
+        lines.append(
+            tr("EQ : OFF ({bands})").format(bands=bands)
+            if preset.eq_on is False
+            else tr("EQ : {bands}").format(bands=bands)
+        )
     if preset.comp is not None:
         c = preset.comp
         lines.append(
@@ -213,7 +218,7 @@ def eq_curve_db(preset, n_points: int = 64, fmin: float = F_MIN, fmax: float = F
         g = 0.0
         if preset.hpf is not None and preset.hpf.on:
             g += _band_gain_db("LCut", preset.hpf.freq, 0.0, 1.0, f)
-        for band in preset.eq or []:
+        for band in (preset.eq or []) if preset.eq_on is not False else []:
             g += _band_gain_db(band.type, band.freq, band.gain, band.q, f)
         points.append((f, g))
     return points

@@ -150,12 +150,25 @@ def restore_items(path: Path, channel: int | None = None) -> list[OscItem]:
             **payload["values"],
         }
     ).validated()
-    items = preset_to_osc(preset, ch)
-    eq_on = payload["values"].get("eq_on")
-    if eq_on is False:
-        eq_on_address = f"{channel_prefix(ch)}/eq/on"
-        items = [(address, 0 if address == eq_on_address else value) for address, value in items]
-    return items
+    return preset_to_osc(preset, ch)
+
+
+def refused_before(path: Path) -> list[str]:
+    """Réglages que la console n'a pas confirmés au dernier essai d'Annuler."""
+    try:
+        return [str(a) for a in load_snapshot(path).get("refused") or []]
+    except (OSError, ValueError, yaml.YAMLError):
+        return []
+
+
+def mark_refused(path: Path, addresses: list[str]) -> None:
+    """Retient les réglages non confirmés : deux échecs identiques de suite sont
+    un refus de la console, pas une perte — l'historique ne doit pas rester bloqué."""
+    payload = load_snapshot(path)
+    payload["refused"] = addresses
+    Path(path).write_text(
+        yaml.safe_dump(payload, allow_unicode=True, sort_keys=False), encoding="utf-8"
+    )
 
 
 def capture_leaf_values(replies: dict[str, list[Any]], prefix: str) -> dict[str, Any]:
@@ -209,10 +222,17 @@ def compare_details(
     Comparaison filaire, tolérance = demi-cran : en dessous, c'est de la
     quantisation console, pas une différence réelle.
     """
+    return compare_items(preset_to_osc(preset, channel, blocks), replies, channel)
+
+
+def compare_items(
+    items: list[OscItem], replies: dict[str, list[Any]], channel: int
+) -> list[WireDifference]:
+    """Écarts entre une liste d'envois et l'état capturé (Comparer, et vérification d'un envoi)."""
     prefix = channel_prefix(channel)
     leaves = capture_leaf_values(replies, prefix)
     diffs: list[WireDifference] = []
-    for address, wanted in preset_to_osc(preset, channel, blocks):
+    for address, wanted in items:
         node, field = _node_field(address, prefix)
         parts = address.removeprefix(prefix).strip("/").split("/")
         band = int(parts[1]) if parts[0] == "eq" and len(parts) == 3 else None
@@ -221,6 +241,8 @@ def compare_details(
             continue
         got = leaves[address]
         try:
+            if field == "name":
+                raise ValueError  # un nom se compare en texte (« 01 » ≠ « 1 »)
             got_num = float(got)
             want_num = float(wanted)
         except (TypeError, ValueError):

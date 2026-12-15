@@ -7,6 +7,8 @@ notes: >-
   HPF haut (180 Hz, les sources conseillent jusqu'à 200 Hz pour les voix
   d'appoint), présence réduite à +1 dB pour laisser la place à la lead.
   Calculé (13/12/2026) à partir de la voix homme e835 vérifiée à l'oreille, en compensant l'écart de réponse entre micros (docs/studio-mvm-micros-et-voix.md). À valider à l'oreille.
+
+  Le compresseur baisse les passages forts : la tranche peut sembler moins forte. Remontez doucement son gain de compensation dans X-Air Edit, jusqu'à +2 dB environ, en écoutant ; si ça commence à siffler, redescendez. InspireAir l'envoie toujours à 0 dB.
 config:
   name: "Choeurs"
   color: 5
@@ -31,6 +33,11 @@ eq:
     freq: 10000
     gain: 1.5
     q: 0.7
+  - band: 4
+    type: PEQ
+    freq: 10000
+    gain: 0.0
+    q: 1.0
 comp:
   "on": true
   thr: -18.0
@@ -38,5 +45,5 @@ comp:
   attack: 20
   release: 180
   knee: 2
-  mgain: 2.0
+  mgain: 0.0
   mix: 100

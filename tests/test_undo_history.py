@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from console_fakes import with_pushed
 
 from inspireair import services
 from inspireair.snapshot import UNDO_DEPTH, capture_snapshot, undo_depth, undo_history, undo_path
@@ -33,14 +34,13 @@ class Console:
 
     def capture(self, channel, nodes=None):
         p = f"/ch/{channel:02d}"
-        s = self.state
-        return {
-            f"{p}/config": [s.get(f"{p}/config/name", "Origine"), s.get(f"{p}/config/color", 1), 0, 0],
-            f"{p}/preamp": [0.5, 0, 0, s.get(f"{p}/preamp/hpon", 0), s.get(f"{p}/preamp/hpf", 0.1)],
-            f"{p}/eq": [s.get(f"{p}/eq/on", 1)],
-            f"{p}/eq/1": [s.get(f"{p}/eq/1/type", 2), s.get(f"{p}/eq/1/f", 0.3),
-                          s.get(f"{p}/eq/1/g", 0.5), s.get(f"{p}/eq/1/q", 0.46)],
+        replies = {
+            f"{p}/config": ["Origine", 1, 0, 0],
+            f"{p}/preamp": [0.5, 0, 0, 0, 0.1],
+            f"{p}/eq": [1],
+            f"{p}/eq/1": [2, 0.3, 0.5, 0.46],
         }
+        return with_pushed(replies, list(self.state.items()), p)
 
     def name(self, channel: int) -> object:
         return self.capture(channel)[f"/ch/{channel:02d}/config"][0]

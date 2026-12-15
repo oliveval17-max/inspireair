@@ -12,7 +12,10 @@ notes: 'Micro : t.bone CD 55. Courbe Standard recalculée le 13/12/2026 (docs/ba
   (T-Bone CD55 ou équivalent), pointé vers le centre de la peau, 30° d''angle. Peau
   Evans G2 blanche. Même logique que le tom 12 avec tout décalé vers le bas : HPF
   70 Hz, corps à 100 Hz, creux de "carton" à 450 Hz. Gate un peu plus patient (release
-  300 ms) : un tom médium résonne plus longtemps qu''un alto.'
+  300 ms) : un tom médium résonne plus longtemps qu''un alto.
+
+
+  Le compresseur baisse les passages forts : la tranche peut sembler moins forte. Remontez doucement son gain de compensation dans X-Air Edit, jusqu''à +5 dB environ, en écoutant ; si ça commence à siffler, redescendez. InspireAir l''envoie toujours à 0 dB.'
 config:
   name: Tom 13
   color: 1
@@ -55,5 +58,5 @@ comp:
   hold: 10
   release: 250
   knee: 2
-  mgain: 5.0
+  mgain: 0.0
   mix: 100

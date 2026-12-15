@@ -14,12 +14,15 @@ le résultat est visible en direct dans X-Air Edit.
 
 ### Sécurités intégrées
 
-- Le **gain préampli** (headamp trim) et le **fader** ne sont jamais modifiés :
-  pas de larsen, pas de saut de niveau en live.
+- Le **gain préampli** (headamp trim) et le **fader** ne sont jamais modifiés.
 - Le **gate est toujours envoyé en dernier** (jamais de voix coupée par un
   preset mal ciblé).
-- Le **gain de compensation du compresseur** (`mgain`) a sa propre case,
-  indépendante du compresseur.
+- Le **gain de compensation du compresseur** (`mgain`) des presets livrés est
+  toujours envoyé à **0 dB** : la valeur conseillée est dans la note du preset,
+  à monter à l'oreille. Une tranche que vous avez aspirée garde la vôtre.
+- **Chaque envoi est relu** : un réglage perdu sur le réseau est renvoyé, et ce
+  que la console n'a pas pris est signalé. La sauvegarde d'un « Annuler » n'est
+  retirée qu'une fois la restauration vérifiée.
 - Le **mode du gate** et sa **clé de déclenchement** (keysrc) ne sont jamais
   écrasés : seul le profil dynamique du gate est poussé.
 - Le bloc **Config** (nom + couleur de tranche) est opt-in, séparé du son ;
@@ -148,7 +151,7 @@ Chaque preset est un fichier JSON ou YAML lisible et versionnable :
   "eq": [
     { "band": 1, "type": "PEQ", "freq": 200, "gain": 3.5, "q": 2.0 }
   ],
-  "comp": { "on": true, "thr": -16.0, "ratio": 4.0, "attack": 12, "release": 90, "mgain": 3.0 }
+  "comp": { "on": true, "thr": -16.0, "ratio": 4.0, "attack": 12, "release": 90, "mgain": 0.0 }
 }
 ```
 

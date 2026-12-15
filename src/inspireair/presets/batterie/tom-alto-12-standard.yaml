@@ -14,7 +14,10 @@ notes: 'Micro : t.bone CD 55. Courbe Standard recalculée le 13/12/2026 (docs/ba
   un 12"). Gate serré : seuil -45 dB, portée 50 dB, il ne laisse passer que la frappe.
   EQ : corps à 120 Hz, on retire le "carton" vers 420 Hz, un peu d''air au-delà
   de 7 kHz. Compresseur 3:1 à attaque moyenne, pour tenir la note sans écraser la
-  frappe.'
+  frappe.
+
+
+  Le compresseur baisse les passages forts : la tranche peut sembler moins forte. Remontez doucement son gain de compensation dans X-Air Edit, jusqu''à +5 dB environ, en écoutant ; si ça commence à siffler, redescendez. InspireAir l''envoie toujours à 0 dB.'
 config:
   name: Tom 12
   color: 1
@@ -57,5 +60,5 @@ comp:
   hold: 10
   release: 200
   knee: 2
-  mgain: 5.0
+  mgain: 0.0
   mix: 100

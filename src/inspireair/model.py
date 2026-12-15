@@ -194,6 +194,9 @@ class Preset:
     hpf: Hpf | None = None
     gate: Gate | None = None
     eq: list[EqBand] | None = None
+    # None = EQ allumé (cas normal, rien à écrire) ; False = EQ coupé sur la console
+    # au moment où la tranche a été aspirée : le repousser ne doit pas le rallumer.
+    eq_on: bool | None = None
     comp: Comp | None = None
 
     def blocks(self) -> set[str]:
@@ -208,6 +211,7 @@ class Preset:
         except KeyError as exc:
             raise PresetError(f"champ obligatoire manquant : {exc.args[0]}") from None
         eq_data = data.get("eq")
+        eq_on = data.get("eq_on")
         return cls(
             instrument=instrument,
             element=element,
@@ -221,6 +225,7 @@ class Preset:
             hpf=Hpf.from_dict(data["hpf"]) if data.get("hpf") else None,
             gate=Gate.from_dict(data["gate"]) if data.get("gate") else None,
             eq=[EqBand.from_dict(b) for b in eq_data] if eq_data else None,
+            eq_on=None if eq_on is None else bool(eq_on),
             comp=Comp.from_dict(data["comp"]) if data.get("comp") else None,
         )
 
@@ -270,7 +275,9 @@ class Preset:
         if self.hpf is not None:
             effect = "éviter le larsen" if self.hpf.freq >= 80 else "nettoyer les basses"
             parts.append(f"Coupe les fréquences sous {self.hpf.freq:.0f} Hz pour {effect}.")
-        if self.eq:
+        if self.eq and self.eq_on is False:
+            parts.append("L'égaliseur est présent mais désactivé.")
+        elif self.eq:
             boosts = [f"{b.freq:.0f} Hz (+{b.gain:.1f} dB)" for b in self.eq if b.gain > 0]
             cuts = [f"{b.freq:.0f} Hz ({b.gain:.1f} dB)" for b in self.eq if b.gain < 0]
             if boosts:

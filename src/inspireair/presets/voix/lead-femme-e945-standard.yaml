@@ -8,6 +8,8 @@ notes: >-
   Courbe e945 homme, fondamentale plus haute : HPF et coupe de boue × 1,2
   (120 Hz, 300 Hz).
   Calculé (13/12/2026) à partir de la voix homme e835 vérifiée à l'oreille, en compensant l'écart de réponse entre micros (docs/studio-mvm-micros-et-voix.md). À valider à l'oreille.
+
+  Le compresseur baisse les passages forts : la tranche peut sembler moins forte. Remontez doucement son gain de compensation dans X-Air Edit, jusqu'à +2 dB environ, en écoutant ; si ça commence à siffler, redescendez. InspireAir l'envoie toujours à 0 dB.
 config:
   name: "Lead Vox F"
   color: 5
@@ -27,6 +29,16 @@ eq:
     freq: 3200
     gain: 1.0
     q: 1.2
+  - band: 3
+    type: PEQ
+    freq: 5000
+    gain: 0.0
+    q: 1.0
+  - band: 4
+    type: PEQ
+    freq: 10000
+    gain: 0.0
+    q: 1.0
 comp:
   "on": true
   thr: -18.0
@@ -34,5 +46,5 @@ comp:
   attack: 20
   release: 180
   knee: 2
-  mgain: 2.0
+  mgain: 0.0
   mix: 100

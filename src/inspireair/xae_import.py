@@ -178,6 +178,9 @@ def _ingest_node(values: dict[str, Any], node: Any, args: list[str]) -> None:
             )
         except ValueError:
             pass
+    elif node == "eq":
+        if not _to_bool(args[0]):
+            values["eq_on"] = False  # EQ coupé : le pousser ne doit pas le rallumer
     elif node == "config":
         config = values.setdefault("config", {})
         if not _is_number(args[0]):
@@ -232,6 +235,9 @@ def _ingest(values: dict[str, Any], parts: list[str], raw: str) -> None:
                 comp["on"] = _to_bool(raw)
             elif parts[1] in COMP_MAP:
                 comp[COMP_MAP[parts[1]]] = _xr_float(raw)
+        elif parts == ["eq", "on"]:
+            if not _to_bool(raw):
+                values["eq_on"] = False
         elif parts[0] == "eq" and len(parts) == 3:
             band_no = int(parts[1])
             eq_bands: list[dict[str, Any]] = values.setdefault("eq", [])
@@ -318,7 +324,7 @@ def preset_to_chn_lines(preset: Preset, channel: int) -> list[str]:
             f" {_num(comp.release)} {_num(comp.mix)} SELF OFF"
         )
     if preset.eq:
-        lines.append("/eq ON")
+        lines.append("/eq OFF" if preset.eq_on is False else "/eq ON")
         for band in sorted(preset.eq, key=lambda b: b.band):
             lines.append(f"/eq/{band.band} {band.type} {_num(band.freq)} {_num(band.gain)} {_num(band.q)}")
     return lines

@@ -15,7 +15,10 @@ notes: 'Micro : Shure SM57. Courbe Standard recalculée le 13/12/2026 (docs/batt
   Custom Drums), peau frappée Remo Powerstroke clear. Attaque marquée à 3-4 kHz,
   corps à 200 Hz, gate rapide pour couper le charley. Pour un son plus large : variante
   Top+Bottom avec un second SM57 sous la caisse, polarité inversée à vérifier à
-  l''oreille.'
+  l''oreille.
+
+
+  Le compresseur baisse les passages forts : la tranche peut sembler moins forte. Remontez doucement son gain de compensation dans X-Air Edit, jusqu''à +3 dB environ, en écoutant ; si ça commence à siffler, redescendez. InspireAir l''envoie toujours à 0 dB.'
 config:
   name: Snare 13
   color: 1
@@ -57,5 +60,5 @@ comp:
   attack: 12
   release: 90
   knee: 2
-  mgain: 3.0
+  mgain: 0.0
   mix: 100

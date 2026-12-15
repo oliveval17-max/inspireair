@@ -10,6 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from console_fakes import with_pushed
 
 from inspireair import cli, services
 from inspireair.client import XAirError
@@ -47,7 +48,8 @@ class FakeConsole:
             raise XAirError("pas de réponse")
         self.captured.append(channel)
         prefix = f"/ch/{channel:02d}" if channel <= 16 else "/rtn/aux"
-        return {f"{prefix}/{node}": list(values) for node, values in FMR_CH1.items()}
+        replies = {f"{prefix}/{node}": list(values) for node, values in FMR_CH1.items()}
+        return with_pushed(replies, self.pushed, prefix)
 
 
 @pytest.fixture
@@ -79,7 +81,7 @@ def test_push_annule_si_undo_impossible(tmp_path: Path, preset) -> None:
 
 def test_push_sans_undo(tmp_path: Path, preset) -> None:
     console = FakeConsole(broken_channel=2)
-    report = services.push_preset(console, preset, 2, undo=False, snapshot_dir=tmp_path)
+    report = services.push_preset(console, preset, 2, undo=False, verify=False, snapshot_dir=tmp_path)
     assert report.undo_file is None and report.sent > 0
 
 

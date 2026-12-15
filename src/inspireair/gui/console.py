@@ -241,7 +241,11 @@ class ConsoleController(QObject):
                 self.task_failed.emit(kind, tr("Erreur inattendue : {error}").format(error=exc))
             else:
                 self.task_done.emit(kind, report)
-                if kind in ("push", "undo", "kit", "kit_undo"):
+                interrupted = getattr(report, "interrupted", None)
+                if interrupted:  # réseau tombé pendant l'envoi : inutile de relire les noms
+                    self._state_requested.emit(None, None)
+                    self.disconnected.emit(interrupted)
+                elif kind in ("push", "undo", "kit", "kit_undo"):
                     self._reload_names(report)
             finally:
                 self._idle_requested.emit()

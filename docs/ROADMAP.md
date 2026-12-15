@@ -34,7 +34,11 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
 
 ### Lot 1 — Avant la prochaine balance (ce qui s'entend, ou perd un réglage)
 
-- [ ] **1.1 Les anciens réglages restent sous le nouveau preset.** *Reproduit.*
+> **Fait le 15 décembre 2026** (tests : `tests/test_lot1.py`). Reste à
+> confirmer sur la vraie XR18 : un preset poussé puis annulé, et un kit complet
+> poussé puis annulé, sans message « Envoi à vérifier ».
+
+- [x] **1.1 Les anciens réglages restent sous le nouveau preset.** *Reproduit.*
   Un preset n'envoie que ce qu'il contient ; le reste garde la valeur
   précédente, et « Comparer » répond quand même « identique ».
   - Voix poussée après une guitare : le coupe-haut de la bande 4 (6,9 kHz)
@@ -49,14 +53,14 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
     `on: false`). Test : toute tranche livrée porte ses 4 bandes et ses
     5 blocs, sauf le clavier (retour aux : nom/couleur et EQ seulement).
     Les fichiers personnels et importés gardent la règle « absent = pas touché ».
-- [ ] **1.2 Aspirer une tranche dont l'EQ est coupé le rallume.** *Reproduit.*
+- [x] **1.2 Aspirer une tranche dont l'EQ est coupé le rallume.** *Reproduit.*
   L'état ON/OFF de l'EQ n'est gardé que pour « Annuler ». Le preset aspiré
   renvoie toujours `eq/on = 1` : une courbe volontairement coupée
   redevient audible. Même défaut à l'import d'un `.chn` avec `/eq OFF`.
   Correction : ajouter l'état de l'EQ au modèle et au schéma (absent = ON, donc
   anciens fichiers inchangés), puis à l'aspiration, l'import, l'export, l'envoi
   et la comparaison.
-- [ ] **1.3 Un envoi perdu est annoncé réussi ; un Annuler perdu efface la
+- [x] **1.3 Un envoi perdu est annoncé réussi ; un Annuler perdu efface la
   sauvegarde.** *Reproduit.* UDP n'a pas d'accusé de réception : le nombre
   affiché est celui des messages **émis**. Après un Annuler que la console n'a
   pas reçu, le logiciel annonce la restauration et supprime la sauvegarde.
@@ -65,12 +69,12 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
   clairement ; ne retirer la sauvegarde qu'après relecture conforme.
   *La revue n° 4 avait classé ce point « sans action » : à rouvrir, car la
   perte de la sauvegarde n'avait pas été vue.*
-- [ ] **1.4 Une seule réponse perdue fait échouer toute une sauvegarde.**
+- [x] **1.4 Une seule réponse perdue fait échouer toute une sauvegarde.**
   *Reproduit.* Chaque lecture est tentée une fois. Le kit Studio MVM fait
   151 lectures et 567 envois : à titre indicatif, avec 0,1 % de paquets perdus,
   environ une tentative sur quatre échouerait avant même l'envoi.
   Correction : 2 ou 3 essais par lecture, avec un délai plus court.
-- [ ] **1.5 Un kit interrompu laisse l'historique faux.** *Reproduit.*
+- [x] **1.5 Un kit interrompu laisse l'historique faux.** *Reproduit.*
   - Échec pendant les **sauvegardes** : celles déjà prises restent empilées,
     Annuler compte des retours fantômes, et le kit **précédent** n'est plus
     annulable.
@@ -78,7 +82,7 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
     le kit n'est pas enregistré, donc « Annuler le kit » ne le propose pas.
   - Correction : retirer les sauvegardes d'un kit qui n'a rien envoyé ;
     enregistrer un kit partiel et proposer de le restaurer.
-- [ ] **1.6 La bibliothèque monte le niveau par le compresseur.** *Reproduit.*
+- [x] **1.6 La bibliothèque monte le niveau par le compresseur.** *Reproduit.*
   Le README promet « pas de saut de niveau » et dit que le gain de compensation
   (`mgain`) a sa propre case : **cette case n'existe pas**. Or les presets
   livrés envoient jusqu'à +6 dB (grosse caisse +6, toms et rototoms +5, caisse
@@ -94,7 +98,7 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
   - README : retirer la case qui n'existe pas, décrire cette règle.
   - Test : aucun preset livré n'envoie de compensation au-dessus de 0 dB.
   - Inchangés : « Mes tranches », Aspirer et Annuler gardent la valeur réelle.
-- [ ] **1.7 Ordre d'envoi dans un bloc.** *Lu.* `gate/on` et `dyn/on` partent
+- [x] **1.7 Ordre d'envoi dans un bloc.** *Lu.* `gate/on` et `dyn/on` partent
   **avant** leurs seuils : pendant environ 0,1 s, le gate travaille avec
   l'ancien seuil. Correction : ON en dernier quand on active, OFF en premier
   quand on coupe. Effet audible *à vérifier* sur la XR18.

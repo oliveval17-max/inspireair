@@ -76,6 +76,16 @@ def _print_skipped(report) -> None:
         )
 
 
+def _print_unconfirmed(report) -> int:
+    """Réglages que la console n'a pas pris, même renvoyés ; code de sortie."""
+    if not report.unconfirmed:
+        return 0
+    print("Réglages non confirmés par la console, malgré plusieurs envois :", file=sys.stderr)
+    for setting in report.unconfirmed:
+        print(f"{SEPARATION}{setting}", file=sys.stderr)
+    return 1
+
+
 def _print_items(items) -> None:
     for address, value in items:
         print(f"{SEPARATION}{address} {value}")
@@ -92,7 +102,13 @@ def cmd_push(args: argparse.Namespace) -> int:
         return 0
     client = XAirClient(args.host, port=args.port)
     report = services.push_preset(
-        client, preset, args.channel, blocks, undo=not args.no_undo, check=not args.assume_on
+        client,
+        preset,
+        args.channel,
+        blocks,
+        undo=not args.no_undo,
+        check=not args.assume_on,
+        verify=not (args.assume_on and args.no_undo),  # les deux = envoi à l'aveugle voulu
     )
     _print_skipped(report)
     if report.undo_file:
@@ -100,7 +116,7 @@ def cmd_push(args: argparse.Namespace) -> int:
     print(f"{report.sent} messages envoyés vers {args.host} (canal {args.channel}).")
     if report.gate_last:
         print("Gate envoyé en dernier ; vérifie le rendu avant de rejouer la tranche.")
-    return 0
+    return _print_unconfirmed(report)
 
 
 def cmd_grab(args: argparse.Namespace) -> int:
@@ -133,12 +149,16 @@ def cmd_undo(args: argparse.Namespace) -> int:
         if warning:
             print(warning, file=sys.stderr)
     report = services.undo_channel(client, args.channel, check=False)
+    if not report.restored:
+        _print_unconfirmed(report)
+        print("Sauvegarde gardée : relancez « inspireair undo » pour réessayer.", file=sys.stderr)
+        return 1
     print(f"Canal {args.channel} restauré depuis {report.undo_file} ({report.sent} messages).")
     if report.remaining:
         print(f"Encore {report.remaining} retour(s) possible(s) : relancez « inspireair undo ».")
     else:
         print("C'était le plus ancien retour : le canal est à son état d'origine.")
-    return 0
+    return _print_unconfirmed(report)
 
 
 def cmd_compare(args: argparse.Namespace) -> int:
@@ -181,14 +201,28 @@ def cmd_kit(args: argparse.Namespace) -> int:
         return 0
     client = XAirClient(args.host, port=args.port)
     report = services.apply_kit(
-        client, plan, blocks, undo=not args.no_undo, check=not args.assume_on
+        client,
+        plan,
+        blocks,
+        undo=not args.no_undo,
+        check=not args.assume_on,
+        verify=not (args.assume_on and args.no_undo),
     )
     for channel in report.channels:
         _print_skipped(channel)
         undo = f" (undo : {channel.undo_file})" if channel.undo_file else ""
         print(f"canal {channel.channel} ← {channel.label} : {channel.sent} messages{undo}")
+    code = _print_unconfirmed(report)
+    if report.interrupted:
+        print(
+            f"Envoi interrompu ({report.interrupted}) : seuls {len(report.channels)} canaux sur "
+            f"{len(plan)} ont été touchés, le dernier peut-être en partie. "
+            "« inspireair undo » les remet comme avant, canal par canal.",
+            file=sys.stderr,
+        )
+        return 1
     print(f"Kit complet : {report.sent} messages sur {len(report.channels)} canaux.")
-    return 0
+    return code
 
 
 def cmd_import(args: argparse.Namespace) -> int:

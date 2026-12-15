@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+from console_fakes import with_pushed
 
 from inspireair import services
 from inspireair.kit import (
@@ -92,8 +93,9 @@ class Fake:
 
     def capture(self, channel, nodes=None):
         prefix = f"/ch/{channel:02d}"
-        return {f"{prefix}/config": [f"Ch{channel}", 1, 0, 0], f"{prefix}/eq": [1],
-                f"{prefix}/eq/1": [2, 0.5, 0.5, 0.5]}
+        replies = {f"{prefix}/config": [f"Ch{channel}", 1, 0, 0], f"{prefix}/eq": [1],
+                   f"{prefix}/eq/1": [2, 0.5, 0.5, 0.5]}
+        return with_pushed(replies, self.pushed, prefix)
 
 
 def test_kit_puis_annulation_du_kit(rock_kit, tmp_path) -> None:

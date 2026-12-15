@@ -72,8 +72,26 @@ réalise le filtrage par cases-à-cocher de l'interface.
 
 `PUSH_ORDER = config, hpf, eq, comp, gate` : le gate est **toujours** envoyé
 en dernier ; un preset appliqué sur une tranche vocalise ne coupe pas la voix
-avant que le reste soit en place. Le gain de compensation du compresseur
-(`mgain`) vit dans le bloc comp mais pourra recevoir une case dédiée dans la GUI.
+avant que le reste soit en place. Dans un bloc, l'interrupteur part en dernier
+quand on allume, en premier quand on coupe : un bloc ne travaille jamais avec
+les anciens seuils. Le gain de compensation du compresseur (`mgain`) est à 0 dB
+dans tous les presets livrés ; la valeur conseillée est dans la note.
+
+### Envoi vérifié
+
+UDP n'a pas d'accusé de réception. `services.send_verified` relit les nœuds
+touchés après chaque envoi, renvoie deux fois au plus les seuls réglages
+manquants, et rapporte ce qui manque encore. Chaque lecture est tentée trois
+fois (`client.QUERY_ATTEMPTS`). Une sauvegarde rejouée n'est retirée qu'une fois
+tout confirmé ; si la console refuse deux fois de suite les mêmes réglages, elle
+est retirée avec un avertissement, pour ne pas bloquer les retours plus anciens.
+
+### Presets livrés complets
+
+Un preset n'envoie que ce qu'il contient. Les presets **livrés** portent donc
+tous leurs 4 bandes d'EQ et leurs 5 blocs (le clavier, prévu pour le retour aux :
+nom/couleur et EQ) ; rien ne reste de l'ancienne tranche. `eq_on: false` garde
+l'EQ coupé d'une tranche aspirée ; absent, l'EQ est allumé.
 
 ### Cartographie OSC vérifiée contre la scène de référence
 

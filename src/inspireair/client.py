@@ -23,6 +23,8 @@ from .oscmap import OscItem, capture_nodes
 
 DEFAULT_PORT = 10024
 DEFAULT_PACING_S = 0.015
+QUERY_ATTEMPTS = 3
+"""Essais par lecture : UDP n'a pas d'accusé de réception, une réponse peut se perdre."""
 PREAMP_ALLOWED = frozenset({"hpon", "hpf"})
 
 
@@ -200,16 +202,21 @@ class XAirClient:
         try:
             # settimeout plutôt que SO_RCVTIMEO : même comportement sous Linux
             # et Windows (la structure timeval diffère d'un système à l'autre).
-            sock.settimeout(self.timeout)
-            sock.sendto(msg, (self.host, self.port))
-            try:
-                data, _ = sock.recvfrom(8192)
-            except OSError:
+            # `timeout` est l'attente TOTALE, partagée entre les essais.
+            sock.settimeout(self.timeout / QUERY_ATTEMPTS)
+            for _ in range(QUERY_ATTEMPTS):
+                sock.sendto(msg, (self.host, self.port))
+                try:
+                    data, _address = sock.recvfrom(8192)
+                    break
+                except OSError:
+                    continue
+            else:
                 raise XAirError(
                     tr("pas de réponse de la console sur {host}:{port}").format(
                         host=self.host, port=self.port
                     )
-                ) from None
+                )
         finally:
             sock.close()
         return _decode_params(data)

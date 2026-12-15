@@ -293,6 +293,10 @@ La remplacer par ce nouveau réglage ?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Envoi interrompu : le kit n&apos;a touché que {channels}, le dernier peut-être en partie. Reconnectez la console, puis « Annuler le kit » les remettra comme avant.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Kit envoyé : {channels}, {count} réglages, état précédent sauvegardé.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -334,6 +338,18 @@ La remplacer par ce nouveau réglage ?</source>
     </message>
     <message>
         <source>Encore {count} retours possibles.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restauration incomplète : la sauvegarde est gardée, annulez de nouveau pour réessayer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>La console n&apos;a pas confirmé ces réglages, malgré plusieurs envois :</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Envoi à vérifier</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -655,6 +671,10 @@ X-Air Edit n&apos;est pas nécessaire. Le garder ouvert à côté est toutefois 
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>EQ : OFF ({bands})</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>EQ : {bands}</source>
         <translation type="unfinished"></translation>
     </message>
@@ -700,6 +720,10 @@ X-Air Edit n&apos;est pas nécessaire. Le garder ouvert à côté est toutefois 
     </message>
     <message>
         <source>• Gate : OFF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>• EQ : OFF ({bands})</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -828,6 +852,10 @@ d&apos;après les travaux de P. Maillot</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>canal {channel} : {setting}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>La console {host} ne répond pas (ping /info).</source>
         <translation type="unfinished"></translation>
     </message>
@@ -848,7 +876,19 @@ d&apos;après les travaux de P. Maillot</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>La console ne répond plus : l&apos;envoi n&apos;a pas pu être vérifié.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>La sauvegarde est gardée : une fois reconnecté, « Annuler » remettra la tranche comme avant.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Aucun snapshot undo pour le canal {channel} ({path}).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>La console ne répond plus : la restauration n&apos;a pas pu être vérifiée. La sauvegarde est gardée : reconnectez-vous, puis annulez de nouveau.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
