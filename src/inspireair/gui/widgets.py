@@ -34,6 +34,7 @@ from inspireair.gui.theme import (
     MUTED,
     TEXT,
 )
+from inspireair.i18n import tr
 
 
 def clear_layout(layout) -> None:
@@ -248,6 +249,31 @@ class PresetCard(QFrame):
     def mouseReleaseEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
             self._on_click()
+
+
+class BlockChip(QPushButton):
+    """Bloc à envoyer (mode Pro) : azur avec ✓ s'il part, gris en contour sinon.
+
+    Même azur que « Pousser » : la couleur veut dire « part vers la console ».
+    La coche double la couleur, pour ceux qui distinguent mal les teintes.
+    """
+
+    def __init__(self, label: str) -> None:
+        super().__init__()
+        self.label = label
+        self.setObjectName("BlockChip")
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setCheckable(True)
+        self.toggled.connect(self._render)
+        self.setChecked(True)
+
+    def _render(self, checked: bool) -> None:
+        self.setText(f"✓ {self.label}" if checked else self.label)
+        self.setToolTip(
+            tr("Sera envoyé. Cliquer pour ne pas l'envoyer.")
+            if checked
+            else tr("Ne sera pas envoyé : la console garde ses réglages. Cliquer pour l'envoyer.")
+        )
 
 
 class QPushButtonBig(QPushButton):

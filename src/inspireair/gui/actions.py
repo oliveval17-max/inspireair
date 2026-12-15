@@ -5,7 +5,7 @@ Mixin de InspireAirWindow (milestone 2). Décisions actées avec l'utilisateur
 - connexion : recherche automatique sur le réseau + IP saisissable, mémorisée ;
 - mode Novice : confirmation avant chaque envoi (et avant chaque annulation) ;
   mode Pro : envoi direct — l'undo reste toujours disponible ;
-- mode Pro : cases à cocher des blocs (HPF, EQ, Comp, Gate, Config) dans la
+- mode Pro : petits boutons des blocs (HPF, EQ, Comp, Gate, Config) dans la
   vue détail ; en Novice, tout le preset est envoyé.
 
 Toute la logique et les garde-fous viennent de `services` (via le
@@ -21,7 +21,6 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
-    QCheckBox,
     QComboBox,
     QHBoxLayout,
     QLabel,
@@ -37,6 +36,7 @@ from inspireair.gui.console import ConsoleController
 from inspireair.gui.grab_dialog import GrabDialog
 from inspireair.gui.kit_dialog import KitDialog, element_label
 from inspireair.gui.library import personal_preset_path
+from inspireair.gui.widgets import BlockChip
 from inspireair.i18n import tr
 from inspireair.kit import list_kits
 from inspireair.model import BLOCKS, Preset
@@ -317,17 +317,16 @@ class ConsoleActionsMixin:
 
     # --- Cases de blocs (mode Pro) --------------------------------------------
     def build_block_checks(self, preset: Preset) -> QWidget:
-        """Une case par bloc présent dans le preset, toutes cochées au départ."""
+        """Un bouton par bloc présent dans le preset, tous actifs au départ."""
         row_widget = QWidget()
         row = QHBoxLayout(row_widget)
         row.setContentsMargins(0, 0, 0, 0)
         row.addWidget(QLabel(tr("Blocs à envoyer :")))
-        self.block_checks: dict[str, QCheckBox] = {}
+        self.block_checks: dict[str, BlockChip] = {}
         for block in BLOCKS:
             if block not in preset.blocks():
                 continue
-            check = QCheckBox(block_label(block))
-            check.setChecked(True)
+            check = BlockChip(block_label(block))
             self.block_checks[block] = check
             row.addWidget(check)
         row.addStretch(1)

@@ -911,5 +911,13 @@ d&apos;après les travaux de P. Maillot</source>
         <source>type d&apos;EQ inconnu reçu de la console : {value}</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Sera envoyé. Cliquer pour ne pas l&apos;envoyer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ne sera pas envoyé : la console garde ses réglages. Cliquer pour l&apos;envoyer.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 </TS>
