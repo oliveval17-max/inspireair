@@ -3,7 +3,7 @@
 > *Inspirez vos mixes. Expirez vos tranches.*
 > *Aspirez le son de vos meilleures balances.*
 
-Bibliothèque de presets de tranches de console pour les mixeurs **Behringer X-Air** (XR18, XR16, XR12, X18, MR18), pilotés depuis **Linux** en OSC (UDP 10024). Conçue à la fois pour les **novices de l'ingénierie son** (presets standards pédagogiques, explications en langage humain) et pour les **pros** qui veulent capitaliser leurs balances.
+Bibliothèque de presets de tranches de console pour les mixeurs **Behringer X-Air** (essayée sur **XR18** ; X18, MR18, XR16 et XR12 restent à confirmer), pilotés depuis **Linux** en OSC (UDP 10024). Conçue à la fois pour les **novices de l'ingénierie son** (presets standards pédagogiques, explications en langage humain) et pour les **pros** qui veulent capitaliser leurs balances.
 
 ## Fonctionnement
 
@@ -71,7 +71,7 @@ cartes de presets, fil d'Ariane, filigrane de l'icône à 7 %.
 console. Le garder ouvert à côté est toutefois conseillé, car on y voit chaque
 changement d'InspireAir en direct.
 
-Connexion à la console (milestone 2) : bouton « Console… » dans la barre
+Connexion à la console : bouton « Console… » dans la barre
 d'état (recherche automatique sur le réseau ou adresse IP, mémorisée et
 reconnectée au lancement), voyant vert/rouge, sélecteur de canal cible, et
 les deux gros boutons **Pousser** (Ctrl+Entrée) et **Annuler** (Ctrl+Z),
@@ -180,9 +180,11 @@ pytest
 
 Noyau OSC certifié sur console (push et capture, format filaire 0..1
 documenté dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)), modèle de
-preset validé par schéma, import `.chn`, CLI complet (push avec undo,
-grab taxonomisé, compare, kit multi-canaux). La GUI catalogue est
-planifiée.
+preset, import `.chn`, CLI complet (push avec undo, grab taxonomisé,
+compare, kit multi-canaux) et interface graphique : catalogue, connexion,
+Pousser, Annuler, Aspirer, Comparer et Kit complet. Envois vérifiés, essayés
+sur une vraie XR18 le 15 décembre 2026 (preset et kit complet, aller et
+retour). La suite est dans la [feuille de route](docs/ROADMAP.md).
 
 ⚠️ Le protocole OSC X-Air est non officiel : les adresses et plages suivent le
 format de référence XAirSetScene/XAirGetScene (P. Maillot / K. Mitchell) et
@@ -191,7 +193,7 @@ console reste recommandé (les presets d'exemple passent `--dry-run`).
 
 ## Écosystème
 
-InspireAir ne remplace pas la page blanche, pas l'écoute — et pas les autres
+InspireAir remplace la page blanche, pas l'écoute — et pas les autres
 outils non plus. Un projet complémentaire de la communauté : 
 
 - [BandPilot](https://github.com/herve8940/BandPilot) — pilotage du déroulé de

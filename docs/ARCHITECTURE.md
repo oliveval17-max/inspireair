@@ -203,5 +203,5 @@ réelle. La liste des ratios est 0-based (wire 7 = 5.0), confirmé par
   exportés (hors modèle de preset, v1).
 - Adresses OSC à re-vérifier empiriquement contre le firmware de la console
   (protocole non officiel ; cartographie communautaire de référence).
-- Le mode « Kit complet » existe en CLI (`inspireair kit`, undo par canal) ;
-  le push et l'undo depuis la GUI attendent la connexion console (milestone 2).
+- Le mode « Kit complet » existe en CLI (`inspireair kit`, undo par canal) et
+  dans la GUI (« Kit complet… », avec « Annuler le kit » en un geste).
