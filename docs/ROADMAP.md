@@ -78,12 +78,22 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
     le kit n'est pas enregistré, donc « Annuler le kit » ne le propose pas.
   - Correction : retirer les sauvegardes d'un kit qui n'a rien envoyé ;
     enregistrer un kit partiel et proposer de le restaurer.
-- [ ] **1.6 La promesse « pas de saut de niveau » est trop forte.** *Reproduit.*
-  Le README l'affirme, et dit que le gain de compensation (`mgain`) a sa propre
-  case : **cette case n'existe pas**. Or les presets envoient jusqu'à +6 dB
-  (grosse caisse +6, toms et rototoms +5). Correction minimale : README juste,
-  et confirmation qui annonce « compensation du compresseur : +6 dB ».
-  Pour la case ou des valeurs plus basses : voir les décisions à prendre.
+- [ ] **1.6 La bibliothèque monte le niveau par le compresseur.** *Reproduit.*
+  Le README promet « pas de saut de niveau » et dit que le gain de compensation
+  (`mgain`) a sa propre case : **cette case n'existe pas**. Or les presets
+  livrés envoient jusqu'à +6 dB (grosse caisse +6, toms et rototoms +5, caisse
+  claire et overheads +3, voix et basse +2).
+  **Décision du mainteneur (15 décembre 2026) : 0 dB envoyé, valeur conseillée
+  dans la note.** Même règle que les envois d'effets : conseillé, jamais poussé.
+  - Écrire `mgain: 0.0` dans tous les presets livrés qui ont un bloc
+    compresseur, **y compris ceux où il est coupé** : absent, le modèle met
+    +3 dB, et l'ancienne valeur ne serait pas remise à zéro.
+  - Note de chaque preset concerné : pourquoi la tranche peut sembler moins
+    forte, valeur conseillée (les valeurs actuelles), monter doucement à
+    l'oreille, redescendre si ça siffle. Valeurs à affiner en séance d'écoute.
+  - README : retirer la case qui n'existe pas, décrire cette règle.
+  - Test : aucun preset livré n'envoie de compensation au-dessus de 0 dB.
+  - Inchangés : « Mes tranches », Aspirer et Annuler gardent la valeur réelle.
 - [ ] **1.7 Ordre d'envoi dans un bloc.** *Lu.* `gate/on` et `dyn/on` partent
   **avant** leurs seuils : pendant environ 0,1 s, le gate travaille avec
   l'ancien seuil. Correction : ON en dernier quand on active, OFF en premier
@@ -218,8 +228,8 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
 
 ### Décisions à prendre par le mainteneur
 
-- [ ] **Compensation du compresseur** : l'annoncer seulement (proposé), lui
-  donner une case en mode Pro, ou réduire les valeurs livrées ?
+- [x] **Compensation du compresseur** : tranché le 15 décembre 2026 — 0 dB
+  envoyé, valeur conseillée dans la note (voir 1.6).
 - [ ] **Relecture après envoi (1.3)** : automatique (proposé) ; elle allonge un
   peu chaque envoi, surtout celui d'un kit.
 - [ ] **« Mes tranches » dans le Kit complet** : absentes du menu aujourd'hui.
