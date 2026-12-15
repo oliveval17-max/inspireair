@@ -937,14 +937,13 @@ d'écrasement en place, toujours un historique/versionné.
 
 ### Reste à faire (non bloquant)
 
-- Signalement du bug à la communauté XR / Behringer (rapport FR + EN rédigé le
-  29 novembre 2026, avec preuves dmesg).
+- ~~Signalement du bug à Behringer~~ : **ticket n° 1000048** ouvert le 15 décembre
+  2026 (étapes, preuves noyau des deux PC, distributions, firmwares). En attente
+  de leur réponse ; proposition faite de tester une version corrigée.
 - Curiosité à tester un jour : répondre « y » dans le terminal au moment de la
   question « Are you sure you want to overwrite it? » (le texte de confirmation
   s'affiche parfois côté terminal — la réponse au clavier n'a pas encore été
   tentée).
-- Compléter le rapport avec l'essai du 15 décembre (deuxième PC, firmware 1.26)
-  avant de l'envoyer.
 
 ## Signature : Mistral et Vibe Code (décision du 29 novembre 2026)
 
