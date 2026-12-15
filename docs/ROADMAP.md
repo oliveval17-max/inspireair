@@ -37,7 +37,8 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
 > **Fait le 15 décembre 2026** (tests : `tests/test_lot1.py`), fusionné
 > (PR n° 48) et **validé le soir même par le mainteneur sur sa XR18** : preset
 > et kit complet poussés puis annulés, sans message « Envoi à vérifier » ; le
-> coupe-haut d'une guitare ne reste plus sous une voix. Les descriptions
+> coupe-haut d'une guitare ne reste plus sous une voix. Essayé ensuite sur les
+> firmwares 1.19, 1.20, 1.22, 1.25 et 1.26 : fonctionnel sur tous. Les descriptions
 > ci-dessous sont celles des défauts **avant** correction.
 
 - [x] **1.1 Les anciens réglages restent sous le nouveau preset.** *Reproduit.*
@@ -906,6 +907,14 @@ danger pour le son ni les scènes.
 
    Crash **déterministe**, dans le chemin « confirmer l'écrasement » du binaire
    lui-même (piste probable : le dialogue de confirmation natif Qt sous Linux).
+
+### Nouvel essai du 15 décembre 2026 : défaut toujours présent
+
+- X-Air Edit 1.8.1 supprimé puis réinstallé depuis une nouvelle extraction du
+  zip, XR18 en firmware 1.26. Charger plusieurs scènes : aucun problème.
+  Réécrire une scène d'essai **sous le même nom** : figeage, puis plantage.
+- La piste d'un programme abîmé à l'extraction devient donc peu probable, et
+  le changement de firmware n'y change rien. La règle ci-dessous reste valable.
 
 ### Règle d'or (désormais basée sur des preuves, pas une superstition)
 

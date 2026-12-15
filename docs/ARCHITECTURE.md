@@ -201,7 +201,9 @@ réelle. La liste des ratios est 0-based (wire 7 = 5.0), confirmé par
   /preamp (HPF + trim) est omise pour ne jamais exporter le gain d'entrée.
 - Les side-chains (/gate/filter, /dyn/filter) ne sont ni importés ni
   exportés (hors modèle de preset, v1).
-- Adresses OSC à re-vérifier empiriquement contre le firmware de la console
-  (protocole non officiel ; cartographie communautaire de référence).
+- Protocole non officiel (cartographie communautaire de référence) : à
+  réessayer à chaque nouveau firmware. **Firmwares XR18 essayés par le
+  mainteneur le 15 décembre 2026, InspireAir fonctionnel : 1.19, 1.20, 1.22,
+  1.25 et 1.26** (X-Air Edit mis à jour de 1.5 à 1.8.1 à cette occasion).
 - Le mode « Kit complet » existe en CLI (`inspireair kit`, undo par canal) et
   dans la GUI (« Kit complet… », avec « Annuler le kit » en un geste).
