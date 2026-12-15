@@ -6,7 +6,234 @@ avec l'utilisateur ; rien ici n'engage de date.
 
 ---
 
-## Priorités actuelles (cœur du projet)
+## Plan d'action — analyse complète du 15 décembre 2026
+
+> **C'est la section à suivre.** Elle remplace les « Priorités » de novembre,
+> gardées plus bas comme historique. Analyse faite par Claude sur `main`
+> (commit 518ea0b), sans s'appuyer sur les revues précédentes. Aucun code
+> modifié à ce stade.
+
+### État des lieux
+
+- **Socle sain** : 357 tests réussis, 1 sauté ; lint sans erreur ; 90 % du code
+  couvert par les tests. Gain d'entrée, faders et source ne sont jamais émis :
+  le garde-fou contrôle toute la liste avant le premier envoi.
+- **Bibliothèque** : 19 tranches « Standard » et la Tranche neutre, 2 kits.
+  Seule la voix homme e835 est notée « vérifiée à l'oreille ». La section
+  Cuivres & Vents est vide.
+- **Les défauts trouvés ne sont pas dans le garde-fou**, mais autour : réglages
+  qui restent de l'ancienne tranche, envois jamais vérifiés, import de scène.
+
+**Légende** — *Reproduit* : constaté en exécutant le code (console émulée
+`tests/xr18_emulator.py` ou fausse console). *Lu* : constaté dans le code, non
+rejoué. *À vérifier* : demande la vraie console.
+
+**Méthode** (inchangée) : un test qui échoue d'abord, puis la correction, puis
+la suite complète. Une PR par lot. Le gel des fonctions reste en vigueur : les
+lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
+
+### Lot 1 — Avant la prochaine balance (ce qui s'entend, ou perd un réglage)
+
+- [ ] **1.1 Les anciens réglages restent sous le nouveau preset.** *Reproduit.*
+  Un preset n'envoie que ce qu'il contient ; le reste garde la valeur
+  précédente, et « Comparer » répond quand même « identique ».
+  - Voix poussée après une guitare : le coupe-haut de la bande 4 (6,9 kHz)
+    **reste actif sur la voix**.
+  - e945 après SM58 : l'étagère +1,5 dB à 10 kHz, que l'e945 devait retirer,
+    reste.
+  - Overhead poussé sur un ancien tom : **son gate reste actif, avec une plage
+    de 50 dB**, alors que la note dit « PAS DE GATE ici ».
+  - Concernés : les 6 voix (bande 4, et bande 3 pour l'e945) et l'overhead
+    (pas de bloc gate).
+  - Correction : compléter ces 7 fichiers (bandes manquantes en PEQ 0 dB, gate
+    `on: false`). Test : toute tranche livrée porte ses 4 bandes et ses
+    5 blocs, sauf le clavier (retour aux : nom/couleur et EQ seulement).
+    Les fichiers personnels et importés gardent la règle « absent = pas touché ».
+- [ ] **1.2 Aspirer une tranche dont l'EQ est coupé le rallume.** *Reproduit.*
+  L'état ON/OFF de l'EQ n'est gardé que pour « Annuler ». Le preset aspiré
+  renvoie toujours `eq/on = 1` : une courbe volontairement coupée
+  redevient audible. Même défaut à l'import d'un `.chn` avec `/eq OFF`.
+  Correction : ajouter l'état de l'EQ au modèle et au schéma (absent = ON, donc
+  anciens fichiers inchangés), puis à l'aspiration, l'import, l'export, l'envoi
+  et la comparaison.
+- [ ] **1.3 Un envoi perdu est annoncé réussi ; un Annuler perdu efface la
+  sauvegarde.** *Reproduit.* UDP n'a pas d'accusé de réception : le nombre
+  affiché est celui des messages **émis**. Après un Annuler que la console n'a
+  pas reçu, le logiciel annonce la restauration et supprime la sauvegarde.
+  Correction : relire la tranche après chaque envoi (la comparaison existe
+  déjà), renvoyer une fois les seuls réglages manquants, sinon le dire
+  clairement ; ne retirer la sauvegarde qu'après relecture conforme.
+  *La revue n° 4 avait classé ce point « sans action » : à rouvrir, car la
+  perte de la sauvegarde n'avait pas été vue.*
+- [ ] **1.4 Une seule réponse perdue fait échouer toute une sauvegarde.**
+  *Reproduit.* Chaque lecture est tentée une fois. Le kit Studio MVM fait
+  151 lectures et 567 envois : à titre indicatif, avec 0,1 % de paquets perdus,
+  environ une tentative sur quatre échouerait avant même l'envoi.
+  Correction : 2 ou 3 essais par lecture, avec un délai plus court.
+- [ ] **1.5 Un kit interrompu laisse l'historique faux.** *Reproduit.*
+  - Échec pendant les **sauvegardes** : celles déjà prises restent empilées,
+    Annuler compte des retours fantômes, et le kit **précédent** n'est plus
+    annulable.
+  - Coupure réseau pendant les **envois** (essai : 2 canaux modifiés sur 9) :
+    le kit n'est pas enregistré, donc « Annuler le kit » ne le propose pas.
+  - Correction : retirer les sauvegardes d'un kit qui n'a rien envoyé ;
+    enregistrer un kit partiel et proposer de le restaurer.
+- [ ] **1.6 La promesse « pas de saut de niveau » est trop forte.** *Reproduit.*
+  Le README l'affirme, et dit que le gain de compensation (`mgain`) a sa propre
+  case : **cette case n'existe pas**. Or les presets envoient jusqu'à +6 dB
+  (grosse caisse +6, toms et rototoms +5). Correction minimale : README juste,
+  et confirmation qui annonce « compensation du compresseur : +6 dB ».
+  Pour la case ou des valeurs plus basses : voir les décisions à prendre.
+- [ ] **1.7 Ordre d'envoi dans un bloc.** *Lu.* `gate/on` et `dyn/on` partent
+  **avant** leurs seuils : pendant environ 0,1 s, le gate travaille avec
+  l'ancien seuil. Correction : ON en dernier quand on active, OFF en premier
+  quand on coupe. Effet audible *à vérifier* sur la XR18.
+
+### Lot 2 — Robustesse
+
+- [ ] **2.1 L'import d'une scène `.scn` est faux.** *Reproduit* sur une scène
+  écrite selon le format décrit dans le code, **à confirmer sur une vraie
+  scène**.
+  - Les 4 bandes d'EQ (`/ch/01/eq/1 …`) sont perdues sans message.
+  - Les lignes des **bus** écrasent celles du canal demandé : nom, couleur et
+    compresseur du bus 1 dans le preset du canal 1.
+  - Le retour aux (`/rtn/aux/…`) n'est jamais lu.
+  - L'import `.chn` simple n'est pas concerné. Ajouter une vraie scène,
+    anonymisée, aux fichiers de test.
+- [ ] **2.2 Le schéma n'est jamais appliqué au chargement.** *Reproduit.*
+  `load_preset` calcule les erreurs puis les jette ; `show --lax` ne change
+  donc rien. Une faute de frappe (`treshold: -50`) charge le seuil par défaut
+  (−28 dB) en silence, et `on: "off"` est lu comme **ON**.
+  Correction : refuser avec un message clair. Attention : dans « Mes tranches »,
+  un fichier refusé n'est signalé que dans le terminal ; l'afficher dans la
+  fenêtre, sinon une tranche personnelle semblerait disparaître.
+- [ ] **2.3 « Mes tranches » : homme et femme visent le même fichier.**
+  *Reproduit.* La tessiture manque dans le nom ; InspireAir propose alors de
+  remplacer l'une par l'autre.
+- [ ] **2.4 Sauvegarde d'annulation abîmée = Annuler bloqué sur ce canal.**
+  *Reproduit* pour le refus. Écrire d'abord dans un fichier temporaire puis
+  renommer ; mettre de côté une sauvegarde illisible et passer à la précédente.
+- [ ] **2.5 Maintien (hold) très court mal restauré.** *Reproduit.* L'arrondi à
+  2 décimales décale 6 crans sur 101, entre 0,02 et 0,06 ms (gate et
+  compresseur). Sans doute inaudible, mais Annuler promet « comme avant ».
+- [ ] **2.6 Changer de mode depuis l'Accueil rouvre le dernier preset.**
+  *Reproduit.* `_go_home` n'oublie pas la vue précédente.
+- [ ] **2.7 `inspireair show` décrit un compresseur ou un HPF coupé comme
+  actif.** *Reproduit* (guitares, Tranche neutre).
+- [ ] **2.8 CLI : 17 et 18 ont deux historiques** pour une seule tranche (le
+  retour aux). *Reproduit.* Ramener 18 à 17.
+- [ ] **2.9 Un nom de tranche illisible interrompt la lecture de tous les
+  noms.** *Reproduit* avec un nom accentué hors UTF-8. Ignorer ce seul nom.
+  Comportement de la vraie console avec les accents *à vérifier*.
+- [ ] **2.10 Voyant vert périmé.** *Lu.* Aucune surveillance : il reste vert si
+  la console s'éteint, jusqu'au geste suivant. Un `/info` discret toutes les
+  10 s environ, jamais pendant un envoi.
+- [ ] **2.11 Fermer la fenêtre pendant un envoi.** *Lu.* Rien ne l'empêche : un
+  kit peut partir sans entrer dans l'historique. Attendre la fin ou prévenir.
+- [ ] **2.12 Affichage à 1091 × 720.** *Reproduit.* Le panneau latéral ne montre
+  que 4 entrées sur 8, il faut défiler ; l'étiquette « +15 dB » est rognée.
+
+### Lot 3 — Diffusion et documentation
+
+- [ ] **3.1 Publier de vraies versions.** Aucun tag ni release ; `install.sh`
+  installe `main`. Chaque fusion arrive donc aussitôt chez les utilisateurs,
+  toujours sous le numéro 0.1.2. Faire : `CHANGELOG.md`, tag, release, et
+  `install.sh` sur la dernière version publiée.
+- [ ] **3.2 `install.sh` ne vérifie pas `git`**, indispensable à
+  `pipx install git+…`. L'ajouter aux prérequis, ou installer une archive de
+  release (règle aussi 3.1).
+- [ ] **3.3 Téléchargement allégé.** Le code n'utilise que QtCore, QtGui et
+  QtWidgets : `PySide6-Essentials` suffit et évite environ 57 Mo. Vérifier que
+  les outils de traduction de la CI suivent.
+- [ ] **3.4 README et ARCHITECTURE à jour.**
+  - « La GUI catalogue est planifiée » ; « le push depuis la GUI attend le
+    milestone 2 » : c'est fait.
+  - « InspireAir ne remplace pas la page blanche, pas l'écoute » dit l'inverse
+    de la devise : il **remplace** la page blanche, pas l'écoute.
+  - Ajouter des captures d'écran et une FAQ (objection « à quoi bon ? »,
+    Mixing Station, X32), déjà rédigées dans cette feuille de route.
+- [ ] **3.5 Notes de la batterie à réécrire.** Elles citent encore les anciennes
+  valeurs (grosse caisse : « punch à 55 Hz » écrit, 69 Hz envoyé). Un avertissement le
+  dit, mais un débutant lit deux chiffres contradictoires. Garder le placement
+  des micros, retirer les anciens réglages. Le kit Studio MVM tutoie
+  (« ta console ») alors que l'interface vouvoie.
+- [ ] **3.6 Support prévu, jamais fait** : fenêtre « À propos » avec la
+  checklist, adresse mail, modèles d'issue GitHub, `CONTRIBUTING.md`.
+- [ ] **3.7 Confidentialité.** Un pseudonyme de membre subsiste dans « Retours
+  de la communauté », contre la convention du 1er décembre. À remplacer par un
+  rôle (il restera dans l'historique Git).
+- [ ] **3.8 Erreur sur la X32** dans la section Compatibilité : ses **canaux**
+  ont 4 bandes d'EQ ; ce sont ses bus et sorties qui en ont 6.
+- [ ] **3.9 Modèles annoncés.** Le README cite XR16 et XR12, mais le sélecteur
+  propose toujours 16 canaux + aux et seule la XR18 est certifiée. Écrire
+  « certifié XR18, autres modèles à confirmer » et chercher des testeurs.
+- [ ] **3.10 CI** : ajouter Python 3.13 (la suite y passe déjà). Renforcer les
+  tests de la CLI (60 % couverts).
+- [ ] **3.11 Export `.chn`** : seul BandPilot l'a confirmé. *À vérifier* dans
+  X-Air Edit. L'option `--channel`, obligatoire, n'a aucun effet : la retirer
+  ou la rendre facultative.
+
+### Poursuite du projet
+
+1. **Version 0.1.3** = lots 1 et 2, avec 3.1 et 3.2. Essai sur la XR18 avant de
+   publier : les points *à vérifier*, plus un kit complet envoyé, relu, annulé.
+2. **Séance d'écoute.** Tranche par tranche : partir du Standard, corriger à
+   l'oreille, Aspirer, Comparer, reporter les écarts dans le preset et sa note.
+   Ordre conseillé : grosse caisse, caisse claire, overheads, toms, charley,
+   basse, voix, guitares, clavier, rototoms (les plus fragiles).
+   Marquer ensuite chaque preset « calculé » ou « validé à l'oreille » + date :
+   aujourd'hui, rien ne les distingue sauf le texte des notes.
+3. **Version 0.2.0 — la bibliothèque.**
+   - Demandes de la communauté, brouillons prêts dans
+     `recherche-presets-standards.md` : guitare acoustique piézo et saxophone.
+     Trompette : toujours en attente d'un trompettiste. La voix femme e835 a
+     aussi son brouillon, pour compléter SM58 et e945.
+   - Reste à rechercher : guitare électrique au micro (demandée au SM58).
+   - Puis les variantes : fûts (13", 18", 20", 24"…), grosse caisse
+     Batte / Résonance, caisse claire Top + Bottom.
+4. **Types de gate et de compresseur** (GATE / EXP / DUCK, PEAK / RMS). Déjà
+   notés « à ajouter au modèle ». À faire avant d'élargir la bibliothèque : un
+   preset poussé sur une tranche restée en EXP ou en ducker n'a pas l'effet
+   prévu, et la Tranche neutre ne remet pas ces types d'usine.
+5. **Anglais et allemand.** 213 textes par langue, 0 traduit. Restent aussi :
+   étiquettes de taxonomie, libellés de « Comparer », notes des standards, et
+   la compilation des `.qm` dans le paquet (aucun n'est produit aujourd'hui).
+   À lancer quand les textes du lot 1 seront stables.
+6. **« Ma salle », stade 1.** Conception terminée ; il manque la validation du
+   tableau du questionnaire (5 questions en fin de
+   `conception-ma-salle-questionnaire.md`). Découpage proposé :
+   1. format du profil, lecture, écriture, anciennes versions (sans interface) ;
+   2. indicateur et règles (2 micros, bande à utiliser), logique pure testée ;
+   3. « Mes salles » et saisie manuelle ;
+   4. Préparer / Terminer la mesure, avec reprise après coupure ;
+   5. suggestions sur les tranches ;
+   6. questionnaire.
+
+   Prérequis : **1.3, 1.4 et 1.5**. La mesure met les tranches à neutre puis
+   les restaure : elle repose entièrement sur un Annuler fiable. L'EQ de la
+   sortie générale vient à part, car il élargit le garde-fou.
+7. **Effets (vague 2)**, à partir de la reverb courte validée par un tiers.
+8. **Sans date** : Ma salle stades 2 et 3, X32, Windows / macOS,
+   `inspireair report`.
+
+### Décisions à prendre par le mainteneur
+
+- [ ] **Compensation du compresseur** : l'annoncer seulement (proposé), lui
+  donner une case en mode Pro, ou réduire les valeurs livrées ?
+- [ ] **Relecture après envoi (1.3)** : automatique (proposé) ; elle allonge un
+  peu chaque envoi, surtout celui d'un kit.
+- [ ] **« Mes tranches » dans le Kit complet** : absentes du menu aujourd'hui.
+  Utile après la séance d'écoute, mais c'est une fonction nouvelle.
+- [ ] **Import `.chn` / `.scn` dans la fenêtre** : prévu en novembre, présent
+  seulement dans la CLI. Le garder, ou l'abandonner à cause du gel ?
+- [ ] **Alléger ce fichier** : ~900 lignes de journal. Proposé : garder ici le
+  plan et les décisions en vigueur, déplacer le reste dans `docs/JOURNAL.md`.
+
+---
+
+## Priorités de novembre 2026 (historique)
+
+> Remplacées par le plan d'action ci-dessus.
 
 1. **Bibliothèque de standards** — validation à l'oreille du kit batterie
    « Rock punchy », déclinaison d'autres styles par diff (Funk sec, Jazz ouvert),
