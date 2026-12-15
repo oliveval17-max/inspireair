@@ -17,6 +17,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 # doit sauter ces tests, pas planter toute la suite.
 QtWidgets = pytest.importorskip("PySide6.QtWidgets", exc_type=ImportError)
 
+from console_fakes import with_pushed
 from PySide6.QtCore import QSettings
 
 from inspireair.client import ConsoleInfo, XAirError
@@ -60,10 +61,7 @@ class FakeXR18:
         prefix = f"/ch/{channel:02d}" if channel <= 16 else "/rtn/aux"
         replies = {f"{prefix}/{node}": list(values) for node, values in FMR.items()}
         replies[f"{prefix}/config"] = [self.names.get(channel, ""), 4, 0, 0]
-        for address, value in self.pushed:  # le dernier nom envoyé l'emporte
-            if address == f"{prefix}/config/name":
-                replies[f"{prefix}/config"][0] = value
-        return replies
+        return with_pushed(replies, self.pushed, prefix)
 
 
 @pytest.fixture
@@ -945,3 +943,48 @@ def test_kit_nom_inconnu_reprend_le_canal_du_fichier_s_il_est_libre(setup) -> No
     placed = elements_by_channel(dialog)
     assert sorted(placed) == list(range(1, 18))
     assert placed[1] == "Basse" and placed[17] == "Clavier polyvalent"
+
+
+# --- Lot 1 du 15 décembre 2026 : un envoi incomplet ne passe jamais pour réussi ---
+
+
+def test_reglages_non_confirmes_signales_et_annuler_gardable(setup) -> None:
+    window, fake, calls = setup
+    window.connect_console("192.0.2.41")
+    open_snare(window)
+    choose_channel(window, 2)
+    window.push_current()
+    assert calls["alert"] == []  # tout confirmé : aucun message en plus
+    push = fake.push
+    fake.push = lambda items: push([i for i in items if not i[0].endswith("/eq/1/g")]) or len(items)
+    window.undo_current()
+    assert "Restauration incomplète" in calls["alert"][-1]
+    assert "EQ bande 1 — gain" in calls["alert"][-1]
+    assert window.btn_undo.isEnabled()  # la sauvegarde est gardée
+    fake.push = push
+    window.undo_current()
+    assert len(calls["alert"]) == 1 and not window.btn_undo.isEnabled()
+
+
+def test_kit_interrompu_annulable_apres_reconnexion(setup) -> None:
+    window, fake, calls = setup
+    fake.names = dict(DRUMS)
+    window.connect_console("192.0.2.41")
+    dialog = open_kit(window)
+    push = fake.push
+
+    def cut(items):
+        if items[0][0].startswith("/ch/03/"):
+            raise OSError(101, "Network is unreachable")
+        return push(items)
+
+    fake.push = cut
+    dialog.push_requested.emit()
+    assert "Envoi interrompu" in dialog.status.text() and "3 canaux" in calls["alert"][-1]
+    assert window.last_kit_channels() == [1, 2, 3]
+    assert not window.console.is_connected
+    fake.push = push
+    window.connect_console("192.0.2.41")
+    dialog.undo_requested.emit()
+    assert "Kit annulé : 3 canaux restaurés." in dialog.status.text()
+    assert window.kit_history() == []

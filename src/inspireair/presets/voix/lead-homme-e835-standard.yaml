@@ -10,7 +10,9 @@ notes: >-
   250 Hz (boxiness), présence vers 3,2 kHz pour l'intelligibilité au-dessus
   de la batterie, léger air au-dessus de 10 kHz pour la dynamique du e835 qui
   reste naturellement sombre. Compression modérée 3:1, attaque moyenne pour
-  garder la consonance des attaques de consonnes, retour de gain +2 dB.
+  garder la consonance des attaques de consonnes.
+
+  Le compresseur baisse les passages forts : la tranche peut sembler moins forte. Remontez doucement son gain de compensation dans X-Air Edit, jusqu'à +2 dB environ, en écoutant ; si ça commence à siffler, redescendez. InspireAir l'envoie toujours à 0 dB.
 config:
   name: "Lead Vox"
   color: 5
@@ -35,6 +37,11 @@ eq:
     freq: 10000
     gain: 1.5
     q: 0.7
+  - band: 4
+    type: PEQ
+    freq: 10000
+    gain: 0.0
+    q: 1.0
 comp:
   "on": true
   thr: -18.0
@@ -42,5 +49,5 @@ comp:
   attack: 20
   release: 180
   knee: 2
-  mgain: 2.0
+  mgain: 0.0
   mix: 100

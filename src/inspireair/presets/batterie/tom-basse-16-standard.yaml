@@ -14,7 +14,10 @@ notes: 'Micro : t.bone BD 200. Courbe Standard recalculée le 13/12/2026 (docs/b
   on garde. Gate patient (hold 120 ms, release 400 ms) : les toms basse résonnent
   longuement, un gate court les décapite. EQ : fondamental autour de 85 Hz, creux
   de "carton" à 400 Hz. Compresseur 3:1 à release longue. Le corps d''EQ est à 85
-  Hz, plus bas que le 14" (voir tom-basse-14).'
+  Hz, plus bas que le 14" (voir tom-basse-14).
+
+
+  Le compresseur baisse les passages forts : la tranche peut sembler moins forte. Remontez doucement son gain de compensation dans X-Air Edit, jusqu''à +5 dB environ, en écoutant ; si ça commence à siffler, redescendez. InspireAir l''envoie toujours à 0 dB.'
 config:
   name: Tom 16
   color: 1
@@ -57,5 +60,5 @@ comp:
   hold: 10
   release: 350
   knee: 2
-  mgain: 5.0
+  mgain: 0.0
   mix: 100

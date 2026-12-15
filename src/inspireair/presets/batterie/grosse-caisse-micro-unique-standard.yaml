@@ -15,7 +15,10 @@ notes: 'Micro : EV PL33. Courbe Standard recalculée le 13/12/2026 (docs/batteri
   sans le rumble de scène. Le gate (seuil -42 dB, portée 55 dB) coupe les fuites
   de caisse claire entre les coups. EQ : punch à 55 Hz, on retire le "boom" de carton
   vers 350 Hz, et on remonte le claquement de batte vers 3,2 kHz. Le compresseur
-  (4:1, attaque lente) laisse la transitoire passer puis tient le bas.'
+  (4:1, attaque lente) laisse la transitoire passer puis tient le bas.
+
+
+  Le compresseur baisse les passages forts : la tranche peut sembler moins forte. Remontez doucement son gain de compensation dans X-Air Edit, jusqu''à +6 dB environ, en écoutant ; si ça commence à siffler, redescendez. InspireAir l''envoie toujours à 0 dB.'
 config:
   name: Kick 22
   color: 1
@@ -58,5 +61,5 @@ comp:
   hold: 10
   release: 120
   knee: 3
-  mgain: 6.0
+  mgain: 0.0
   mix: 100

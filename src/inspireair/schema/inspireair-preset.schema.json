@@ -117,6 +117,10 @@
         }
       }
     },
+    "eq_on": {
+      "description": "État ON/OFF de l'égaliseur ; absent = ON.",
+      "type": "boolean"
+    },
     "eq": {
       "type": "array",
       "minItems": 1,

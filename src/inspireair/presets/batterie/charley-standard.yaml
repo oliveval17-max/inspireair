@@ -57,5 +57,5 @@ comp:
   hold: 10
   release: 100
   knee: 2
-  mgain: 4.0
+  mgain: 0.0
   mix: 100

@@ -76,10 +76,10 @@ def kit_duration(plan: list[tuple[int, Preset]]) -> int:
     """Durée approximative d'un envoi de kit sur une vraie console, en secondes.
 
     Un réglage toutes les 15 ms (rythme qui ne sature pas la console), plus la
-    lecture de chaque canal pour la sauvegarde : 17 canaux ≈ 10-15 s.
+    lecture de chaque canal, avant (sauvegarde) et après (vérification).
     """
     messages = sum(len(services.plan_push(preset, channel).items) for channel, preset in plan)
-    return max(2, round(messages * 0.015 + len(plan) * 0.3 + 1))
+    return max(2, round(messages * 0.015 + len(plan) * 0.6 + 1))
 
 
 def undo_hint(where: str, depth: int) -> str:
@@ -651,7 +651,16 @@ class ConsoleActionsMixin:
         if kind in ("kit", "kit_undo"):
             channels = [c.channel for c in report.channels]
             history = self.kit_history()
-            if kind == "kit":
+            if kind == "kit" and report.interrupted:
+                history.append({"group": report.group, "channels": channels})
+                message = tr(
+                    "Envoi interrompu : le kit n'a touché que {channels}, le dernier peut-être "
+                    "en partie. Reconnectez la console, puis « Annuler le kit » les remettra "
+                    "comme avant."
+                ).format(channels=canaux(len(channels)))
+            elif kind == "kit_undo" and not report.restored:
+                message = self._undo_incomplete_text()
+            elif kind == "kit":
                 history.append({"group": report.group, "channels": channels})
                 message = tr(
                     "Kit envoyé : {channels}, {count} réglages, état précédent sauvegardé."
@@ -674,6 +683,7 @@ class ConsoleActionsMixin:
             if getattr(self, "kit_dialog", None) is not None:
                 self.kit_dialog.show_status(message)
             self.refresh_actions()
+            self._warn_unconfirmed(report, message)
             return
         if kind == "grab":
             self._save_grabbed(report)
@@ -690,6 +700,8 @@ class ConsoleActionsMixin:
                 message += " " + tr("Ignorés (absents de cette tranche) : {blocks}.").format(
                     blocks=", ".join(report.skipped)
                 )
+        elif not report.restored:
+            message = self._undo_incomplete_text()
         else:
             message = tr("{where} restauré ({count} réglages).").format(
                 where=where, count=report.sent
@@ -702,6 +714,30 @@ class ConsoleActionsMixin:
             )
         self.statusBar().showMessage(message, 15000)
         self.refresh_actions()
+        self._warn_unconfirmed(report, message)
+
+    @staticmethod
+    def _undo_incomplete_text() -> str:
+        return tr(
+            "Restauration incomplète : la sauvegarde est gardée, annulez de nouveau pour réessayer."
+        )
+
+    def _warn_unconfirmed(self, report, message: str) -> None:
+        """Un envoi incomplet ou interrompu ne doit jamais passer pour réussi."""
+        interrupted = getattr(report, "interrupted", None)
+        if not report.unconfirmed and not interrupted:
+            return
+        parts = [message]
+        if report.unconfirmed:
+            shown = report.unconfirmed[:COMPARE_SHOWN]
+            lines = "\n".join(f"• {setting}" for setting in shown)
+            if len(report.unconfirmed) > len(shown):
+                lines += "\n• …"
+            parts.append(
+                tr("La console n'a pas confirmé ces réglages, malgré plusieurs envois :")
+                + f"\n{lines}"
+            )
+        self.alert(tr("Envoi à vérifier"), "\n\n".join(parts))
 
     def _on_task_failed(self, kind: str, message: str) -> None:
         self.statusBar().clearMessage()

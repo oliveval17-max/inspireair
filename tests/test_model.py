@@ -66,7 +66,7 @@ def test_gate_sent_last_and_headamp_excluded() -> None:
     addresses = [a for a, _ in items]
     last_of = lambda base: max(i for i, a in enumerate(addresses) if a.startswith(base))
     assert last_of("/ch/02/preamp/hp") < last_of("/ch/02/eq/") < last_of("/ch/02/dyn/") < last_of("/ch/02/gate/")
-    assert addresses[-1] == "/ch/02/gate/release"
+    assert addresses[-1] == "/ch/02/gate/on"  # réglé d'abord, allumé en dernier
     assert all(not a.startswith("/headamp") for a in addresses)
     assert all("/preamp/trim" not in a for a in addresses)
     assert all("/mix/" not in a for a in addresses)

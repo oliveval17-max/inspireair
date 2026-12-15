@@ -9,22 +9,26 @@ Ordre de sécurité d'un push :
 1. la console répond (ping /info), sauf si l'appelant l'a déjà vérifié ;
 2. l'état courant du canal est sauvegardé (undo) — si c'est impossible, on
    n'envoie rien ;
-3. la liste OSC (gate en dernier) est envoyée, après contrôle du garde-fou.
+3. la liste OSC (gate en dernier) est envoyée, après contrôle du garde-fou ;
+4. la tranche est relue : UDP n'a pas d'accusé de réception, un réglage perdu
+   est renvoyé, et ce qui manque encore est signalé (décision du 15/12/2026).
 
 Pour un kit, toutes les étapes 1-2 et le contrôle du garde-fou sont faits
 pour TOUS les canaux avant le premier envoi : un kit ne s'arrête jamais
-au milieu à cause d'une sauvegarde ratée.
+au milieu à cause d'une sauvegarde ratée. Si le réseau tombe PENDANT les
+envois, le rapport dit où il s'est arrêté, et ce qui est parti reste annulable.
 """
 
 from __future__ import annotations
 
+import time
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
 from .client import ConsoleInfo, XAirError, forbidden_reason
-from .explain import Difference, explain_all
+from .explain import Difference, explain, explain_all
 from .i18n import tr
 from .model import Preset
 from .oscmap import (
@@ -35,11 +39,15 @@ from .oscmap import (
     unsupported_blocks,
 )
 from .snapshot import (
+    WireDifference,
     capture_snapshot,
     compare_details,
+    compare_items,
     compare_preset,
     find_undo,
+    mark_refused,
     pop_undo,
+    refused_before,
     restore_items,
     snapshot_console,
     snapshot_group,
@@ -65,7 +73,7 @@ class ServiceError(RuntimeError):
 
 
 class ConsoleUnreachable(ServiceError):
-    """La console ne répond pas au ping /info."""
+    """La console ne répond pas (ping /info, ou relecture après un envoi)."""
 
 
 @dataclass
@@ -78,8 +86,11 @@ class PushReport:
     undo_file: Path | None = None
     label: str = ""
     skipped: list[str] = field(default_factory=list)
-    remaining: int = 0  # retours encore possibles sur ce canal après ce geste
     """Blocs du preset que ce canal ne possède pas (ex. gate/comp sur 17-18)."""
+    remaining: int = 0  # retours encore possibles sur ce canal après ce geste
+    unconfirmed: list[str] = field(default_factory=list)
+    """Réglages que la console n'a pas pris, même renvoyés (« EQ bande 2 — gain »)."""
+    restored: bool = True  # Annuler : faux si la sauvegarde est gardée pour réessayer
 
     @property
     def gate_last(self) -> bool:
@@ -90,6 +101,8 @@ class PushReport:
 class KitReport:
     channels: list[PushReport] = field(default_factory=list)
     group: str | None = None  # identifiant du kit, porté par ses sauvegardes
+    interrupted: str | None = None  # raison, si le réseau est tombé pendant l'envoi
+    restored: bool = True  # Annuler le kit : faux si les sauvegardes sont gardées
 
     @property
     def sent(self) -> int:
@@ -98,6 +111,14 @@ class KitReport:
     @property
     def planned(self) -> int:
         return sum(len(report.items) for report in self.channels)
+
+    @property
+    def unconfirmed(self) -> list[str]:
+        return [
+            tr("canal {channel} : {setting}").format(channel=report.channel, setting=setting)
+            for report in self.channels
+            for setting in report.unconfirmed
+        ]
 
 
 # --- Contrôles communs --------------------------------------------------------
@@ -130,6 +151,53 @@ def _save_undo(
                 "— rien n'a été envoyé, par sécurité."
             ).format(channel=channel, error=exc)
         ) from None
+
+
+# --- Envoi vérifié --------------------------------------------------------------
+
+RESENDS = 2
+"""Renvois des seuls réglages manquants, après l'envoi complet."""
+
+
+def send_verified(
+    client: ConsoleClient, items: list[OscItem], channel: int
+) -> tuple[int, list[WireDifference]]:
+    """Envoie, relit la tranche, renvoie ce qui s'est perdu ; rend ce qui manque encore.
+
+    XAirError ou OSError si la console ne répond plus : on ne sait alors rien
+    de ce qui est arrivé, l'appelant doit garder la sauvegarde.
+    """
+    sent = client.push(items)
+    nodes = list(dict.fromkeys(address.rsplit("/", 1)[0] for address, _ in items))
+    missing: list[WireDifference] = []
+    for attempt in range(RESENDS + 1):
+        time.sleep(getattr(client, "pacing", 0.0))  # le dernier message vient de partir
+        missing = compare_items(items, client.capture(channel, nodes), channel)
+        if not missing or attempt == RESENDS:
+            break
+        lost = {diff.address for diff in missing}
+        client.push([item for item in items if item[0] in lost])
+    return sent, missing
+
+
+def _labels(missing: list[WireDifference]) -> list[str]:
+    return [explain(diff).label for diff in missing]
+
+
+def _can_forget(path: Path, missing: list[WireDifference]) -> bool:
+    """La sauvegarde rejouée peut-elle être retirée de l'historique ?
+
+    Oui si tout est confirmé. Sinon on la garde pour un nouvel essai ; si les
+    MÊMES réglages manquent au deuxième, c'est la console qui les refuse : on
+    la retire (en le disant), pour ne pas bloquer les retours plus anciens.
+    """
+    if not missing:
+        return True
+    addresses = sorted(diff.address for diff in missing)
+    if refused_before(path) == addresses:
+        return True
+    mark_refused(path, addresses)
+    return False
 
 
 # --- Se connecter --------------------------------------------------------------
@@ -196,15 +264,29 @@ def push_preset(
     *,
     undo: bool = True,
     check: bool = True,
+    verify: bool = True,
     snapshot_dir: Path | None = None,
 ) -> PushReport:
-    """Applique un preset sur un canal : ping, sauvegarde undo, puis envoi."""
+    """Applique un preset sur un canal : ping, sauvegarde undo, envoi, relecture."""
     report = plan_push(preset, channel, blocks)
     if check:
         ensure_reachable(client)
     if undo:
         report.undo_file = _save_undo(client, channel, snapshot_dir)
-    report.sent = client.push(report.items)
+    if not verify:
+        report.sent = client.push(report.items)
+        return report
+    try:
+        report.sent, missing = send_verified(client, report.items, channel)
+    except (XAirError, OSError):
+        message = tr("La console ne répond plus : l'envoi n'a pas pu être vérifié.")
+        if report.undo_file:
+            message += " " + tr(
+                "La sauvegarde est gardée : une fois reconnecté, « Annuler » remettra la "
+                "tranche comme avant."
+            )
+        raise ConsoleUnreachable(message) from None
+    report.unconfirmed = _labels(missing)
     return report
 
 
@@ -225,6 +307,15 @@ def plan_undo(channel: int, snapshot_dir: Path | None = None) -> PushReport:
     return PushReport(channel=channel, items=items, undo_file=path, label="undo")
 
 
+def _undo_unverified() -> ConsoleUnreachable:
+    return ConsoleUnreachable(
+        tr(
+            "La console ne répond plus : la restauration n'a pas pu être vérifiée. "
+            "La sauvegarde est gardée : reconnectez-vous, puis annulez de nouveau."
+        )
+    )
+
+
 def undo_channel(
     client: ConsoleClient,
     channel: int,
@@ -232,12 +323,21 @@ def undo_channel(
     check: bool = True,
     snapshot_dir: Path | None = None,
 ) -> PushReport:
-    """Restaure le canal tel qu'il était avant le dernier push."""
+    """Restaure le canal tel qu'il était avant le dernier push.
+
+    La sauvegarde n'est retirée qu'une fois la restauration vérifiée.
+    """
     report = plan_undo(channel, snapshot_dir)
     if check:
         ensure_reachable(client)
-    report.sent = client.push(report.items)
-    pop_undo(report.undo_file)  # rejouée : le prochain Annuler remonte plus loin
+    try:
+        report.sent, missing = send_verified(client, report.items, channel)
+    except (XAirError, OSError):
+        raise _undo_unverified() from None
+    report.unconfirmed = _labels(missing)
+    report.restored = _can_forget(report.undo_file, missing)
+    if report.restored:
+        pop_undo(report.undo_file)  # rejouée : le prochain Annuler remonte plus loin
     report.remaining = undo_depth(channel, snapshot_dir)
     return report
 
@@ -351,21 +451,52 @@ def apply_kit(
     *,
     undo: bool = True,
     check: bool = True,
+    verify: bool = True,
     snapshot_dir: Path | None = None,
 ) -> KitReport:
-    """Applique un kit en deux temps : toutes les sauvegardes, puis tous les envois."""
+    """Applique un kit en deux temps : toutes les sauvegardes, puis tous les envois.
+
+    - Une sauvegarde rate : rien n'est envoyé et les sauvegardes déjà prises
+      sont retirées (sinon Annuler compterait des retours fantômes).
+    - Le réseau tombe pendant les envois : le rapport s'arrête au canal en
+      cours (`interrupted`) ; ces canaux-là restent annulables ensemble.
+    """
     report = plan_kit(plan, blocks)
     report.group = uuid.uuid4().hex[:12]
     if check:
         ensure_reachable(client)
     if undo:
-        for channel_report in report.channels:
-            channel_report.undo_file = _save_undo(
-                client, channel_report.channel, snapshot_dir, report.group
-            )
-    for channel_report in report.channels:
-        channel_report.sent = client.push(channel_report.items)
+        try:
+            for channel_report in report.channels:
+                channel_report.undo_file = _save_undo(
+                    client, channel_report.channel, snapshot_dir, report.group
+                )
+        except Exception:
+            _drop_undo(report.channels)
+            raise
+    for index, channel_report in enumerate(report.channels):
+        try:
+            if verify:
+                channel_report.sent, missing = send_verified(
+                    client, channel_report.items, channel_report.channel
+                )
+                channel_report.unconfirmed = _labels(missing)
+            else:
+                channel_report.sent = client.push(channel_report.items)
+        except (XAirError, OSError) as exc:
+            report.interrupted = str(exc)
+            _drop_undo(report.channels[index + 1 :])  # jamais envoyés
+            report.channels = report.channels[: index + 1]
+            break
     return report
+
+
+def _drop_undo(reports: list[PushReport]) -> None:
+    """Retire les sauvegardes de canaux auxquels rien n'a été envoyé."""
+    for report in reports:
+        if report.undo_file:
+            pop_undo(report.undo_file)
+            report.undo_file = None
 
 
 def undo_kit(
@@ -380,6 +511,7 @@ def undo_kit(
 
     Avec son identifiant (group), refuse si un canal a été retouché seul
     APRÈS le kit : sa dernière sauvegarde n'est alors plus celle du kit.
+    Les sauvegardes sont retirées toutes ensemble, une fois tout vérifié.
     """
     report = KitReport([plan_undo(channel, snapshot_dir) for channel in channels], group)
     if group is not None:
@@ -394,9 +526,18 @@ def undo_kit(
     if check:
         ensure_reachable(client)
     for channel_report in report.channels:
-        channel_report.sent = client.push(channel_report.items)
+        try:
+            channel_report.sent, missing = send_verified(
+                client, channel_report.items, channel_report.channel
+            )
+        except (XAirError, OSError):
+            raise _undo_unverified() from None
+        channel_report.unconfirmed = _labels(missing)
+        channel_report.restored = _can_forget(channel_report.undo_file, missing)
+    report.restored = all(channel_report.restored for channel_report in report.channels)
     for channel_report in report.channels:
-        pop_undo(channel_report.undo_file)
+        if report.restored:
+            pop_undo(channel_report.undo_file)
         channel_report.remaining = undo_depth(channel_report.channel, snapshot_dir)
     return report
 

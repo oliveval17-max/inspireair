@@ -4,7 +4,10 @@ style: standard
 notes: 'Rototoms au micro dynamique de tom (studio MVM : t.bone CD 55). FRAGILE
   : aucune source sérieuse ; règle des toms aigus décalée vers le haut. Courbe Standard
   calculée le 13/12/2026 (docs/instruments-standard-calcul.md) : centre logarithmique
-  des plages publiées, gains modérés. À corriger à l''oreille en balance.'
+  des plages publiées, gains modérés. À corriger à l''oreille en balance.
+
+
+  Le compresseur baisse les passages forts : la tranche peut sembler moins forte. Remontez doucement son gain de compensation dans X-Air Edit, jusqu''à +5 dB environ, en écoutant ; si ça commence à siffler, redescendez. InspireAir l''envoie toujours à 0 dB.'
 config:
   name: Rototoms
   color: 9
@@ -47,5 +50,5 @@ comp:
   hold: 10
   release: 200
   knee: 2
-  mgain: 5.0
+  mgain: 0.0
   mix: 100

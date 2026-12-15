@@ -16,13 +16,18 @@ notes: 'Micro : Rode M3. Courbe Standard recalculée le 13/12/2026 (docs/batteri
   a son propre micro). EQ : on retire un peu de "boîte" à 500 Hz, une pointe de
   définition à 4 kHz, de l''air au-delà de 12 kHz. Compresseur très doux (2:1) juste
   pour tenir l''ensemble. À appliquer sur les DEUX canaux (kit : canaux OH gauche
-  et droit).'
+  et droit).
+
+
+  Le compresseur baisse les passages forts : la tranche peut sembler moins forte. Remontez doucement son gain de compensation dans X-Air Edit, jusqu''à +3 dB environ, en écoutant ; si ça commence à siffler, redescendez. InspireAir l''envoie toujours à 0 dB.'
 config:
   name: OH G/D
   color: 1
 hpf:
   'on': true
   freq: 150
+gate:
+  'on': false
 eq:
 - band: 1
   type: PEQ
@@ -52,5 +57,5 @@ comp:
   hold: 10
   release: 250
   knee: 3
-  mgain: 3.0
+  mgain: 0.0
   mix: 100

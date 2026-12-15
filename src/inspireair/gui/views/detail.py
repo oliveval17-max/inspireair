@@ -122,7 +122,12 @@ class DetailViewMixin:
                 for band in preset.eq:
                     sign = "+" if band.gain >= 0 else "−"
                     bands.append(f"{band.type} {format_freq(band.freq)} {sign}{abs(band.gain):g} dB (Q {band.q:g})")
-                lines.append(tr("• EQ : {bands}").format(bands="  |  ".join(bands)))
+                text = "  |  ".join(bands)
+                lines.append(
+                    tr("• EQ : OFF ({bands})").format(bands=text)
+                    if preset.eq_on is False
+                    else tr("• EQ : {bands}").format(bands=text)
+                )
             if preset.comp is not None:
                 lines.append(
                     tr("• Compresseur : ON, seuil {thr} dB, ratio {ratio}").format(

@@ -6,7 +6,10 @@ notes: 'Basse en DI via un multi-effets avec simulation d''ampli (studio MVM : Z
   B1on). Courbe Standard calculée le 13/12/2026 (docs/instruments-standard-calcul.md)
   : centre logarithmique des plages publiées, gains modérés. À corriger à l''oreille
   en balance. Plénitude à 126 Hz, au-dessus du punch de la grosse caisse (69 Hz)
-  : chacun sa place.'
+  : chacun sa place.
+
+
+  Le compresseur baisse les passages forts : la tranche peut sembler moins forte. Remontez doucement son gain de compensation dans X-Air Edit, jusqu''à +2 dB environ, en écoutant ; si ça commence à siffler, redescendez. InspireAir l''envoie toujours à 0 dB.'
 config:
   name: Bass Guitar
   color: 4
@@ -43,5 +46,5 @@ comp:
   attack: 10
   release: 150
   knee: 2
-  mgain: 2.0
+  mgain: 0.0
   mix: 100

@@ -62,6 +62,19 @@ def channel_prefix(channel: int) -> str:
     return "/rtn/aux"
 
 
+COMP_FIELDS = ("thr", "ratio", "attack", "hold", "release", "knee", "mgain", "mix")
+GATE_FIELDS = ("thr", "range", "attack", "hold", "release")
+
+
+def _switched(switch: str, on: bool, values: list[OscItem]) -> list[OscItem]:
+    """Réglages d'un bloc et son interrupteur, dans l'ordre sûr en live.
+
+    On allume en DERNIER (le bloc ne travaille jamais avec les anciens seuils)
+    et on coupe en PREMIER.
+    """
+    return [*values, (switch, 1)] if on else [(switch, 0), *values]
+
+
 def preset_to_osc(preset: Preset, channel: int, blocks: set[str] | None = None) -> list[OscItem]:
     """Construit la liste ordonnée (adresse, valeur) à envoyer à la console.
 
@@ -86,35 +99,23 @@ def preset_to_osc(preset: Preset, channel: int, blocks: set[str] | None = None) 
             if obj.color is not None:
                 items.append((f"{prefix}/config/color", obj.color))
         elif block == "hpf" and obj is not None:
-            items.append((f"{prefix}/preamp/hpon", int(obj.on)))
-            items.append((f"{prefix}/preamp/hpf", encode_value("preamp", "hpf", obj.freq)))
+            base = f"{prefix}/preamp"
+            values = [(f"{base}/hpf", encode_value("preamp", "hpf", obj.freq))]
+            items.extend(_switched(f"{base}/hpon", obj.on, values))
         elif block == "eq" and obj is not None:
-            items.append((f"{prefix}/eq/on", 1))
+            values = []
             for band in sorted(obj, key=lambda b: b.band):
                 base = f"{prefix}/eq/{band.band}"
-                items.append((f"{base}/type", encode_value("eq", "type", band.type)))
-                items.append((f"{base}/f", encode_value("eq", "f", band.freq)))
-                items.append((f"{base}/g", encode_value("eq", "g", band.gain)))
-                items.append((f"{base}/q", encode_value("eq", "q", band.q)))
-        elif block == "comp" and obj is not None:
-            base = f"{prefix}/dyn"
-            items.append((f"{base}/on", int(obj.on)))
-            items.append((f"{base}/thr", encode_value("dyn", "thr", obj.thr)))
-            items.append((f"{base}/ratio", encode_value("dyn", "ratio", obj.ratio)))
-            items.append((f"{base}/attack", encode_value("dyn", "attack", obj.attack)))
-            items.append((f"{base}/hold", encode_value("dyn", "hold", obj.hold)))
-            items.append((f"{base}/release", encode_value("dyn", "release", obj.release)))
-            items.append((f"{base}/knee", encode_value("dyn", "knee", obj.knee)))
-            items.append((f"{base}/mgain", encode_value("dyn", "mgain", obj.mgain)))
-            items.append((f"{base}/mix", encode_value("dyn", "mix", obj.mix)))
-        elif block == "gate" and obj is not None:
-            base = f"{prefix}/gate"
-            items.append((f"{base}/on", int(obj.on)))
-            items.append((f"{base}/thr", encode_value("gate", "thr", obj.thr)))
-            items.append((f"{base}/range", encode_value("gate", "range", obj.range)))
-            items.append((f"{base}/attack", encode_value("gate", "attack", obj.attack)))
-            items.append((f"{base}/hold", encode_value("gate", "hold", obj.hold)))
-            items.append((f"{base}/release", encode_value("gate", "release", obj.release)))
+                values.append((f"{base}/type", encode_value("eq", "type", band.type)))
+                values.append((f"{base}/f", encode_value("eq", "f", band.freq)))
+                values.append((f"{base}/g", encode_value("eq", "g", band.gain)))
+                values.append((f"{base}/q", encode_value("eq", "q", band.q)))
+            items.extend(_switched(f"{prefix}/eq/on", scoped.eq_on is not False, values))
+        elif block in ("comp", "gate") and obj is not None:
+            node, fields = ("dyn", COMP_FIELDS) if block == "comp" else ("gate", GATE_FIELDS)
+            base = f"{prefix}/{node}"
+            values = [(f"{base}/{f}", encode_value(node, f, getattr(obj, f))) for f in fields]
+            items.extend(_switched(f"{base}/on", obj.on, values))
     return items
 
 
@@ -147,8 +148,8 @@ def snapshot_to_preset_values(
       gain d'entrée, jamais aspiré ni repoussé par InspireAir ;
     - le mode du gate, sa clef (keysrc), et les champs sources de config sont
       capturés à titre informatif mais n'entrent pas dans le preset ;
-    - l'état ON/OFF global de l'EQ (eq_on) n'entre pas dans un preset mais
-      peut être demandé (include_eq_on) pour la fidélité du snapshot undo.
+    - un EQ coupé (eq_on = False) est toujours retenu ; un EQ allumé, le cas
+      normal, seulement pour le snapshot undo (include_eq_on).
     """
     preset_values: dict[str, Any] = {}
     eq_bands: list[dict[str, Any]] = []
@@ -225,8 +226,10 @@ def snapshot_to_preset_values(
             if entry.get("ratio") is not None:  # absent : défaut du modèle, pas 5:1 inventé
                 comp["ratio"] = decode_value("dyn", "ratio", entry["ratio"])
             preset_values["comp"] = comp
-        elif rel == "eq" and include_eq_on:
-            preset_values["eq_on"] = bool(entry.get("on", False))
+        elif rel == "eq":
+            eq_on = bool(entry.get("on", False))
+            if include_eq_on or not eq_on:
+                preset_values["eq_on"] = eq_on
     if eq_bands:
         preset_values["eq"] = sorted(eq_bands, key=lambda b: b["band"])
     return preset_values
