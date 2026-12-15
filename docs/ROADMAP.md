@@ -226,7 +226,7 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
    les restaure : elle repose entièrement sur un Annuler fiable. L'EQ de la
    sortie générale vient à part, car il élargit le garde-fou.
 7. **Effets (vague 2)**, à partir de la reverb courte validée par un tiers.
-8. **Sans date** : Ma salle stades 2 et 3, X32, Windows / macOS,
+8. **Sans date** : Ma salle stades 2 et 3, Windows / macOS,
    `inspireair report`.
 
 ### Décisions à prendre par le mainteneur
@@ -719,10 +719,12 @@ de la future GUI :
 - **Réponse : pas directement.** InspireAir est taillé pour la famille X-Air
   (XR18/X18/XR12) : port OSC **10024**, EQ **4 bandes**, formats de scène
   `.scn`/`.chn` propres à cette famille. La X32 est la grande sœur : port OSC
-  **10023**, 32 canaux, 16 buses, 8 racks FX, EQ **4 bandes** par canal (6 sur les bus et sorties),
-  formats et plages de paramètres différents.
-- **Statut : projet frère possible**, noté, **sans date** — même régime que
-  Windows/Mac : réévalué après la v1 Linux. Les valeurs musicales des presets
+  **10023**, 32 canaux, 16 buses, 8 racks FX, EQ 4 bandes par canal mais
+  6 sur les bus et sorties, formats et plages de paramètres différents.
+- **Statut : X32 EXCLUE d'InspireAir** (confirmé par le mainteneur le
+  15 décembre 2026) : architecture différente. L'idée d'un « projet frère »,
+  notée en novembre, serait un autre logiciel, hors de cette feuille de route.
+  Les valeurs musicales des presets
   (fréquences, gains, Q, seuils) restent transposables à la main ; c'est le
   moteur (adresses, port, formules) qui doit être adapté.
 - Réponse FB prête à coller fournie (novembre 2026).
