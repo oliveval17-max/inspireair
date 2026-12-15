@@ -108,6 +108,11 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
 
 ### Lot 2 — Robustesse
 
+- [ ] **2.0 Savoir quelle version est installée — à faire EN PREMIER** (décision
+  du mainteneur, 15 décembre 2026). Le numéro reste 0.1.2 à chaque mise à jour :
+  impossible de voir si l'installation a pris la nouvelle version. Afficher en
+  bas de la fenêtre et dans `inspireair --version` une version qui change à
+  chaque mise à jour. Les tags et le `CHANGELOG.md` restent au point 3.1.
 - [ ] **2.1 L'import d'une scène `.scn` est faux.** *Reproduit* sur une scène
   écrite selon le format décrit dans le code, **à confirmer sur une vraie
   scène**.
