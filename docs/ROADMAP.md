@@ -910,11 +910,22 @@ danger pour le son ni les scènes.
 
 ### Nouvel essai du 15 décembre 2026 : défaut toujours présent
 
+- Essai sur le **PC Maître**, un autre PC que celui du studio (enquête de
+  novembre) : le défaut est donc reproduit sur **deux machines**.
 - X-Air Edit 1.8.1 supprimé puis réinstallé depuis une nouvelle extraction du
   zip, XR18 en firmware 1.26. Charger plusieurs scènes : aucun problème.
   Réécrire une scène d'essai **sous le même nom** : figeage, puis plantage.
-- La piste d'un programme abîmé à l'extraction devient donc peu probable, et
-  le changement de firmware n'y change rien. La règle ci-dessous reste valable.
+- **Preuve noyau sur le PC Maître : même instruction qu'en novembre**
+  (`ip 8e599b`) :
+
+      traps: X-AIR-Edit[11050] general protection fault ip:8e599b error:0 in X-AIR-Edit[416000+57f000]
+
+- **Même plantage sous d'autres systèmes**, essayés le même soir : Linux Mint
+  22.3 (PC Maître), Zorin OS 18 et MX Linux, avec un
+  zip **retéléchargé** pour ces essais.
+- **Conclusion** : défaut du programme X-Air Edit 1.8.1 pour Linux. Ni le PC, ni
+  le zip, ni la distribution, ni le firmware n'y changent rien. La règle ci-dessous reste
+  valable.
 
 ### Règle d'or (désormais basée sur des preuves, pas une superstition)
 
@@ -926,13 +937,13 @@ d'écrasement en place, toujours un historique/versionné.
 
 ### Reste à faire (non bloquant)
 
-- Signalement du bug à la communauté XR / Behringer (rapport FR + EN rédigé le
-  29 novembre 2026, avec preuves dmesg).
+- ~~Signalement du bug à Behringer~~ : **ticket n° 1000048** ouvert le 15 décembre
+  2026 (étapes, preuves noyau des deux PC, distributions, firmwares). En attente
+  de leur réponse ; proposition faite de tester une version corrigée.
 - Curiosité à tester un jour : répondre « y » dans le terminal au moment de la
   question « Are you sure you want to overwrite it? » (le texte de confirmation
   s'affiche parfois côté terminal — la réponse au clavier n'a pas encore été
   tentée).
-- Noter la version de X-Air Edit du PC bureau (jamais relevée) pour comparer.
 
 ## Signature : Mistral et Vibe Code (décision du 29 novembre 2026)
 
