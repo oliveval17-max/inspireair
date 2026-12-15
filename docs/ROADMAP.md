@@ -37,7 +37,8 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
 > **Fait le 15 décembre 2026** (tests : `tests/test_lot1.py`), fusionné
 > (PR n° 48) et **validé le soir même par le mainteneur sur sa XR18** : preset
 > et kit complet poussés puis annulés, sans message « Envoi à vérifier » ; le
-> coupe-haut d'une guitare ne reste plus sous une voix. Les descriptions
+> coupe-haut d'une guitare ne reste plus sous une voix. Essayé ensuite sur les
+> firmwares 1.19, 1.20, 1.22, 1.25 et 1.26 : fonctionnel sur tous. Les descriptions
 > ci-dessous sont celles des défauts **avant** correction.
 
 - [x] **1.1 Les anciens réglages restent sous le nouveau preset.** *Reproduit.*

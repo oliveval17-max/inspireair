@@ -184,7 +184,8 @@ preset, import `.chn`, CLI complet (push avec undo, grab taxonomisé,
 compare, kit multi-canaux) et interface graphique : catalogue, connexion,
 Pousser, Annuler, Aspirer, Comparer et Kit complet. Envois vérifiés, essayés
 sur une vraie XR18 le 15 décembre 2026 (preset et kit complet, aller et
-retour). La suite est dans la [feuille de route](docs/ROADMAP.md).
+retour). Fonctionnel avec les firmwares XR18 **1.19, 1.20, 1.22, 1.25 et
+1.26**. La suite est dans la [feuille de route](docs/ROADMAP.md).
 
 ⚠️ Le protocole OSC X-Air est non officiel : les adresses et plages suivent le
 format de référence XAirSetScene/XAirGetScene (P. Maillot / K. Mitchell) et
