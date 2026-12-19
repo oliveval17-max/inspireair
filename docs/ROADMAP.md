@@ -108,6 +108,11 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
 
 ### Lot 2 — Robustesse
 
+- [ ] **2.0 Savoir quelle version est installée — à faire EN PREMIER** (décision
+  du mainteneur, 15 décembre 2026). Le numéro reste 0.1.2 à chaque mise à jour :
+  impossible de voir si l'installation a pris la nouvelle version. Afficher en
+  bas de la fenêtre et dans `inspireair --version` une version qui change à
+  chaque mise à jour. Les tags et le `CHANGELOG.md` restent au point 3.1.
 - [ ] **2.1 L'import d'une scène `.scn` est faux.** *Reproduit* sur une scène
   écrite selon le format décrit dans le code, **à confirmer sur une vraie
   scène**.
@@ -928,6 +933,26 @@ danger pour le son ni les scènes.
   le zip, ni la distribution, ni le firmware n'y changent rien. La règle ci-dessous reste
   valable.
 
+### Réponse de Behringer et trace complète (19 décembre 2026)
+
+- Behringer **confirme** : défaut de X-AIR-Edit sous Linux, pas de la console.
+  Contournement conseillé : le même que la règle ci-dessous.
+- Lancé seul dans un terminal, le programme se ferme sans aucun message. Trace
+  obtenue avec `gdb` (PC Maître, Mint 22.3, firmware 1.26) :
+
+      SIGSEGV, Segmentation fault
+      #0 0x8e599b juce::WeakReference<juce::Component>::Master::getSharedPointer(juce::Component*)
+      #1 0x8665bc juce::Component::exitModalState(int)
+      #2 0x4b68a9 Cpresetselect::buttonClicked(juce::Button*)
+      #3 0x87c3a5 juce::Button::sendClickMessage()
+
+- Lecture probable, à confirmer par leurs développeurs : le clic sur
+  « Overwrite » ferme une fenêtre déjà supprimée de la mémoire.
+- Sous `gdb` avec les adresses fixes (son réglage par défaut), l'écrasement a
+  réussi une fois ; avec les adresses aléatoires rétablies
+  (`set disable-randomization off`), il plante. Le défaut est donc masqué, pas
+  absent, quand « ça marche ».
+
 ### Règle d'or (désormais basée sur des preuves, pas une superstition)
 
 **Ne jamais sauvegarder en écrasant un fichier existant dans X-Air Edit.**
@@ -939,8 +964,9 @@ d'écrasement en place, toujours un historique/versionné.
 ### Reste à faire (non bloquant)
 
 - ~~Signalement du bug à Behringer~~ : **ticket n° 1000048** ouvert le 15 décembre
-  2026 (étapes, preuves noyau des deux PC, distributions, firmwares). En attente
-  de leur réponse ; proposition faite de tester une version corrigée.
+  2026 (étapes, preuves noyau des deux PC, distributions, firmwares). Défaut
+  confirmé par Behringer ; trace `gdb` à leur transmettre, puis attendre une
+  version corrigée et la tester avec une scène bidon.
 - Curiosité à tester un jour : répondre « y » dans le terminal au moment de la
   question « Are you sure you want to overwrite it? » (le texte de confirmation
   s'affiche parfois côté terminal — la réponse au clavier n'a pas encore été
