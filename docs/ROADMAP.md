@@ -971,8 +971,9 @@ danger pour le son ni les scènes.
       #2 0x4b68a9 Cpresetselect::buttonClicked(juce::Button*)
       #3 0x87c3a5 juce::Button::sendClickMessage()
 
-- Lecture probable, à confirmer par leurs développeurs : le clic sur
-  « Overwrite » ferme une fenêtre déjà supprimée de la mémoire.
+- **Cause confirmée par Behringer le 19 décembre 2026**, après réception de la
+  trace : le clic sur « Overwrite » ferme une fenêtre déjà détruite en mémoire.
+  Aucune date de correction annoncée.
 - Sous `gdb` avec les adresses fixes (son réglage par défaut), l'écrasement a
   réussi une fois ; avec les adresses aléatoires rétablies
   (`set disable-randomization off`), il plante. Le défaut est donc masqué, pas
@@ -990,8 +991,8 @@ d'écrasement en place, toujours un historique/versionné.
 
 - ~~Signalement du bug à Behringer~~ : **ticket n° 1000048** ouvert le 15 décembre
   2026 (étapes, preuves noyau des deux PC, distributions, firmwares). Défaut
-  confirmé par Behringer ; trace `gdb` à leur transmettre, puis attendre une
-  version corrigée et la tester avec une scène bidon.
+  confirmé par Behringer ; trace `gdb` transmise et cause confirmée le
+  19 décembre. Attendre une version corrigée et la tester avec une scène bidon.
 - Curiosité à tester un jour : répondre « y » dans le terminal au moment de la
   question « Are you sure you want to overwrite it? » (le texte de confirmation
   s'affiche parfois côté terminal — la réponse au clavier n'a pas encore été
