@@ -155,6 +155,29 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
 - [ ] **2.12 Affichage à 1091 × 720.** *Reproduit.* Le panneau latéral ne montre
   que 4 entrées sur 8, il faut défiler ; l'étiquette « +15 dB » est rognée.
 
+### Carnet des essais (15 et 19 décembre 2026) — à repenser plus tard
+
+Ce que les essais sur la vraie console ont appris, et où c'est traité.
+
+- [ ] **Version invisible** : impossible de savoir si une mise à jour est passée
+  → point **2.0**.
+- [ ] **InspireAir ouvert pendant une mise à jour** : l'ancienne version reste
+  affichée jusqu'à sa fermeture. `install.sh` pourrait le rappeler à la fin
+  → avec 2.0.
+- [ ] **Sens « PC -> Mixer » de X-Air Edit** (fenêtre Setup) : vu sélectionné le
+  19 décembre. « Synchronize » pourrait écraser la console, presets
+  InspireAir compris → une mise en garde dans la FAQ (3.4).
+- [ ] **Ordre des tranches** : sur la XR18 du mainteneur, le canal 1 était un
+  overhead le 19 décembre, alors que les kits livrés y mettent la basse ou la
+  grosse caisse. Voir pendant la séance si la répartition par les noms suffit.
+- [ ] **Charley** : gate de 45 dB de plage, mais dit « modéré » dans sa note
+  → à trancher à l'oreille le 22 décembre.
+- [ ] **Plantage de X-Air Edit** : signalé à Behringer, en attente (voir
+  « Enquête classée »). Facultatif : l'essai sans `gdb` avec les adresses fixes
+  (`setarch -R`) n'a pas été fait ; il dirait si un contournement existe.
+- [x] **Blocs du mode Pro** peu visibles et oubliés : boutons azur ou gris, et
+  explication dans le README (PR n° 52).
+
 ### Lot 3 — Diffusion et documentation
 
 - [ ] **3.1 Publier de vraies versions.** Aucun tag ni release ; `install.sh`
@@ -196,7 +219,9 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
 
 1. **Version 0.1.3** = lots 1 et 2, avec 3.1 et 3.2. Essai sur la XR18 avant de
    publier : les points *à vérifier*, plus un kit complet envoyé, relu, annulé.
-2. **Séance d'écoute.** Tranche par tranche : partir du Standard, corriger à
+2. **Séance d'écoute.** **Batterie et percussions : mardi 22 décembre 2026**,
+   fiche prête dans `seance-batterie-2026-12-22.md` ; basse, voix, guitares et
+   clavier : plus tard. Tranche par tranche : partir du Standard, corriger à
    l'oreille, Aspirer, Comparer, reporter les écarts dans le preset et sa note.
    Ordre conseillé : grosse caisse, caisse claire, overheads, toms, charley,
    basse, voix, guitares, clavier, rototoms (les plus fragiles).
