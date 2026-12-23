@@ -1,10 +1,14 @@
-# Séance batterie et percussions — mardi 22 décembre 2026
+# Séance batterie et percussions — jeudi 24 décembre 2026
 
 But : valider **à l'oreille** les presets Standard de la batterie et des
 rototoms. Une tranche est validée quand elle sonne bien seule, **puis** dans le
 kit entier. « Rien à changer » est un résultat : le noter aussi.
 
 ## Avant (la veille si possible)
+
+- [ ] La batterie a été **réaccordée le 22 décembre** : laisser les peaux se
+  stabiliser, et vérifier l'accord juste avant la séance. Les presets seront
+  validés sur cet accord-là.
 
 - [ ] Mettre à jour InspireAir **sur le PC qui servira** : le fermer, relancer la
   commande d'installation du README. Contrôle : la note de la grosse caisse se
@@ -31,7 +35,7 @@ kit entier. « Rien à changer » est un résultat : le noter aussi.
 4. Corriger à l'oreille, une chose à la fois.
 5. Ouvrir le preset dans InspireAir, bon canal choisi, puis **Comparer** :
    capture d'écran des écarts.
-6. **Aspirer…** avec la variante `Séance 22-12`, et une phrase dans les notes.
+6. **Aspirer…** avec la variante `Séance 24-12`, et une phrase dans les notes.
 
 ## Les tranches, dans l'ordre conseillé
 
@@ -54,10 +58,10 @@ se fier à ce tableau et aux valeurs de réglage affichées.
 
 - [ ] Écouter **tout le kit**, puis avec les autres instruments si possible.
 - [ ] Enregistrer la scène finale sous un **nouveau nom**, par exemple
-  `batterie-2026-12-22.scn` : elle servira aussi à corriger l'import des scènes.
+  `batterie-2026-12-24.scn` : elle servira aussi à corriger l'import des scènes.
 - [ ] Garder les captures, la scène, ce tableau et les tranches aspirées
   (dossier `~/.local/share/inspireair/mes-tranches`).
 
 Ensuite : reporter les écarts dans les presets livrés, réécrire leurs notes
-(point 3.5) et les marquer « validé à l'oreille, 22 décembre 2026 ». Une
+(point 3.5) et les marquer « validé à l'oreille, 24 décembre 2026 ». Une
 tranche non écoutée reste « calculée ».

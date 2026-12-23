@@ -171,7 +171,7 @@ Ce que les essais sur la vraie console ont appris, et où c'est traité.
   overhead le 19 décembre, alors que les kits livrés y mettent la basse ou la
   grosse caisse. Voir pendant la séance si la répartition par les noms suffit.
 - [ ] **Charley** : gate de 45 dB de plage, mais dit « modéré » dans sa note
-  → à trancher à l'oreille le 22 décembre.
+  → à trancher à l'oreille le 24 décembre.
 - [ ] **Plantage de X-Air Edit** : signalé à Behringer, en attente (voir
   « Enquête classée »). Facultatif : l'essai sans `gdb` avec les adresses fixes
   (`setarch -R`) n'a pas été fait ; il dirait si un contournement existe.
@@ -219,8 +219,9 @@ Ce que les essais sur la vraie console ont appris, et où c'est traité.
 
 1. **Version 0.1.3** = lots 1 et 2, avec 3.1 et 3.2. Essai sur la XR18 avant de
    publier : les points *à vérifier*, plus un kit complet envoyé, relu, annulé.
-2. **Séance d'écoute.** **Batterie et percussions : mardi 22 décembre 2026**,
-   fiche prête dans `seance-batterie-2026-12-22.md` ; basse, voix, guitares et
+2. **Séance d'écoute.** **Batterie et percussions : jeudi 24 décembre 2026**
+   (reportée du 22 : batterie réaccordée ce jour-là),
+   fiche prête dans `seance-batterie-2026-12-24.md` ; basse, voix, guitares et
    clavier : plus tard. Tranche par tranche : partir du Standard, corriger à
    l'oreille, Aspirer, Comparer, reporter les écarts dans le preset et sa note.
    Ordre conseillé : grosse caisse, caisse claire, overheads, toms, charley,
