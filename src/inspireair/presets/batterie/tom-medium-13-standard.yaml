@@ -1,21 +1,29 @@
 instrument: drums
 element: mid-tom-13
 style: standard
-notes: 'Micro : t.bone CD 55. Courbe Standard recalculée le 13/12/2026 (docs/batterie-standard-calcul.md)
-  : centre logarithmique des plages publiées, gains modérés, compensation du micro.
-  À corriger à l''oreille en balance. Les bandes à 0 dB sont neutralisées volontairement
-  (rien d''imposé).
+notes: 'Validé à l''oreille le 24/12/2026 au studio MVM, sur une batterie fraîchement accordée,
+  avec deux corrections : gate abaissé de −45 à −50,5 dB, qui s''ouvre donc plus facilement,
+  et compresseur abaissé de −20 à −37,5 dB, nettement plus propre. EQ parfaite. Gain d''entrée
+  constaté : +9 dB (à titre indicatif).
 
 
-  Notes d''origine, pour le placement des micros (les valeurs de réglage qui y sont
-  citées sont les anciennes) : Standard tom 13", micro dynamique type cardioïde
-  (T-Bone CD55 ou équivalent), pointé vers le centre de la peau, 30° d''angle. Peau
-  Evans G2 blanche. Même logique que le tom 12 avec tout décalé vers le bas : HPF
-  70 Hz, corps à 100 Hz, creux de "carton" à 450 Hz. Gate un peu plus patient (release
-  300 ms) : un tom médium résonne plus longtemps qu''un alto.
+  Micro : t.bone CD 55 pointé vers le centre de la peau (Evans G2 blanche), 30° d''angle.
 
 
-  Le compresseur baisse les passages forts : la tranche peut sembler moins forte. Remontez doucement son gain de compensation dans X-Air Edit, jusqu''à +5 dB environ, en écoutant ; si ça commence à siffler, redescendez. InspireAir l''envoie toujours à 0 dB.'
+  Réglages : coupe-bas à 60 Hz. Gate un peu plus patient que celui du 12" (release 300 ms)
+  : un tom médium résonne plus longtemps. EQ : corps à 120 Hz, « carton » retiré vers 490
+  Hz, attaque à 3,5 kHz. Compresseur 3:1.
+
+
+  Les seuils du gate et du compresseur dépendent du gain d''entrée : réglez d''abord le gain
+  (coups forts vers −12 dB sur le vu-mètre), puis ajustez les seuils à l''oreille. Dans X-Air
+  Edit, vérifiez que le gate est en mode GATE et que ses filtres sont coupés : InspireAir
+  ne règle pas encore ces deux points.
+
+
+  Compensation du compresseur : InspireAir l''envoie toujours à 0 dB, et aucune n''a été nécessaire
+  au studio MVM. Si la tranche vous paraît moins forte, remontez doucement son gain de compensation
+  dans X-Air Edit, de quelques dB au plus ; si ça commence à siffler, redescendez.'
 config:
   name: Tom 13
   color: 1
@@ -24,7 +32,7 @@ hpf:
   freq: 60
 gate:
   'on': true
-  thr: -45.0
+  thr: -50.5
   range: 50.0
   attack: 1
   hold: 100
@@ -52,7 +60,7 @@ eq:
   q: 0.8
 comp:
   'on': true
-  thr: -20.0
+  thr: -37.5
   ratio: 3.0
   attack: 10
   hold: 10

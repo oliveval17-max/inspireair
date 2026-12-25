@@ -1,23 +1,34 @@
 instrument: drums
 element: floor-tom-16
 style: standard
-notes: 'Micro : t.bone BD 200. Courbe Standard recalculée le 13/12/2026 (docs/batterie-standard-calcul.md)
-  : centre logarithmique des plages publiées, gains modérés, compensation du micro.
-  À corriger à l''oreille en balance. Les bandes à 0 dB sont neutralisées volontairement
-  (rien d''imposé).
+notes: 'Validé à l''oreille le 24/12/2026 au studio MVM, sur une batterie fraîchement accordée,
+  avec deux corrections : gate relevé de −42 à −30 dB, nettement plus fermé, et compresseur
+  abaissé de −18 à −28 dB. EQ parfaite. Gain d''entrée constaté : +12,5 dB (à titre indicatif).
 
 
-  Notes d''origine, pour le placement des micros (les valeurs de réglage qui y sont
-  citées sont les anciennes) : Standard tom basse 16", micro dynamique type cardioïde
-  (T-Bone CD55 ou équivalent), pointé vers le centre de la peau, 30° d''angle. Peau
-  Evans G2 blanche. HPF à 65 Hz : la fondamentale du 16" descend sous les 80 Hz,
-  on garde. Gate patient (hold 120 ms, release 400 ms) : les toms basse résonnent
-  longuement, un gate court les décapite. EQ : fondamental autour de 85 Hz, creux
-  de "carton" à 400 Hz. Compresseur 3:1 à release longue. Le corps d''EQ est à 85
-  Hz, plus bas que le 14" (voir tom-basse-14).
+  Micro : t.bone BD 200 pointé vers le centre de la peau (Evans G2 blanche), 30° d''angle.
 
 
-  Le compresseur baisse les passages forts : la tranche peut sembler moins forte. Remontez doucement son gain de compensation dans X-Air Edit, jusqu''à +5 dB environ, en écoutant ; si ça commence à siffler, redescendez. InspireAir l''envoie toujours à 0 dB.'
+  Réglages : coupe-bas à 50 Hz, car la fondamentale du 16" descend bas. Gate patient (hold
+  120 ms, release 400 ms), à vérifier : les coups doux doivent passer et la résonance ne doit
+  pas être coupée net. EQ : corps à 80 Hz, « carton » retiré vers 390 Hz, attaque à 2,4 kHz.
+  Compresseur 3:1 à release longue.
+
+
+  Polarité : au studio MVM, elle est inversée par rapport à la grosse caisse, qui joue dans
+  le même grave. Essayez les deux positions dans X-Air Edit et gardez celle où le bas est
+  le plus plein ; InspireAir n''y touche pas.
+
+
+  Les seuils du gate et du compresseur dépendent du gain d''entrée : réglez d''abord le gain
+  (coups forts vers −12 dB sur le vu-mètre), puis ajustez les seuils à l''oreille. Dans X-Air
+  Edit, vérifiez que le gate est en mode GATE et que ses filtres sont coupés : InspireAir
+  ne règle pas encore ces deux points.
+
+
+  Compensation du compresseur : InspireAir l''envoie toujours à 0 dB, et aucune n''a été nécessaire
+  au studio MVM. Si la tranche vous paraît moins forte, remontez doucement son gain de compensation
+  dans X-Air Edit, de quelques dB au plus ; si ça commence à siffler, redescendez.'
 config:
   name: Tom 16
   color: 1
@@ -26,7 +37,7 @@ hpf:
   freq: 50
 gate:
   'on': true
-  thr: -42.0
+  thr: -30.0
   range: 50.0
   attack: 1
   hold: 120
@@ -54,7 +65,7 @@ eq:
   q: 0.8
 comp:
   'on': true
-  thr: -18.0
+  thr: -28.0
   ratio: 3.0
   attack: 12
   hold: 10

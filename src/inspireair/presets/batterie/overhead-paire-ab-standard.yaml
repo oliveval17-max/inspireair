@@ -2,24 +2,28 @@ instrument: drums
 element: overheads
 variant: spaced-pair-ab
 style: standard
-notes: 'Micro : Rode M3. Courbe Standard recalculée le 13/12/2026 (docs/batterie-standard-calcul.md)
-  : centre logarithmique des plages publiées, gains modérés, compensation du micro.
-  À corriger à l''oreille en balance. Les bandes à 0 dB sont neutralisées volontairement
-  (rien d''imposé).
+notes: 'Validé à l''oreille le 24/12/2026 au studio MVM, sur une batterie fraîchement accordée
+  : cymbales meilleures et plus nettes avec l''EQ et le compresseur. Gains d''entrée constatés
+  : +10,5 dB à gauche et +12,5 dB à droite, abaissés à cause d''un larsen (voir plus bas).
 
 
-  Notes d''origine, pour le placement des micros (les valeurs de réglage qui y sont
-  citées sont les anciennes) : Standard paire d''overheads (condensateurs cardioïdes,
-  type Rode M3), montage A-B : deux micros espacés, chacun équidistant du centre
-  de la caisse claire, pour une image stéréo stable. PAS DE GATE ici : les overheads
-  portent l''ambiance du kit, un gate les détruirait. HPF à 150 Hz (la grosse caisse
-  a son propre micro). EQ : on retire un peu de "boîte" à 500 Hz, une pointe de
-  définition à 4 kHz, de l''air au-delà de 12 kHz. Compresseur très doux (2:1) juste
-  pour tenir l''ensemble. À appliquer sur les DEUX canaux (kit : canaux OH gauche
-  et droit).
+  Micros : paire de Rode M3 en montage A-B, chacun à la même distance du centre de la caisse
+  claire. À appliquer sur les DEUX canaux, panoramiques à gauche et à droite ; la caisse claire
+  doit sonner au centre.
 
 
-  Le compresseur baisse les passages forts : la tranche peut sembler moins forte. Remontez doucement son gain de compensation dans X-Air Edit, jusqu''à +3 dB environ, en écoutant ; si ça commence à siffler, redescendez. InspireAir l''envoie toujours à 0 dB.'
+  Réglages : coupe-bas à 150 Hz, la grosse caisse a son propre micro. PAS DE GATE : les overheads
+  portent l''ambiance du kit. EQ : un peu de « boîte » retirée vers 460 Hz, définition à 1,7
+  kHz, air au-delà de 14 kHz. Compresseur très doux (2:1), pour tenir l''ensemble.
+
+
+  Larsen : ces micros sont très sensibles. S''ils accrochent, baissez leur gain d''entrée,
+  ne montez pas leur fader au-delà de 0 dB, et orientez-les loin des enceintes.
+
+
+  Compensation du compresseur : InspireAir l''envoie toujours à 0 dB, et aucune n''a été nécessaire
+  au studio MVM. Si la tranche vous paraît moins forte, remontez doucement son gain de compensation
+  dans X-Air Edit, de quelques dB au plus ; si ça commence à siffler, redescendez.'
 config:
   name: OH G/D
   color: 1

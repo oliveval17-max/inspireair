@@ -1,5 +1,10 @@
 # Batterie « Standard » : calcul des courbes (à valider, puis à l'oreille)
 
+> **Validé à l'oreille le 24/12/2026** au studio MVM : toutes les courbes d'EQ
+> ci-dessous ont été gardées telles quelles. Seuls des seuils de gate et de
+> compresseur ont été retouchés (toms 13, 14, 16 et charley). Détail dans
+> `seance-batterie-2026-12-24.md`.
+
 > Méthode validée par le mainteneur (13/12/2026) : pour chaque bande, plage
 > donnée par plusieurs sources ; fréquence au **centre logarithmique** de la
 > plage (√(basse × haute)) ; **gains modérés** ; compensation des micros

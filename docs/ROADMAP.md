@@ -169,12 +169,26 @@ Ce que les essais sur la vraie console ont appris, et où c'est traité.
   InspireAir compris → une mise en garde dans la FAQ (3.4).
 - [ ] **Ordre des tranches** : sur la XR18 du mainteneur, le canal 1 était un
   overhead le 19 décembre, alors que les kits livrés y mettent la basse ou la
-  grosse caisse. Voir pendant la séance si la répartition par les noms suffit.
-- [ ] **Charley** : gate de 45 dB de plage, mais dit « modéré » dans sa note
-  → à trancher à l'oreille le 22 décembre.
+  grosse caisse. Au studio, le 24 décembre, le kit a été placé sur les bonnes
+  tranches (3 à 11, rototoms sur 2). À revoir avec un autre plan de scène.
+- [x] **Charley** : plage de 45 dB confirmée à l'oreille le 24 décembre ; la
+  note qui la disait « modérée » est réécrite.
 - [ ] **Plantage de X-Air Edit** : signalé à Behringer, en attente (voir
   « Enquête classée »). Facultatif : l'essai sans `gdb` avec les adresses fixes
   (`setarch -R`) n'a pas été fait ; il dirait si un contournement existe.
+- [ ] **Installation bloquée par un dépôt tiers** (24 décembre, PC du studio) :
+  la clé du dépôt apt de Spotify avait expiré, `apt-get update` a échoué et
+  `install.sh` s'est arrêté avant d'installer `libxcb-cursor0`. Contourné en
+  installant ce paquet à la main. Correction : tenter `apt-get install`
+  d'abord, ne faire `update` qu'en cas d'échec, et ne pas s'arrêter sur
+  l'erreur d'un dépôt étranger → avec 3.2.
+- [ ] **Larsen sur OH G** (24 décembre) : le micro d'overhead gauche accrochait
+  dès un gain modeste, fader haut. Gains baissés (+10,5 / +12,5 dB), conseil
+  ajouté dans la note du preset. Placement des overheads et des enceintes du
+  studio à revoir.
+- [ ] **Vérifier une scène après la séance** : comparer la scène finale aux
+  valeurs annoncées a révélé trois erreurs de manipulation (preset absent, EQ
+  coupée). Idée pour plus tard : un « Comparer » de tout le kit en un geste.
 - [x] **Blocs du mode Pro** peu visibles et oubliés : boutons azur ou gris, et
   explication dans le README (PR n° 52).
 
@@ -195,11 +209,9 @@ Ce que les essais sur la vraie console ont appris, et où c'est traité.
     corrigées le 15 décembre 2026.
   - Reste à ajouter des captures d'écran et une FAQ (objection « à quoi bon ? »,
     Mixing Station, X32), déjà rédigée dans cette feuille de route.
-- [ ] **3.5 Notes de la batterie à réécrire.** Elles citent encore les anciennes
-  valeurs (grosse caisse : « punch à 55 Hz » écrit, 69 Hz envoyé). Un avertissement le
-  dit, mais un débutant lit deux chiffres contradictoires. Garder le placement
-  des micros, retirer les anciens réglages. Le kit Studio MVM tutoie
-  (« ta console ») alors que l'interface vouvoie.
+- [x] **3.5 Notes de la batterie réécrites** le 25 décembre 2026, après la
+  séance d'écoute : placement des micros gardé, réglages actuels décrits,
+  anciennes valeurs retirées. Kit Studio MVM passé au vouvoiement.
 - [ ] **3.6 Support prévu, jamais fait** : fenêtre « À propos » avec la
   checklist, adresse mail, modèles d'issue GitHub, `CONTRIBUTING.md`.
 - [x] **3.7 Confidentialité.** Pseudonyme d'un membre remplacé par un rôle le
@@ -219,14 +231,17 @@ Ce que les essais sur la vraie console ont appris, et où c'est traité.
 
 1. **Version 0.1.3** = lots 1 et 2, avec 3.1 et 3.2. Essai sur la XR18 avant de
    publier : les points *à vérifier*, plus un kit complet envoyé, relu, annulé.
-2. **Séance d'écoute.** **Batterie et percussions : mardi 22 décembre 2026**,
-   fiche prête dans `seance-batterie-2026-12-22.md` ; basse, voix, guitares et
-   clavier : plus tard. Tranche par tranche : partir du Standard, corriger à
+2. **Séance d'écoute.** **Batterie et percussions : faite le 24 décembre 2026**
+   (reportée du 22 : batterie réaccordée ce jour-là). 9 presets validés, dont
+   4 avec des seuils retouchés, aucune EQ corrigée ; résultats dans
+   `seance-batterie-2026-12-24.md`, reportés dans les presets. Restent la
+   basse, les voix, les guitares et le clavier. Tranche par tranche : partir du Standard, corriger à
    l'oreille, Aspirer, Comparer, reporter les écarts dans le preset et sa note.
    Ordre conseillé : grosse caisse, caisse claire, overheads, toms, charley,
    basse, voix, guitares, clavier, rototoms (les plus fragiles).
-   Marquer ensuite chaque preset « calculé » ou « validé à l'oreille » + date :
-   aujourd'hui, rien ne les distingue sauf le texte des notes.
+   Marquer ensuite chaque preset « calculé » ou « validé à l'oreille » + date.
+   Fait pour la batterie, **dans le texte des notes seulement** : un champ dédié,
+   affiché dans la fenêtre, reste à ajouter au modèle.
 3. **Version 0.2.0 — la bibliothèque.**
    - Demandes de la communauté, brouillons prêts dans
      `recherche-presets-standards.md` : guitare acoustique piézo et saxophone.
@@ -239,6 +254,13 @@ Ce que les essais sur la vraie console ont appris, et où c'est traité.
    notés « à ajouter au modèle ». À faire avant d'élargir la bibliothèque : un
    preset poussé sur une tranche restée en EXP ou en ducker n'a pas l'effet
    prévu, et la Tranche neutre ne remet pas ces types d'usine.
+   **Devenu prioritaire après la séance du 24 décembre** : la scène du studio
+   gardait des gates en mode EXP4 (caisse claire, charley, tom 12), des
+   compresseurs en RMS (overheads) et des **filtres de déclenchement** actifs
+   sur les gates et compresseurs des toms, tous hérités d'une ancienne scène.
+   Ils expliquent peut-être une partie des seuils retouchés. Les filtres sont
+   à ajouter au même chantier. En attendant, les notes des presets disent de
+   les vérifier à la main.
 5. **Anglais et allemand.** 213 textes par langue, 0 traduit. Restent aussi :
    étiquettes de taxonomie, libellés de « Comparer », notes des standards, et
    la compilation des `.qm` dans le paquet (aucun n'est produit aujourd'hui).
@@ -962,6 +984,10 @@ danger pour le son ni les scènes.
 
 - Behringer **confirme** : défaut de X-AIR-Edit sous Linux, pas de la console.
   Contournement conseillé : le même que la règle ci-dessous.
+- Dernière réponse du support (19 décembre) : rapport enregistré avec la trace,
+  les distributions et les firmwares ; **ni date de correction, ni notification
+  promise**. C'est donc au mainteneur de guetter une version de X-Air Edit
+  supérieure à 1.8.1, puis de refaire l'essai plusieurs fois de suite.
 - Lancé seul dans un terminal, le programme se ferme sans aucun message. Trace
   obtenue avec `gdb` (PC Maître, Mint 22.3, firmware 1.26) :
 

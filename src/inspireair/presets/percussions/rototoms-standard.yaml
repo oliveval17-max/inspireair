@@ -1,13 +1,28 @@
 instrument: percussion
 element: rototoms
 style: standard
-notes: 'Rototoms au micro dynamique de tom (studio MVM : t.bone CD 55). FRAGILE
-  : aucune source sérieuse ; règle des toms aigus décalée vers le haut. Courbe Standard
-  calculée le 13/12/2026 (docs/instruments-standard-calcul.md) : centre logarithmique
-  des plages publiées, gains modérés. À corriger à l''oreille en balance.
+notes: 'Validé à l''oreille le 24/12/2026 au studio MVM, sur une batterie fraîchement accordée
+  : rien à changer. Preset le plus fragile de la bibliothèque, faute de sources publiées :
+  il n''est validé que sur ce seul jeu de rototoms. Gain d''entrée constaté : +5 dB (à titre
+  indicatif).
 
 
-  Le compresseur baisse les passages forts : la tranche peut sembler moins forte. Remontez doucement son gain de compensation dans X-Air Edit, jusqu''à +5 dB environ, en écoutant ; si ça commence à siffler, redescendez. InspireAir l''envoie toujours à 0 dB.'
+  Micro : t.bone CD 55, celui des toms.
+
+
+  Réglages : coupe-bas à 80 Hz. Gate (seuil −45 dB, plage 50 dB). EQ : corps à 155 Hz, « carton
+  » retiré vers 490 Hz, attaque à 3,5 kHz. Compresseur 3:1.
+
+
+  Les seuils du gate et du compresseur dépendent du gain d''entrée : réglez d''abord le gain
+  (coups forts vers −12 dB sur le vu-mètre), puis ajustez les seuils à l''oreille. Dans X-Air
+  Edit, vérifiez que le gate est en mode GATE et que ses filtres sont coupés : InspireAir
+  ne règle pas encore ces deux points.
+
+
+  Compensation du compresseur : InspireAir l''envoie toujours à 0 dB, et aucune n''a été nécessaire
+  au studio MVM. Si la tranche vous paraît moins forte, remontez doucement son gain de compensation
+  dans X-Air Edit, de quelques dB au plus ; si ça commence à siffler, redescendez.'
 config:
   name: Rototoms
   color: 9
