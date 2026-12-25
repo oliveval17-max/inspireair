@@ -1,0 +1,39 @@
+# Kit de test uniquement (jamais livré) : plan de scène complet sur les 17
+# tranches d'une XR18, d'après le câblage du studio du mainteneur (13/12/2026).
+name: Kit complet 17 tranches (test)
+notes: Plan de scène complet pour les tests (basse, guitares, batterie, voix, clavier).
+entries:
+  - channel: 1
+    preset: ../../src/inspireair/presets/guitares/basse-di-simulation-standard.yaml
+  - channel: 2
+    preset: ../../src/inspireair/presets/percussions/rototoms-standard.yaml
+  - channel: 3
+    preset: ../../src/inspireair/presets/batterie/grosse-caisse-micro-unique-standard.yaml
+  - channel: 4
+    preset: ../../src/inspireair/presets/batterie/tom-basse-16-standard.yaml
+  - channel: 5
+    preset: ../../src/inspireair/presets/batterie/tom-basse-14-standard.yaml
+  - channel: 6
+    preset: ../../src/inspireair/presets/batterie/tom-medium-13-standard.yaml
+  - channel: 7
+    preset: ../../src/inspireair/presets/batterie/tom-alto-12-standard.yaml
+  - channel: 8
+    preset: ../../src/inspireair/presets/batterie/caisse-claire-top-standard.yaml
+  - channel: 9
+    preset: ../../src/inspireair/presets/batterie/charley-standard.yaml
+  - channel: 10
+    preset: ../../src/inspireair/presets/batterie/overhead-paire-ab-standard.yaml
+  - channel: 11
+    preset: ../../src/inspireair/presets/batterie/overhead-paire-ab-standard.yaml
+  - channel: 12
+    preset: ../../src/inspireair/presets/guitares/rythmique-di-simulation-standard.yaml
+  - channel: 13
+    preset: ../../src/inspireair/presets/guitares/lead-di-simulation-standard.yaml
+  - channel: 14
+    preset: ../../src/inspireair/presets/voix/lead-homme-sm58-standard.yaml
+  - channel: 15
+    preset: ../../src/inspireair/presets/voix/lead-femme-e945-standard.yaml
+  - channel: 16
+    preset: ../../src/inspireair/presets/voix/choeurs-sm58-standard.yaml
+  - channel: 17
+    preset: ../../src/inspireair/presets/claviers/clavier-polyvalent-standard.yaml

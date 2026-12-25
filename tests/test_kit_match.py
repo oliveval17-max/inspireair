@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from console_fakes import with_pushed
 
@@ -31,10 +33,8 @@ def rock_kit():
 def test_kits_livres(rock_kit) -> None:
     assert rock_kit.sections == {"Batterie"}
     assert len(rock_kit.plan) == 9
-    # Seul le kit complet d'exemple touche aux voix.
-    assert [kit.name for kit in list_kits(section="Voix")] == [
-        "Kit complet Studio MVM (exemple de plan de scène)"
-    ]
+    # Aucun kit livré n'est propre à un studio : rien pour les voix.
+    assert list_kits(section="Voix") == []
     assert list_kits(section="Cuivres & Vents") == []
 
 
@@ -189,9 +189,9 @@ CONSOLE_MVM = {
 
 
 def studio_kit():
-    from inspireair.kit import KITS_ROOT, expand_kit_plan, load_kit
+    from inspireair.kit import expand_kit_plan, load_kit
 
-    return expand_kit_plan(load_kit(KITS_ROOT / "kit-complet-studio-mvm.yaml"))
+    return expand_kit_plan(load_kit(Path(__file__).parent / "data" / "kit-complet-17-tranches.yaml"))
 
 
 def test_kit_complet_reconnu_sur_la_console_deja_nommee() -> None:

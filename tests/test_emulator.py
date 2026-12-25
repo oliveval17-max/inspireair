@@ -135,11 +135,11 @@ def test_kit_puis_annuler_le_kit(xr18, tmp_path: Path) -> None:
     assert not xr18.problems, xr18.problems
 
 
-def test_kit_complet_studio_mvm_sur_toute_la_console(xr18, tmp_path: Path) -> None:
-    """Le kit d'exemple couvre les 17 tranches et passe en vrai OSC, sans faute."""
-    from inspireair.kit import KITS_ROOT, expand_kit_plan, load_kit
+def test_kit_complet_17_tranches_sur_toute_la_console(xr18, tmp_path: Path) -> None:
+    """Le kit de test couvre les 17 tranches et passe en vrai OSC, sans faute."""
+    from inspireair.kit import expand_kit_plan, load_kit
 
-    plan = expand_kit_plan(load_kit(KITS_ROOT / "kit-complet-studio-mvm.yaml"))
+    plan = expand_kit_plan(load_kit(Path(__file__).parent / "data" / "kit-complet-17-tranches.yaml"))
     assert [channel for channel, _ in plan] == list(range(1, 18))
     names = {channel: p.config.name for channel, p in plan}
     assert (names[10], names[11]) == ("OH G", "OH D")

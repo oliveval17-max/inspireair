@@ -73,7 +73,7 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
   *La revue n° 4 avait classé ce point « sans action » : à rouvrir, car la
   perte de la sauvegarde n'avait pas été vue.*
 - [x] **1.4 Une seule réponse perdue fait échouer toute une sauvegarde.**
-  *Reproduit.* Chaque lecture est tentée une fois. Le kit Studio MVM fait
+  *Reproduit.* Chaque lecture est tentée une fois. Un kit complet de 17 tranches fait
   151 lectures et 567 envois : à titre indicatif, avec 0,1 % de paquets perdus,
   environ une tentative sur quatre échouerait avant même l'envoi.
   Correction : 2 ou 3 essais par lecture, avec un délai plus court.
@@ -211,7 +211,10 @@ Ce que les essais sur la vraie console ont appris, et où c'est traité.
     Mixing Station, X32), déjà rédigée dans cette feuille de route.
 - [x] **3.5 Notes de la batterie réécrites** le 25 décembre 2026, après la
   séance d'écoute : placement des micros gardé, réglages actuels décrits,
-  anciennes valeurs retirées. Kit Studio MVM passé au vouvoiement.
+  anciennes valeurs retirées.
+- [x] **3.12 Kit « Studio MVM » retiré de la distribution** le 25 décembre
+  2026 : propre au câblage d'un studio, il n'a pas sa place dans les kits
+  livrés. Il reste pour les tests seulement (`tests/data/`).
 - [ ] **3.6 Support prévu, jamais fait** : fenêtre « À propos » avec la
   checklist, adresse mail, modèles d'issue GitHub, `CONTRIBUTING.md`.
 - [x] **3.7 Confidentialité.** Pseudonyme d'un membre remplacé par un rôle le
