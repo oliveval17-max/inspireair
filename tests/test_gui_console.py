@@ -9,6 +9,7 @@ temporaire : la configuration de l'utilisateur n'est jamais touchée.
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 import pytest
 
@@ -908,7 +909,7 @@ def test_etat_du_controleur_modifie_dans_le_fil_de_l_interface(tmp_path) -> None
     assert writes and all(in_gui for _, in_gui in writes), writes
 
 
-def test_kit_sur_console_sans_aucun_nom_suit_le_fichier(setup) -> None:
+def test_kit_sur_console_sans_aucun_nom_suit_le_fichier(setup, test_kit) -> None:
     """Retour terrain du 13/12 : console remise à zéro (aucune tranche nommée) →
     le kit se place d'après son fichier, au lieu de ne rien placer du tout."""
     window, fake, _ = setup
@@ -918,16 +919,14 @@ def test_kit_sur_console_sans_aucun_nom_suit_le_fichier(setup) -> None:
     window.open_section("Batterie")
     window.kit_button.click()
     dialog = window.kit_dialog
-    dialog.kit_combo.setCurrentIndex(
-        dialog.kit_combo.findText("Kit complet Studio MVM (exemple de plan de scène)")
-    )
+    dialog.kit_combo.setCurrentIndex(dialog.kit_combo.findText(TEST_KIT_NAME))
     placed = elements_by_channel(dialog)
     assert sorted(placed) == list(range(1, 18))
     assert placed[1] == "Basse" and placed[3] == "Grosse caisse" and placed[17] == "Clavier polyvalent"
     assert dialog.status.text() == "Éléments placés d'après le fichier du kit."
 
 
-def test_kit_nom_inconnu_reprend_le_canal_du_fichier_s_il_est_libre(setup) -> None:
+def test_kit_nom_inconnu_reprend_le_canal_du_fichier_s_il_est_libre(setup, test_kit) -> None:
     """Retour terrain du 13/12 : une tranche au nom inconnu ne doit pas faire sauter
     l'élément prévu pour elle dans le fichier du kit."""
     window, fake, _ = setup
@@ -937,12 +936,28 @@ def test_kit_nom_inconnu_reprend_le_canal_du_fichier_s_il_est_libre(setup) -> No
     window.open_section("Batterie")
     window.kit_button.click()
     dialog = window.kit_dialog
-    dialog.kit_combo.setCurrentIndex(
-        dialog.kit_combo.findText("Kit complet Studio MVM (exemple de plan de scène)")
-    )
+    dialog.kit_combo.setCurrentIndex(dialog.kit_combo.findText(TEST_KIT_NAME))
     placed = elements_by_channel(dialog)
     assert sorted(placed) == list(range(1, 18))
     assert placed[1] == "Basse" and placed[17] == "Clavier polyvalent"
+
+
+TEST_KIT_NAME = "Kit complet 17 tranches (test)"
+
+
+@pytest.fixture
+def test_kit(monkeypatch):
+    """Ajoute aux kits livrés le kit de test 17 tranches (jamais livré)."""
+    from inspireair.gui import actions
+    from inspireair.kit import list_kits, load_kit_info
+
+    extra = load_kit_info(Path(__file__).parent / "data" / "kit-complet-17-tranches.yaml")
+
+    def with_test_kit(section=None):
+        kits = list_kits(section=section)
+        return kits + [extra] if section is None or section in extra.sections else kits
+
+    monkeypatch.setattr(actions, "list_kits", with_test_kit)
 
 
 # --- Lot 1 du 15 décembre 2026 : un envoi incomplet ne passe jamais pour réussi ---

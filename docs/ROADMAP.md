@@ -73,7 +73,7 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
   *La revue n° 4 avait classé ce point « sans action » : à rouvrir, car la
   perte de la sauvegarde n'avait pas été vue.*
 - [x] **1.4 Une seule réponse perdue fait échouer toute une sauvegarde.**
-  *Reproduit.* Chaque lecture est tentée une fois. Le kit Studio MVM fait
+  *Reproduit.* Chaque lecture est tentée une fois. Un kit complet de 17 tranches fait
   151 lectures et 567 envois : à titre indicatif, avec 0,1 % de paquets perdus,
   environ une tentative sur quatre échouerait avant même l'envoi.
   Correction : 2 ou 3 essais par lecture, avec un délai plus court.
@@ -113,6 +113,17 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
   impossible de voir si l'installation a pris la nouvelle version. Afficher en
   bas de la fenêtre et dans `inspireair --version` une version qui change à
   chaque mise à jour. Les tags et le `CHANGELOG.md` restent au point 3.1.
+- [ ] **2.0 bis Kit « Mes tranches » — juste après 2.0** (décision du
+  mainteneur, 25 décembre 2026). Troisième choix dans « Kit complet », à côté du
+  « Kit libre » et du « Kit batterie Standard 9 micros » : renvoyer en une fois
+  ses propres tranches aspirées.
+  - Éléments proposés : **Mes tranches de la section ouverte seulement** (pas de
+    mélange avec la bibliothèque).
+  - Placement **automatique d'après les noms des tranches** de la console, comme
+    le kit 9 micros, avec correction possible à la main.
+  - Mêmes garanties que les autres kits : sauvegarde avant envoi, relecture,
+    « Annuler le kit ».
+  - Si « Mes tranches » est vide pour cette section, ne pas proposer ce choix.
 - [ ] **2.1 L'import d'une scène `.scn` est faux.** *Reproduit* sur une scène
   écrite selon le format décrit dans le code, **à confirmer sur une vraie
   scène**.
@@ -211,7 +222,10 @@ Ce que les essais sur la vraie console ont appris, et où c'est traité.
     Mixing Station, X32), déjà rédigée dans cette feuille de route.
 - [x] **3.5 Notes de la batterie réécrites** le 25 décembre 2026, après la
   séance d'écoute : placement des micros gardé, réglages actuels décrits,
-  anciennes valeurs retirées. Kit Studio MVM passé au vouvoiement.
+  anciennes valeurs retirées.
+- [x] **3.12 Kit « Studio MVM » retiré de la distribution** le 25 décembre
+  2026 : propre au câblage d'un studio, il n'a pas sa place dans les kits
+  livrés. Il reste pour les tests seulement (`tests/data/`).
 - [ ] **3.6 Support prévu, jamais fait** : fenêtre « À propos » avec la
   checklist, adresse mail, modèles d'issue GitHub, `CONTRIBUTING.md`.
 - [x] **3.7 Confidentialité.** Pseudonyme d'un membre remplacé par un rôle le
