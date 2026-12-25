@@ -113,6 +113,17 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
   impossible de voir si l'installation a pris la nouvelle version. Afficher en
   bas de la fenêtre et dans `inspireair --version` une version qui change à
   chaque mise à jour. Les tags et le `CHANGELOG.md` restent au point 3.1.
+- [ ] **2.0 bis Kit « Mes tranches » — juste après 2.0** (décision du
+  mainteneur, 25 décembre 2026). Troisième choix dans « Kit complet », à côté du
+  « Kit libre » et du « Kit batterie Standard 9 micros » : renvoyer en une fois
+  ses propres tranches aspirées.
+  - Éléments proposés : **Mes tranches de la section ouverte seulement** (pas de
+    mélange avec la bibliothèque).
+  - Placement **automatique d'après les noms des tranches** de la console, comme
+    le kit 9 micros, avec correction possible à la main.
+  - Mêmes garanties que les autres kits : sauvegarde avant envoi, relecture,
+    « Annuler le kit ».
+  - Si « Mes tranches » est vide pour cette section, ne pas proposer ce choix.
 - [ ] **2.1 L'import d'une scène `.scn` est faux.** *Reproduit* sur une scène
   écrite selon le format décrit dans le code, **à confirmer sur une vraie
   scène**.
