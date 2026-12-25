@@ -2,23 +2,34 @@ instrument: drums
 element: snare-drum
 variant: top
 style: standard
-notes: 'Micro : Shure SM57. Courbe Standard recalculée le 13/12/2026 (docs/batterie-standard-calcul.md)
-  : centre logarithmique des plages publiées, gains modérés, compensation du micro.
-  À corriger à l''oreille en balance. Les bandes à 0 dB sont neutralisées volontairement
-  (rien d''imposé).
+notes: 'Validé à l''oreille le 24/12/2026 au studio MVM, sur une batterie fraîchement accordée
+  : rien à changer. Le gate laisse passer les notes fantômes et les rimshots restent vifs.
+  Gain d''entrée constaté : +13,5 dB (à titre indicatif).
 
 
-  Notes d''origine, pour le placement des micros (les valeurs de réglage qui y sont
-  citées sont les anciennes) : Standard caisse claire, micro dynamique SM57 (ou
-  équivalent) à 3 cm du bord, pointé vers le centre de la peau, 20° d''angle, entre
-  la charley et les toms. Référence terrain : caisse claire artisanale 13"x6" (Crash
-  Custom Drums), peau frappée Remo Powerstroke clear. Attaque marquée à 3-4 kHz,
-  corps à 200 Hz, gate rapide pour couper le charley. Pour un son plus large : variante
-  Top+Bottom avec un second SM57 sous la caisse, polarité inversée à vérifier à
-  l''oreille.
+  Micro : Shure SM57 à 3 cm du bord, pointé vers le centre de la peau avec 20° d''angle, entre
+  le charley et les toms. Caisse claire de référence : 13"×6", peau frappée Remo Powerstroke
+  claire.
 
 
-  Le compresseur baisse les passages forts : la tranche peut sembler moins forte. Remontez doucement son gain de compensation dans X-Air Edit, jusqu''à +3 dB environ, en écoutant ; si ça commence à siffler, redescendez. InspireAir l''envoie toujours à 0 dB.'
+  Réglages : coupe-bas à 125 Hz. Gate rapide (seuil −28 dB, plage 18 dB) : il retient le charley
+  sans couper les notes fantômes. EQ : corps à 190 Hz, « carton » retiré vers 390 Hz, attaque
+  légèrement relevée à 2,6 kHz. Compresseur 4:1.
+
+
+  Pour un son plus large : variante Top + Bottom avec un second SM57 sous la caisse, polarité
+  inversée à vérifier à l''oreille.
+
+
+  Les seuils du gate et du compresseur dépendent du gain d''entrée : réglez d''abord le gain
+  (coups forts vers −12 dB sur le vu-mètre), puis ajustez les seuils à l''oreille. Dans X-Air
+  Edit, vérifiez que le gate est en mode GATE et que ses filtres sont coupés : InspireAir
+  ne règle pas encore ces deux points.
+
+
+  Compensation du compresseur : InspireAir l''envoie toujours à 0 dB, et aucune n''a été nécessaire
+  au studio MVM. Si la tranche vous paraît moins forte, remontez doucement son gain de compensation
+  dans X-Air Edit, de quelques dB au plus ; si ça commence à siffler, redescendez.'
 config:
   name: Snare 13
   color: 1

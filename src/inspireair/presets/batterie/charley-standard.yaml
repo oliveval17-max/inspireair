@@ -1,20 +1,25 @@
 instrument: drums
 element: hi-hat
 style: standard
-notes: 'Micro : t.bone SC 1000 (cellule du Rode M3). Courbe Standard recalculée
-  le 13/12/2026 (docs/batterie-standard-calcul.md) : centre logarithmique des plages
-  publiées, gains modérés, compensation du micro. À corriger à l''oreille en balance.
-  Les bandes à 0 dB sont neutralisées volontairement (rien d''imposé).
+notes: 'Validé à l''oreille le 24/12/2026 au studio MVM, sur une batterie fraîchement accordée,
+  avec une correction : gate relevé de −58 à −48 dB, donc plus fermé. Sa plage de 45 dB a
+  été confirmée à l''oreille. EQ parfaite. Gain d''entrée constaté : +13 dB (à titre indicatif).
 
 
-  Notes d''origine, pour le placement des micros (les valeurs de réglage qui y sont
-  citées sont les anciennes) : Standard charley, micro condensateur cardioïde (type
-  T-Bone SC1000 / Rode M3) pointé sur la cymbale supérieure, environ 30° hors axe
-  pour éviter la surcharge d''air. HPF à 200 Hz : il coupe la grosse caisse et les
-  toms qui fuient dedans. EQ : on retire le "boîte en carton" vers 400 Hz, on remonte
-  le tic-tac vers 2,5 kHz et le souffle métallique au-delà de 8 kHz. Compresseur
-  doux (2,5:1) pour lisser les ouvertures. Le gate est volontairement modéré : trop
-  brutal, il mange le swing.'
+  Micro : t.bone SC 1000 (cellule du Rode M3), pointé sur la cymbale du haut, environ 30°
+  hors axe pour éviter les souffles d''air. Il fonctionne sur pile 9 V ou en 48 V ; sur pile,
+  si les ouvertures saturent alors que le vu-mètre n''est pas au rouge, passez en 48 V.
+
+
+  Réglages : coupe-bas à 390 Hz, qui retire la grosse caisse et les toms repiqués. EQ : air
+  relevé au-delà de 8,4 kHz, les autres bandes neutres. Compresseur coupé. Si le gate « mange
+  » le jeu léger chez vous, baissez son seuil.
+
+
+  Les seuils du gate et du compresseur dépendent du gain d''entrée : réglez d''abord le gain
+  (coups forts vers −12 dB sur le vu-mètre), puis ajustez les seuils à l''oreille. Dans X-Air
+  Edit, vérifiez que le gate est en mode GATE et que ses filtres sont coupés : InspireAir
+  ne règle pas encore ces deux points.'
 config:
   name: Hi-Hat
   color: 1
@@ -23,7 +28,7 @@ hpf:
   freq: 390
 gate:
   'on': true
-  thr: -58.0
+  thr: -48.0
   range: 45.0
   attack: 0
   hold: 30

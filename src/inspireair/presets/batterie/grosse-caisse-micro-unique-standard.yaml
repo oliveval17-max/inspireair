@@ -2,23 +2,30 @@ instrument: drums
 element: kick-drum
 variant: single-mic
 style: standard
-notes: 'Micro : EV PL33. Courbe Standard recalculée le 13/12/2026 (docs/batterie-standard-calcul.md)
-  : centre logarithmique des plages publiées, gains modérés, compensation du micro.
-  À corriger à l''oreille en balance. Les bandes à 0 dB sont neutralisées volontairement
-  (rien d''imposé).
+notes: 'Validé à l''oreille le 24/12/2026 au studio MVM, sur une batterie fraîchement accordée
+  : son profond, rien à changer. EQ discrète mais utile. Gain d''entrée constaté : +23,5 dB
+  (à titre indicatif).
 
 
-  Notes d''origine, pour le placement des micros (les valeurs de réglage qui y sont
-  citées sont les anciennes) : Standard grosse caisse 22" avec event, micro type
-  bass drum (EV PL33 ou équivalent) placé dans l''event, pointé vers le centre de
-  la peau battue. Peau frappée Evans EMAD2. HPF à 30 Hz pour garder les sub-basses
-  sans le rumble de scène. Le gate (seuil -42 dB, portée 55 dB) coupe les fuites
-  de caisse claire entre les coups. EQ : punch à 55 Hz, on retire le "boom" de carton
-  vers 350 Hz, et on remonte le claquement de batte vers 3,2 kHz. Le compresseur
-  (4:1, attaque lente) laisse la transitoire passer puis tient le bas.
+  Micro : EV PL33 placé dans l''event de la grosse caisse 22", pointé vers le centre de la
+  peau frappée (Evans EMAD2).
 
 
-  Le compresseur baisse les passages forts : la tranche peut sembler moins forte. Remontez doucement son gain de compensation dans X-Air Edit, jusqu''à +6 dB environ, en écoutant ; si ça commence à siffler, redescendez. InspireAir l''envoie toujours à 0 dB.'
+  Réglages : coupe-bas à 30 Hz, qui garde les sub-basses sans le grondement de scène. Gate
+  (seuil −42 dB, plage 55 dB) : il coupe les fuites de caisse claire entre les coups. EQ :
+  rondeur à 69 Hz, « carton » retiré vers 490 Hz, claquement de batte à 3,5 kHz. Compresseur
+  4:1 à attaque lente : la frappe passe, puis il tient le bas.
+
+
+  Les seuils du gate et du compresseur dépendent du gain d''entrée : réglez d''abord le gain
+  (coups forts vers −12 dB sur le vu-mètre), puis ajustez les seuils à l''oreille. Dans X-Air
+  Edit, vérifiez que le gate est en mode GATE et que ses filtres sont coupés : InspireAir
+  ne règle pas encore ces deux points.
+
+
+  Compensation du compresseur : InspireAir l''envoie toujours à 0 dB, et aucune n''a été nécessaire
+  au studio MVM. Si la tranche vous paraît moins forte, remontez doucement son gain de compensation
+  dans X-Air Edit, de quelques dB au plus ; si ça commence à siffler, redescendez.'
 config:
   name: Kick 22
   color: 1

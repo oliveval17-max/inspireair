@@ -1,5 +1,33 @@
 # Séance batterie et percussions — jeudi 24 décembre 2026
 
+## Résultats — séance faite le 24 décembre 2026
+
+Au studio MVM, avec le batteur à la batterie. Scène finale gardée par le
+mainteneur, vérifiée ligne à ligne. Ces réglages sont reportés dans les presets
+livrés, dont les notes ont été réécrites.
+
+| Preset | Gain d'entrée | Verdict |
+|---|---|---|
+| Grosse caisse 22" | +23,5 dB | validé tel quel (« profond ») |
+| Caisse claire 13" | +13,5 dB | validé tel quel ; notes fantômes et rimshots justes |
+| Overheads G / D | +10,5 / +12,5 dB | validés ; gains baissés à cause d'un larsen sur OH G |
+| Tom alto 12" | +10 dB | validé tel quel |
+| Tom médium 13" | +9 dB | gate −45 → −50,5 dB ; compresseur −20 → −37,5 dB |
+| Tom basse 14" | +11 dB | gate −42 → −39,5 dB ; compresseur −18 → −20,5 dB |
+| Tom basse 16" | +12,5 dB | gate −42 → −30 dB ; compresseur −18 → −28 dB ; polarité inversée |
+| Charley | +13 dB | gate −58 → −48 dB ; plage de 45 dB confirmée |
+| Rototoms | +5 dB | validé tel quel |
+
+- **Aucune EQ corrigée** : toutes jugées justes, souvent discrètes.
+- **Aucune compensation de compresseur** nécessaire : la décision des 0 dB
+  envoyés est confirmée.
+- Le kit entier a été jugé **très cohérent**, avec beaucoup de marge de volume.
+- Appris en route : une première sauvegarde contenait des erreurs de
+  manipulation (rototoms sans preset, EQ restée coupée sur deux toms). Comparer
+  la scène finale aux valeurs annoncées les a révélées. Réflexe à garder.
+
+## Fiche de préparation (gardée pour les prochaines séances)
+
 But : valider **à l'oreille** les presets Standard de la batterie et des
 rototoms. Une tranche est validée quand elle sonne bien seule, **puis** dans le
 kit entier. « Rien à changer » est un résultat : le noter aussi.
@@ -11,8 +39,8 @@ kit entier. « Rien à changer » est un résultat : le noter aussi.
   validés sur cet accord-là.
 
 - [ ] Mettre à jour InspireAir **sur le PC qui servira** : le fermer, relancer la
-  commande d'installation du README. Contrôle : la note de la grosse caisse se
-  termine par « InspireAir l'envoie toujours à 0 dB ».
+  commande d'installation du README. Contrôle : la note de la grosse caisse
+  contient « InspireAir l'envoie toujours à 0 dB ».
 - [ ] Enregistrer la scène de la console dans X-Air Edit, sous un **nouveau
   nom**. Ne jamais écraser un fichier : X-Air Edit 1.8.1 plante.
 - [ ] Dans X-Air Edit, ne pas cliquer sur « Synchronize » si le sens affiché est
@@ -50,9 +78,6 @@ kit entier. « Rien à changer » est un résultat : le noter aussi.
 | ☐ | Tom basse 16" | corps à 80 Hz, différence nette avec le 14" | +5 dB | |
 | ☐ | Charley | **gate** : plage de 45 dB alors que la note le dit « modéré » ; jeu léger et ouvertures | (compresseur coupé) | |
 | ☐ | Rototoms | tout : aucune source sérieuse, c'est le preset le plus fragile | +5 dB | |
-
-Les valeurs citées dans les « Notes d'origine » des presets sont les anciennes :
-se fier à ce tableau et aux valeurs de réglage affichées.
 
 ## À la fin
 
