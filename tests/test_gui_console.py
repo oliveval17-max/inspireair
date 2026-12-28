@@ -1024,3 +1024,17 @@ def test_blocs_du_mode_pro_visibles_et_cliquables(setup) -> None:
         assert chip.text() == "✓ Nom/couleur"
     finally:
         window.toggle_mode()  # retour Novice
+
+
+def test_version_installee_en_bas_de_la_fenetre(monkeypatch, tmp_path):
+    """Point 2.0 : voir d'un coup d'œil si la mise à jour est passée."""
+    from inspireair.gui import window as window_module
+
+    QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    QSettings.setPath(QSettings.Format.NativeFormat, QSettings.Scope.UserScope, str(tmp_path))
+    monkeypatch.setattr(window_module, "version_label", lambda: "0.1.2 (4769efc)")
+    controller = ConsoleController(
+        client_factory=lambda host: FakeXR18(host), discover_fn=list, synchronous=True
+    )
+    window = InspireAirWindow(console=controller)
+    assert window.version_label.text() == "InspireAir 0.1.2 (4769efc)"

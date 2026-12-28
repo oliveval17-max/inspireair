@@ -19,6 +19,7 @@ inspireair/
 │   ├── kit.py             kits multi-canaux (canal -> preset)
 │   ├── services.py        gestes métier communs CLI/GUI (pousser, annuler,
 │   │                      comparer, aspirer, kit) avec leurs garde-fous
+│   ├── version.py         version affichée : numéro + commit installé
 │   ├── i18n.py            tr() : textes traduisibles, chargement de la langue
 │   ├── translations/      fichiers de langue (inspireair_en.ts, _de.ts) + guide
 │   ├── xae_import.py      import/export .chn/.scn X-Air Edit

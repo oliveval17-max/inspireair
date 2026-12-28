@@ -20,7 +20,6 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from inspireair import __version__
 from inspireair.gui.actions import ConsoleActionsMixin
 from inspireair.gui.console import ConsoleController
 from inspireair.gui.library import (
@@ -39,6 +38,7 @@ from inspireair.gui.widgets import (
     clear_layout,
 )
 from inspireair.i18n import tr
+from inspireair.version import version_label
 
 
 def mode_label(mode: str) -> str:
@@ -274,7 +274,11 @@ class InspireAirWindow(
         self.mode_button.clicked.connect(self.toggle_mode)
         self._build_console_status(bar)
         bar.addPermanentWidget(self.mode_button)
-        bar.addPermanentWidget(QLabel(f"InspireAir {__version__}"))
+        self.version_label = QLabel(f"InspireAir {version_label()}")
+        self.version_label.setToolTip(
+            tr("Version installée. Le code entre parenthèses change à chaque mise à jour.")
+        )
+        bar.addPermanentWidget(self.version_label)
 
     # --- Bascule Novice / Pro (milestone 1.2, validée) ----------------------
     def toggle_mode(self) -> None:

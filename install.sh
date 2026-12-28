@@ -58,8 +58,14 @@ BIN_DIR="$(pipx environment --value PIPX_BIN_DIR 2>/dev/null || echo "$HOME/.loc
 say "Ajout d'InspireAir au menu des applications"
 "$BIN_DIR/inspireair" desktop
 
-say "C'est prêt !"
+# Les versions antérieures au 28 décembre 2026 n'ont pas l'option --version.
+INSTALLED="$("$BIN_DIR/inspireair" --version 2>/dev/null || echo "InspireAir")"
+
+say "C'est prêt ! ${INSTALLED}"
 cat <<EOF
+
+  • InspireAir était déjà ouvert ? Fermez-le et relancez-le : la fenêtre ouverte
+    est encore l'ancienne version. La version s'affiche en bas à droite.
 
   • Lancez InspireAir depuis le menu des applications (cherchez « InspireAir »),
     ou dans un terminal : inspireair-gui
