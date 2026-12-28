@@ -6,9 +6,50 @@ avec l'utilisateur ; rien ici n'engage de date.
 
 ---
 
+## Reprise — état au 28 décembre 2026
+
+> **Commencer ici.** Règles et commandes : `CLAUDE.md`, à la racine. Détail de
+> chaque point : plan d'action ci-dessous. À mettre à jour à chaque PR.
+
+**Fait** : lot 1 (validé sur XR18) ; version visible (2.0, PR n° 57, fusionnée).
+
+**En attente** : **PR n° 58, « Annuler fiable »** (H1, H2 et 2.5), CI verte, à
+essayer sur la XR18 **avant** de fusionner :
+
+1. pousser puis annuler sur un canal ordinaire : l'envoi ne doit pas être refusé ;
+2. même essai sur un canal nommé « ON » : le nom doit revenir ;
+3. pousser un kit complet, puis l'annuler.
+
+Si un envoi est refusé, noter le message exact : il nomme la réponse incomplète.
+
+**Ordre recommandé ensuite**, une PR par ligne :
+
+| | Contenu |
+|---|---|
+| 1 | **H3** (garde-fou en liste blanche) et **H4** (origine des réponses). Y ajouter : « Aspirer » refuse aussi une réponse incomplète, avec `incomplete_nodes` de la PR n° 58. |
+| 2 | **2.2** et le défaut `on:` des YAML écrits à la main, **en même temps** ; avec **H5** et **2.7** (`show`). |
+| 3 | **2.1** : import `.scn`. Bloqué tant qu'il manque une vraie scène. |
+| 4 | **2.3, 2.4, 2.6** et **2.8 à 2.12**. |
+| 5 | **3.1, 3.2** et l'installation bloquée par un dépôt tiers, puis essai complet sur la XR18 et **publication de la 0.1.3**. |
+
+Puis, dans l'ordre : kit « Mes tranches » (2.0 bis) ; types et filtres de gate et
+de compresseur ; lexique ; traductions ; nouveaux presets (0.2.0) ; « Ma salle »,
+stade 1.
+
+**Attendu du mainteneur** :
+
+- [ ] l'essai de la PR n° 58 sur la XR18 ;
+- [ ] la scène `.scn` du 24 décembre, à anonymiser (pour 2.1) ;
+- [ ] le cran réel de `dyn/mix` sur la XR18 (revue n° 5, « À vérifier ») ;
+- [ ] l'écoute de la basse, des voix, des guitares et du clavier ;
+- [ ] les 5 questions de `conception-ma-salle-questionnaire.md` ;
+- [ ] la relecture des textes du lexique avant de les coder.
+
+---
+
 ## Plan d'action — analyse complète du 15 décembre 2026
 
-> **C'est la section à suivre.** Elle remplace les « Priorités » de novembre,
+> **Détail des points**, pour l'ordre voir « Reprise » ci-dessus. Cette section remplace les « Priorités » de novembre,
 > gardées plus bas comme historique. Analyse faite par Claude sur `main`
 > (commit 518ea0b), sans s'appuyer sur les revues précédentes. État
 > des lieux ci-dessous : avant les corrections ; les cases cochées sont faites.
@@ -315,8 +356,8 @@ Ce que les essais sur la vraie console ont appris, et où c'est traité.
   envoyé, valeur conseillée dans la note (voir 1.6).
 - [x] **Relecture après envoi (1.3)** : tranché le 15 décembre 2026 —
   automatique, même si l'envoi d'un kit dure quelques secondes de plus.
-- [ ] **« Mes tranches » dans le Kit complet** : absentes du menu aujourd'hui.
-  Utile après la séance d'écoute, mais c'est une fonction nouvelle.
+- [x] **« Mes tranches » dans le Kit complet** : accepté le 25 décembre 2026
+  (point 2.0 bis).
 - [ ] **Import `.chn` / `.scn` dans la fenêtre** : prévu en novembre, présent
   seulement dans la CLI. Le garder, ou l'abandonner à cause du gel ?
 - [ ] **Alléger ce fichier** : ~900 lignes de journal. Proposé : garder ici le
