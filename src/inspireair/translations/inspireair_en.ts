@@ -836,6 +836,10 @@ d&apos;après les travaux de P. Maillot</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Version installée. Le code entre parenthèses change à chaque mise à jour.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Kit libre — tous les styles de la bibliothèque</source>
         <translation type="unfinished"></translation>
     </message>

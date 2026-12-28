@@ -44,7 +44,11 @@ installe InspireAir avec son interface dans un environnement isolé, puis
 l'ajoute au **menu des applications** avec son icône. Lancez-le ensuite
 depuis le menu (cherchez « InspireAir »), ou avec `inspireair-gui`.
 
-- **Mettre à jour** : relancez la même commande.
+- **Mettre à jour** : fermez InspireAir, puis relancez la même commande.
+- **Vérifier la version installée** : elle est en bas à droite de la fenêtre, ou
+  dans un terminal avec `inspireair --version`. Exemple : `0.1.2 (878beb7)`. Le
+  code entre parenthèses change à chaque mise à jour ; c'est celui de la
+  dernière modification installée, visible sur la page GitHub du projet.
 - **Désinstaller** : `inspireair desktop --remove && pipx uninstall inspireair`
 - Vous préférez lire le script avant de l'exécuter (c'est une bonne
   habitude) : [`install.sh`](install.sh), commenté ligne à ligne.

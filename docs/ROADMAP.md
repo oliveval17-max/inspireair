@@ -108,13 +108,20 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
 
 ### Lot 2 — Robustesse
 
-- [ ] **2.0 Savoir quelle version est installée — à faire EN PREMIER** (décision
+- [x] **2.0 Savoir quelle version est installée — à faire EN PREMIER** (décision
   du mainteneur, 15 décembre 2026). Le numéro reste 0.1.2 à chaque mise à jour :
   impossible de voir si l'installation a pris la nouvelle version. Afficher en
   bas de la fenêtre et dans `inspireair --version` une version qui change à
   chaque mise à jour. Les tags et le `CHANGELOG.md` restent au point 3.1.
-- [ ] **2.0 bis Kit « Mes tranches » — juste après 2.0** (décision du
-  mainteneur, 25 décembre 2026). Troisième choix dans « Kit complet », à côté du
+  **Fait le 28 décembre 2026** : « 0.1.2 (878beb7) », le code étant le commit
+  installé. `install.sh` l'affiche et rappelle de fermer InspireAir.
+- [ ] **Lot H — 5ᵉ revue de Mistral** (décisions du 27 décembre 2026) : cinq
+  corrections, dont **H1 en priorité** (une tranche nommée « ON » ou « Off »
+  perd son nom à l'Annuler). Détail et avancement dans
+  `plan-correctif-revue-mistral-5.md`.
+- [ ] **2.0 bis Kit « Mes tranches » — après les corrections du lot 2** (décision
+  du mainteneur, 25 décembre 2026 ; reporté après les corrections le 28, car il
+  s'appuie sur Aspirer et Annuler). Troisième choix dans « Kit complet », à côté du
   « Kit libre » et du « Kit batterie Standard 9 micros » : renvoyer en une fois
   ses propres tranches aspirées.
   - Éléments proposés : **Mes tranches de la section ouverte seulement** (pas de
@@ -140,6 +147,12 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
   Correction : refuser avec un message clair. Attention : dans « Mes tranches »,
   un fichier refusé n'est signalé que dans le terminal ; l'afficher dans la
   fenêtre, sinon une tranche personnelle semblerait disparaître.
+  - **À corriger en même temps** (*reproduit*, 28 décembre 2026) : dans un YAML
+    écrit à la main, `on: false` sans guillemets est lu comme **allumé** (gate,
+    compresseur, HPF). YAML prend la clé `on` pour un booléen, et la ligne est
+    ignorée. Presets livrés et tranches aspirées non concernés (`'on'` entre
+    guillemets). Sans cela, le schéma refuserait ces fichiers avec un message
+    incompréhensible.
 - [ ] **2.3 « Mes tranches » : homme et femme visent le même fichier.**
   *Reproduit.* La tessiture manque dans le nom ; InspireAir propose alors de
   remplacer l'une par l'autre.
@@ -170,11 +183,11 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
 
 Ce que les essais sur la vraie console ont appris, et où c'est traité.
 
-- [ ] **Version invisible** : impossible de savoir si une mise à jour est passée
+- [x] **Version invisible** : impossible de savoir si une mise à jour est passée
   → point **2.0**.
-- [ ] **InspireAir ouvert pendant une mise à jour** : l'ancienne version reste
-  affichée jusqu'à sa fermeture. `install.sh` pourrait le rappeler à la fin
-  → avec 2.0.
+- [x] **InspireAir ouvert pendant une mise à jour** : l'ancienne version reste
+  affichée jusqu'à sa fermeture. `install.sh` le rappelle à la fin
+  → fait avec 2.0.
 - [ ] **Sens « PC -> Mixer » de X-Air Edit** (fenêtre Setup) : vu sélectionné le
   19 décembre. « Synchronize » pourrait écraser la console, presets
   InspireAir compris → une mise en garde dans la FAQ (3.4).

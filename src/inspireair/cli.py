@@ -23,6 +23,7 @@ from .kit import expand_kit_plan, load_kit
 from .model import BLOCKS, Preset, PresetError
 from .storage import load_preset, save_preset, schema_errors
 from .taxonomy import TESSITURES
+from .version import version_label
 from .xae_import import preset_to_chn_lines
 
 SEPARATION = "  "
@@ -249,6 +250,7 @@ def cmd_export(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="inspireair", description="Bibliothèque de presets X-Air")
+    parser.add_argument("--version", action="version", version=f"InspireAir {version_label()}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     show = sub.add_parser("show", help="affiche un preset en langage humain")
