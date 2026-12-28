@@ -15,9 +15,18 @@ from typing import Any, Protocol
 
 import yaml
 
+from .client import XAirError
 from .codecs import wire_epsilon
+from .i18n import tr
 from .model import Preset
-from .oscmap import NODE_FIELDS, OscItem, channel_prefix, preset_to_osc, snapshot_to_preset_values
+from .oscmap import (
+    NODE_FIELDS,
+    OscItem,
+    channel_prefix,
+    incomplete_nodes,
+    preset_to_osc,
+    snapshot_to_preset_values,
+)
 from .paths import LEGACY_SNAPSHOT_DIR, snapshot_dir
 
 
@@ -106,8 +115,16 @@ def capture_snapshot(
     directory: Path | None = None,
     group: str | None = None,
 ) -> Path:
-    """Capture l'état courant du canal et l'EMPILE dans son historique."""
+    """Capture l'état courant du canal et l'EMPILE dans son historique.
+
+    XAirError si la console n'a pas tout rendu : mieux vaut refuser l'envoi que
+    promettre un Annuler qui inventerait les réglages manquants.
+    """
     replies = client.capture(channel)
+    if incomplete := incomplete_nodes(replies, channel):
+        raise XAirError(
+            tr("réponse incomplète de la console : {nodes}").format(nodes=", ".join(incomplete))
+        )
     values = snapshot_to_preset_values(replies, channel_prefix(channel), include_eq_on=True)
     payload = {
         "channel": channel,

@@ -86,6 +86,10 @@ fois (`client.QUERY_ATTEMPTS`). Une sauvegarde rejouée n'est retirée qu'une fo
 tout confirmé ; si la console refuse deux fois de suite les mêmes réglages, elle
 est retirée avec un avertissement, pour ne pas bloquer les retours plus anciens.
 
+Une sauvegarde doit être **complète** : si un nœud manque ou s'arrête avant le
+dernier champ rejoué par Annuler (`oscmap.incomplete_nodes`), elle est refusée et
+rien n'est envoyé.
+
 ### Presets livrés complets
 
 Un preset n'envoie que ce qu'il contient. Les presets **livrés** portent donc

@@ -1,6 +1,10 @@
 # Plan correctif — 5ᵉ revue de Mistral (27 décembre 2026)
 
-> Statut : **plan uniquement, aucun code.** Chaque point a été revérifié par
+> Statut au 28 décembre 2026 : **H1 et H2 faits**, ainsi que le point 2.5 de la
+> feuille de route (tests : `tests/test_annuler_fiable.py`, console émulée ; pas
+> encore essayé sur la XR18). Restent H3, H4, H5 et le lexique.
+>
+> Statut d'origine : plan uniquement, aucun code. Chaque point a été revérifié par
 > Claude sur `main` (commit 4769efc, v0.1.2). Décisions validées par le
 > mainteneur le 27 décembre 2026.
 > Méthode habituelle : un test qui **échoue** d'abord, puis la correction.
