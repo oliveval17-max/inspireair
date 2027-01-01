@@ -93,6 +93,8 @@ En mode Novice, tout le preset est envoyé, avec une confirmation.
 
 **Mode Pro** (bouton « Mode : Novice », qui devient « Mode : Pro ») : Pousser
 et Annuler partent **sans confirmation**, et vous choisissez les blocs envoyés.
+Seule exception : Annuler vous prévient s'il remonte à un envoi ancien, ou si la
+console a changé depuis, car ces réglages plus récents seraient perdus.
 Un bloc bleu avec ✓ part vers la console ; un bloc gris ne part pas, et la
 console garde ses réglages actuels.
 
@@ -132,6 +134,8 @@ inspireair kit mon-kit.yaml --host 192.168.1.100
   (`--instrument`, `--element`, `--style`, `--variant`, `--tessiture`).
 - `undo` : restaure l'état du canal d'avant le dernier push ; relancé, il
   remonte l'historique (20 retours par canal) jusqu'au réglage d'origine.
+  Si la console a changé depuis l'envoi, il refuse et liste ce qui serait perdu ;
+  `--force` restaure quand même.
 - `compare` : explique les écarts entre un preset et l'état réel du canal,
   tolérance d'un demi-cran console (pas de différences fantômes).
 - `kit` : applique un kit multi-canaux avec sauvegarde par canal. Un fichier

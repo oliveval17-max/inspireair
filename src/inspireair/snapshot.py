@@ -109,16 +109,52 @@ def snapshot_group(path: Path) -> str | None:
     return str(group) if group else None
 
 
+def snapshot_time(path: Path) -> datetime | None:
+    """Date de l'envoi qui a créé cette sauvegarde (None si illisible)."""
+    try:
+        return datetime.fromisoformat(str(load_snapshot(path).get("saved_at")))
+    except (OSError, ValueError, yaml.YAMLError):
+        return None
+
+
+def snapshot_sent(path: Path) -> list[OscItem] | None:
+    """Ce que l'envoi a mis sur la console ; None pour une sauvegarde d'avant janvier 2027."""
+    sent = load_snapshot(path).get("sent")
+    if not isinstance(sent, list):
+        return None
+    return [(str(address), value) for address, value in sent]
+
+
+def changes_since(path: Path, replies: dict[str, list[Any]], channel: int) -> list[WireDifference] | None:
+    """Réglages faits APRÈS l'envoi, qu'Annuler écraserait ; None si on ne peut pas savoir.
+
+    Rien à perdre si la console a encore la valeur d'avant l'envoi (elle est déjà
+    comme Annuler la remettrait), ou exactement la valeur envoyée.
+    """
+    unlike_before = compare_items(restore_items(path, channel), replies, channel)
+    if not unlike_before:
+        return []
+    sent = snapshot_sent(path)
+    if sent is None:
+        return None
+    unlike_sent = {diff.address for diff in compare_items(sent, replies, channel)}
+    as_sent = {address for address, _ in sent} - unlike_sent
+    return [diff for diff in unlike_before if diff.address not in as_sent]
+
+
 def capture_snapshot(
     client: CapturingClient,
     channel: int,
     directory: Path | None = None,
     group: str | None = None,
+    sent: list[OscItem] | None = None,
 ) -> Path:
     """Capture l'état courant du canal et l'EMPILE dans son historique.
 
     XAirError si la console n'a pas tout rendu : mieux vaut refuser l'envoi que
     promettre un Annuler qui inventerait les réglages manquants.
+    `sent` est ce qui va partir : Annuler s'en sert pour voir si la console a
+    changé depuis cet envoi.
     """
     replies = client.capture(channel)
     if incomplete := incomplete_nodes(replies, channel):
@@ -134,6 +170,8 @@ def capture_snapshot(
         "group": group,
         "values": values,
     }
+    if sent is not None:
+        payload["sent"] = [list(item) for item in sent]
     base = Path(directory) if directory else snapshot_dir()
     base.mkdir(parents=True, exist_ok=True)
     numbered = _numbered(channel, base)

@@ -6,21 +6,26 @@ avec l'utilisateur ; rien ici n'engage de date.
 
 ---
 
-## Reprise — état au 28 décembre 2026
+## Reprise — état au 1er janvier 2027
 
 > **Commencer ici.** Règles et commandes : `CLAUDE.md`, à la racine. Détail de
 > chaque point : plan d'action ci-dessous. À mettre à jour à chaque PR.
 
-**Fait** : lot 1 (validé sur XR18) ; version visible (2.0, PR n° 57, fusionnée).
+**Fait** : lot 1 (validé sur XR18) ; version visible (2.0, PR n° 57) ; « Annuler
+fiable » (H1, H2 et 2.5, PR n° 58), essayée sur la XR18 le 1er janvier 2027
+(firmware 1.26) puis fusionnée : canal ordinaire, canal nommé « ON » puis
+« Off », kit de 9 canaux. Le refus d'une sauvegarde incomplète (H2) n'est vérifié
+que sur la console émulée : la vraie a toujours tout rendu.
 
-**En attente** : **PR n° 58, « Annuler fiable »** (H1, H2 et 2.5), CI verte, à
-essayer sur la XR18 **avant** de fusionner :
+**En attente** : point **2.13**, « Annuler montre la date et vérifie la console »,
+à essayer sur la XR18 **avant** de fusionner :
 
-1. pousser puis annuler sur un canal ordinaire : l'envoi ne doit pas être refusé ;
-2. même essai sur un canal nommé « ON » : le nom doit revenir ;
-3. pousser un kit complet, puis l'annuler.
-
-Si un envoi est refusé, noter le message exact : il nomme la réponse incomplète.
+1. pousser puis annuler, canal seul puis kit : l'heure s'affiche, aucun « ⚠ » ;
+2. pousser, retoucher un réglage dans X-Air Edit, annuler : « La console a
+   changé depuis cet envoi » doit nommer ce réglage ; répondre « Non » ;
+3. « Annuler le kit » sur un kit ancien : la date et un « ⚠ » s'affichent ;
+   répondre « Non » ;
+4. refaire le 1 en mode Pro : aucune confirmation.
 
 **Ordre recommandé ensuite**, une PR par ligne :
 
@@ -29,7 +34,7 @@ Si un envoi est refusé, noter le message exact : il nomme la réponse incomplè
 | 1 | **H3** (garde-fou en liste blanche) et **H4** (origine des réponses). Y ajouter : « Aspirer » refuse aussi une réponse incomplète, avec `incomplete_nodes` de la PR n° 58. |
 | 2 | **2.2** et le défaut `on:` des YAML écrits à la main, **en même temps** ; avec **H5** et **2.7** (`show`). |
 | 3 | **2.1** : import `.scn`. Bloqué tant qu'il manque une vraie scène. |
-| 4 | **2.3, 2.4, 2.6** et **2.8 à 2.12**. |
+| 4 | **2.14** (« Supprimer » dans « Mes tranches »), **2.3, 2.4, 2.6** et **2.8 à 2.12**. |
 | 5 | **3.1, 3.2** et l'installation bloquée par un dépôt tiers, puis essai complet sur la XR18 et **publication de la 0.1.3**. |
 
 Puis, dans l'ordre : kit « Mes tranches » (2.0 bis) ; types et filtres de gate et
@@ -38,7 +43,7 @@ stade 1.
 
 **Attendu du mainteneur** :
 
-- [ ] l'essai de la PR n° 58 sur la XR18 ;
+- [ ] l'essai du point 2.13 sur la XR18 ;
 - [ ] la scène `.scn` du 24 décembre, à anonymiser (pour 2.1) ;
 - [ ] le cran réel de `dyn/mix` sur la XR18 (revue n° 5, « À vérifier ») ;
 - [ ] l'écoute de la basse, des voix, des guitares et du clavier ;
@@ -220,6 +225,24 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
   kit peut partir sans entrer dans l'historique. Attendre la fin ou prévenir.
 - [ ] **2.12 Affichage à 1091 × 720.** *Reproduit.* Le panneau latéral ne montre
   que 4 entrées sur 8, il faut défiler ; l'étiquette « +15 dB » est rognée.
+
+- [ ] **2.13 Annuler pouvait effacer un travail récent sans prévenir.** *Vu sur la
+  XR18* le 1er janvier 2027, *reproduit* sur la console émulée. L'historique garde
+  20 envois, sans limite de temps et même après fermeture : un second « Annuler le
+  kit » a rejoué un vieux kit et vidé les 16 canaux. « Annuler » sur un seul
+  canal avait le même défaut. **Corrigé, à essayer sur la XR18 :**
+  - la confirmation donne la date et l'heure de l'envoi ; au-delà de 12 heures,
+    elle le dit ancien ;
+  - la console est relue avant d'annuler ; un réglage fait depuis l'envoi est
+    signalé, **même en mode Pro**, avant d'être écrasé ;
+  - les sauvegardes d'avant cette correction ne permettent pas cette
+    vérification : InspireAir le dit ;
+  - en ligne de commande, `undo` refuse dans ces deux cas, sauf avec `--force`.
+- [ ] **2.14 Supprimer une tranche de « Mes tranches »** (accepté par le
+  mainteneur, 1er janvier 2027, malgré le gel des fonctions). Aujourd'hui il faut
+  effacer le fichier à la main. Bouton sur la page d'une tranche personnelle
+  seulement, confirmation qui la nomme, envoi à la corbeille, rien n'est envoyé à
+  la console. Avant le kit « Mes tranches » (2.0 bis).
 
 ### Carnet des essais (15 et 19 décembre 2026) — à repenser plus tard
 

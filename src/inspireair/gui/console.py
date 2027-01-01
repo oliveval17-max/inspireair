@@ -45,6 +45,7 @@ class ConsoleController(QObject):
     task_failed = Signal(str, str)  # (geste, message à afficher)
     busy_changed = Signal(bool)
     # object et non dict : Qt convertirait les clés entières (canaux) en texte.
+    undo_checked = Signal(str, object)  # ("undo" | "kit_undo", UndoCheck), avant d'annuler
     names_loaded = Signal(object)  # {canal: nom de tranche} lus sur la console
     # Internes : une tâche de fond ne modifie jamais l'état elle-même, elle le
     # DEMANDE au fil de l'interface (revue Mistral n° 4). Émis depuis un autre
@@ -183,6 +184,14 @@ class ConsoleController(QObject):
                 return warning + " " + tr("Restaurer quand même ?")
         return None
 
+    def check_undo(self, kind: str, channels: list[int]) -> None:
+        """Relit la console avant d'annuler ; réponse par `undo_checked`, rien n'est envoyé."""
+        self._gesture(
+            kind,
+            lambda: services.check_undo(self.client, channels, snapshot_dir=self._snapshot_dir),
+            done=self.undo_checked,
+        )
+
     def undo(self, channel: int) -> None:
         self._gesture(
             "undo",
@@ -220,7 +229,9 @@ class ConsoleController(QObject):
             return bool(channels) and all(self.can_undo(channel) for channel in channels)
         return services.kit_undoable(channels, group, self._snapshot_dir)
 
-    def _gesture(self, kind: str, action: Callable[[], Any]) -> None:
+    def _gesture(self, kind: str, action: Callable[[], Any], done: Any = None) -> None:
+        """`done` : signal d'une simple lecture, émis une fois le contrôleur libre
+        (la réponse enchaîne aussitôt sur un autre geste)."""
         if self.busy:
             return
         if not self.is_connected:
@@ -229,6 +240,7 @@ class ConsoleController(QObject):
         self._set_busy(True)
 
         def job() -> None:
+            checked = None
             try:
                 report = action()
             except services.ConsoleUnreachable as exc:
@@ -240,6 +252,9 @@ class ConsoleController(QObject):
             except Exception as exc:  # noqa: BLE001 — dernier recours : jamais de silence
                 self.task_failed.emit(kind, tr("Erreur inattendue : {error}").format(error=exc))
             else:
+                if done is not None:
+                    checked = report
+                    return
                 self.task_done.emit(kind, report)
                 interrupted = getattr(report, "interrupted", None)
                 if interrupted:  # réseau tombé pendant l'envoi : inutile de relire les noms
@@ -249,6 +264,8 @@ class ConsoleController(QObject):
                     self._reload_names(report)
             finally:
                 self._idle_requested.emit()
+                if checked is not None:
+                    done.emit(kind, checked)
 
         self._run(job)
 
