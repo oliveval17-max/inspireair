@@ -185,6 +185,12 @@ réelle. La liste des ratios est 0-based (wire 7 = 5.0), confirmé par
   (module `paths.py` ; l'ancien `~/.inspireair/snapshots/` est relu en secours)
   (`--no-undo` pour désactiver, déconseillé en live). `undo` rejoue ce
   snapshot via le même chemin de push (mêmes garde-fous).
+- Avant d'annuler, `services.check_undo` relit la console. Le snapshot contient
+  l'état d'avant (`values`) et ce qui a été envoyé (`sent`) : une valeur qui n'est
+  ni l'une ni l'autre a été réglée depuis, et serait perdue
+  (`snapshot.changes_since`). La GUI le signale même en mode Pro ; le CLI refuse
+  sans `--force`. Un snapshot sans `sent` (avant janvier 2027) est dit
+  invérifiable.
 - `compare` compare ce que le preset enverrait à l'état capturé, **en
   valeurs filaires avec une tolérance d'un demi-cran** (`codecs.wire_epsilon`,
   base `WIRE_STEPS`) : en dessous, c'est de la quantisation console, pas un

@@ -1038,3 +1038,108 @@ def test_version_installee_en_bas_de_la_fenetre(monkeypatch, tmp_path):
     )
     window = InspireAirWindow(console=controller)
     assert window.version_label.text() == "InspireAir 0.1.2 (4769efc)"
+
+
+# --- Annuler montre la date et prévient avant d'écraser (essai du 1er janvier 2027) ---
+
+
+def age_snapshots(tmp_path, channels) -> None:
+    """Vieillit la dernière sauvegarde de ces canaux (15 décembre 2026)."""
+    for channel in channels:
+        path = max((tmp_path / "snapshots").glob(f"undo-ch{channel:02d}-*.yaml"))
+        lines = path.read_text(encoding="utf-8").splitlines()
+        lines = ["saved_at: '2026-12-15T12:08:35+00:00'" if line.startswith("saved_at") else line
+                 for line in lines]
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def test_annuler_montre_l_heure_de_l_envoi(setup) -> None:
+    window, _, calls = setup
+    window.connect_console("192.0.2.41")
+    open_snare(window)
+    window.push_current()
+    window.undo_current()
+    assert "Envoyé aujourd'hui à" in calls["confirm"][-1] and "⚠" not in calls["confirm"][-1]
+
+
+def test_annuler_previent_si_la_tranche_a_change_meme_en_pro(setup) -> None:
+    window, fake, calls = setup
+    window.connect_console("192.0.2.41")
+    open_snare(window)
+    window.toggle_mode()
+    window.push_current()
+    fake.pushed.append(("/ch/01/eq/2/g", 0.9))  # retouché à la main dans X-Air Edit
+    before = len(fake.pushed)
+    calls["answer"] = False
+    window.undo_current()
+    assert "La console a changé depuis cet envoi" in calls["confirm"][-1]
+    assert "EQ bande 2" in calls["confirm"][-1]
+    assert len(fake.pushed) == before and window.console.undo_depth(1) == 1  # rien envoyé
+
+
+def test_annuler_un_vieux_kit_previent_meme_en_pro(setup, tmp_path) -> None:
+    window, fake, calls = setup
+    window.connect_console("192.0.2.41")
+    window.toggle_mode()
+    dialog = open_kit(window)
+    window.push_kit()
+    channels = window.last_kit_channels()
+    age_snapshots(tmp_path, channels)
+    fake.pushed.append((f"/ch/{channels[0]:02d}/config/name", "Mon travail"))
+    before = len(fake.pushed)
+    calls["answer"] = False
+    dialog.undo_requested.emit()
+    text = calls["confirm"][-1]
+    assert "Envoi ancien : 15/12/2026" in text
+    assert "La console a changé depuis cet envoi" in text and "(1 réglage)" in text
+    assert len(fake.pushed) == before and window.last_kit_channels() == channels
+    assert "patientez" not in dialog.status.text() and "en cours" not in dialog.status.text()
+    calls["answer"] = True
+    dialog.undo_requested.emit()
+    assert window.last_kit_channels() == []
+
+
+def test_annuler_console_perdue_pendant_la_verification(setup) -> None:
+    window, fake, calls = setup
+    window.connect_console("192.0.2.41")
+    open_snare(window)
+    window.push_current()
+    fake.online = False
+    window.undo_current()
+    assert calls["alert"] and window.console.undo_depth(1) == 1
+    assert not window.console.is_connected and not window.console.busy
+
+
+def test_annuler_en_arriere_plan_verifie_puis_restaure(tmp_path, monkeypatch) -> None:
+    """Dans les vrais fils : en Pro, l'annulation suit la vérification sans se perdre."""
+    import time
+
+    from PySide6.QtCore import QCoreApplication, QThreadPool
+
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+    QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    QSettings.setPath(QSettings.Format.NativeFormat, QSettings.Scope.UserScope, str(tmp_path / "qt"))
+    QSettings("InspireAir", "InspireAir").clear()
+    fake = FakeXR18("192.0.2.41")
+    controller = ConsoleController(client_factory=lambda host: fake, snapshot_dir=tmp_path / "undo")
+    window = InspireAirWindow(console=controller)
+    window.alert = lambda title, text: pytest.fail(text)
+    window.confirm = lambda *args: pytest.fail("aucune confirmation attendue en Pro")
+
+    def wait(predicate) -> None:
+        deadline = time.monotonic() + 5
+        while not predicate() and time.monotonic() < deadline:
+            QThreadPool.globalInstance().waitForDone(20)
+            QCoreApplication.processEvents()
+        assert predicate()
+
+    window.connect_console("192.0.2.41")
+    wait(lambda: controller.is_connected and not controller.busy)
+    open_snare(window)
+    if window.mode != "pro":
+        window.toggle_mode()
+    window.push_current()
+    wait(lambda: controller.undo_depth(1) == 1 and not controller.busy)
+    window.undo_current()
+    wait(lambda: controller.undo_depth(1) == 0 and not controller.busy)
+    window.close()

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
+from datetime import datetime
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QShortcut
@@ -180,6 +181,7 @@ class ConsoleActionsMixin:
         self.console.disconnected.connect(self._on_disconnected)
         self.console.task_done.connect(self._on_task_done)
         self.console.task_failed.connect(self._on_task_failed)
+        self.console.undo_checked.connect(self._on_undo_checked)
         self.console.busy_changed.connect(lambda _busy: self.refresh_actions())
         self.console.names_loaded.connect(self._on_names_loaded)
         self.btn_push.clicked.connect(self.push_current)
@@ -378,24 +380,97 @@ class ConsoleActionsMixin:
     def undo_current(self) -> None:
         if not self.btn_undo.isEnabled():
             return
-        depth = self.console.undo_depth(self.selected_channel())
-        # Sauvegarde venue d'une autre console : on prévient, même en Pro.
-        warning = self.console.undo_warning([self.selected_channel()])
-        if (self.mode == "novice" or warning) and not self.confirm(
-            tr("Annuler le dernier envoi"),
-            (f"⚠ {warning}\n\n" if warning else "")
-            + tr("Remettre {where} tel qu'il était avant le dernier envoi ?").format(
-                where=self.channel_label()
-            )
-            + "\n\n"
-            + remaining_text(depth),
-            tr("Restaurer"),
-        ):
-            return
         self.statusBar().showMessage(
-            tr("Restauration de {where}…").format(where=self.channel_label())
+            tr("Vérification de {where} avant d'annuler…").format(where=self.channel_label())
         )
-        self.console.undo(self.selected_channel())
+        self.console.check_undo("undo", [self.selected_channel()])
+
+    def _on_undo_checked(self, kind: str, check: services.UndoCheck) -> None:
+        """La console a été relue : demander confirmation si besoin, puis annuler."""
+        self.statusBar().clearMessage()
+        if kind == "kit_undo":
+            self._confirm_undo_kit(check)
+        else:
+            self._confirm_undo(check)
+
+    def _undo_warnings(self, check: services.UndoCheck) -> list[str]:
+        """Ce qui doit être lu avant d'annuler, même en mode Pro."""
+        warnings = []
+        # Sauvegarde venue d'une autre console : on prévient, même en Pro.
+        origin = self.console.undo_warning(check.channels)
+        if origin:
+            warnings.append(origin)
+        if check.old:
+            sent = check.saved_at.astimezone()
+            warnings.append(
+                tr("Envoi ancien : {date} à {hour}. Ce n'est pas un envoi récent.").format(
+                    date=f"{sent:%d/%m/%Y}", hour=f"{sent:%H:%M}"
+                )
+            )
+        if check.changed:
+            lines = self._changed_lines(check)
+            shown = lines[:COMPARE_SHOWN] + (["…"] if len(lines) > COMPARE_SHOWN else [])
+            warnings.append(
+                tr("La console a changé depuis cet envoi. Ces réglages plus récents seront perdus :")
+                + "".join(f"\n• {line}" for line in shown)
+            )
+        if check.unknown:
+            where = ", ".join(channel_text(ch, self.channel_names) for ch in check.unknown)
+            warnings.append(
+                tr(
+                    "Impossible de vérifier si la console a changé depuis ({where}) : cette "
+                    "sauvegarde vient d'une version précédente d'InspireAir."
+                ).format(where=where)
+            )
+        return warnings
+
+    def _changed_lines(self, check: services.UndoCheck) -> list[str]:
+        """Un seul canal : ses réglages ; un kit : les canaux, et combien de réglages."""
+        if len(check.channels) == 1:
+            return check.changed[check.channels[0]]
+        return [
+            f"{channel_text(channel, self.channel_names)} ("
+            + (
+                tr("1 réglage")
+                if len(settings) == 1
+                else tr("{count} réglages").format(count=len(settings))
+            )
+            + ")"
+            for channel, settings in check.changed.items()
+        ]
+
+    def _confirm_restore(self, title: str, check: services.UndoCheck, question: str) -> bool:
+        """Confirmation commune aux deux Annuler ; en Pro, seulement s'il y a un risque."""
+        warnings = self._undo_warnings(check)
+        if self.mode != "novice" and not warnings:
+            return True
+        text = "".join(f"⚠ {warning}\n\n" for warning in warnings) + question
+        if check.saved_at and not check.old:
+            sent = check.saved_at.astimezone()
+            today = sent.date() == datetime.now().astimezone().date()
+            text += "\n\n" + (
+                tr("Envoyé aujourd'hui à {hour}.").format(hour=f"{sent:%H:%M}")
+                if today
+                else tr("Envoyé le {date} à {hour}.").format(
+                    date=f"{sent:%d/%m/%Y}", hour=f"{sent:%H:%M}"
+                )
+            )
+        return self.confirm(
+            title, text, tr("Restaurer quand même") if warnings else tr("Restaurer")
+        )
+
+    def _confirm_undo(self, check: services.UndoCheck) -> None:
+        channel = check.channels[0]
+        where = channel_text(channel, self.channel_names)
+        question = (
+            tr("Remettre {where} tel qu'il était avant le dernier envoi ?").format(where=where)
+            + "\n\n"
+            + remaining_text(self.console.undo_depth(channel))
+        )
+        if not self._confirm_restore(tr("Annuler le dernier envoi"), check, question):
+            return
+        self.statusBar().showMessage(tr("Restauration de {where}…").format(where=where))
+        self.console.undo(channel)
 
     def refresh_channel_names(self) -> None:
         if not self.btn_refresh.isEnabled():
@@ -534,12 +609,20 @@ class ConsoleActionsMixin:
                 ),
             )
             return
+        if self.kit_dialog is not None:
+            self.kit_dialog.show_status(tr("Vérification de la console avant d'annuler…"))
+        self.console.check_undo("kit_undo", channels)
+
+    def _confirm_undo_kit(self, check: services.UndoCheck) -> None:
+        if self.kit_dialog is not None:
+            self.kit_dialog.show_status("")
+        kit = self.last_kit()
+        if kit is None or list(kit["channels"]) != check.channels:
+            return
+        channels = check.channels
         where = ", ".join(channel_text(channel, self.channel_names) for channel in channels)
-        warning = self.console.undo_warning(channels)
-        if (self.mode == "novice" or warning) and not self.confirm(
-            tr("Annuler le kit"),
-            (f"⚠ {warning}\n\n" if warning else "")
-            + (
+        question = (
+            (
                 tr("Remettre ce canal comme avant le kit ?")
                 if len(channels) == 1
                 else tr("Remettre ces {count} canaux comme avant le kit ?").format(
@@ -547,9 +630,10 @@ class ConsoleActionsMixin:
                 )
             )
             + f"\n\n{where}\n\n"
-            + remaining_text(len(self.kit_history()), kit=True),
-            tr("Restaurer"),
-        ):
+            + remaining_text(len(self.kit_history()), kit=True)
+        )
+        title = tr("Annuler un kit ancien") if check.old else tr("Annuler le kit")
+        if not self._confirm_restore(title, check, question):
             return
         if self.kit_dialog is not None:
             self.kit_dialog.show_status(

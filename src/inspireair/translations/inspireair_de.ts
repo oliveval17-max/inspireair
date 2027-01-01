@@ -187,7 +187,43 @@ Le gain d&apos;entrée et le fader ne sont jamais modifiés.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Vérification de {where} avant d&apos;annuler…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Envoi ancien : {date} à {hour}. Ce n&apos;est pas un envoi récent.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>La console a changé depuis cet envoi. Ces réglages plus récents seront perdus :</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Impossible de vérifier si la console a changé depuis ({where}) : cette sauvegarde vient d&apos;une version précédente d&apos;InspireAir.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 réglage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>{count} réglages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Envoyé aujourd&apos;hui à {hour}.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Envoyé le {date} à {hour}.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Restaurer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restaurer quand même</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -239,11 +275,19 @@ Le gain d&apos;entrée et le fader ne sont jamais modifiés.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Vérification de la console avant d&apos;annuler…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Remettre ce canal comme avant le kit ?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Remettre ces {count} canaux comme avant le kit ?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Annuler un kit ancien</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -893,6 +937,10 @@ d&apos;après les travaux de P. Maillot</source>
     </message>
     <message>
         <source>La console ne répond plus : la restauration n&apos;a pas pu être vérifiée. La sauvegarde est gardée : reconnectez-vous, puis annulez de nouveau.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>La console ne répond plus : rien n&apos;a été envoyé, la sauvegarde est gardée.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

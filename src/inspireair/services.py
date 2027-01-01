@@ -24,6 +24,7 @@ from __future__ import annotations
 import time
 import uuid
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -41,6 +42,7 @@ from .oscmap import (
 from .snapshot import (
     WireDifference,
     capture_snapshot,
+    changes_since,
     compare_details,
     compare_items,
     compare_preset,
@@ -51,6 +53,7 @@ from .snapshot import (
     restore_items,
     snapshot_console,
     snapshot_group,
+    snapshot_time,
     undo_depth,
     undo_path,
 )
@@ -140,10 +143,14 @@ def check_guard(items: list[OscItem]) -> None:
 
 
 def _save_undo(
-    client: ConsoleClient, channel: int, snapshot_dir: Path | None, group: str | None = None
+    client: ConsoleClient,
+    channel: int,
+    snapshot_dir: Path | None,
+    sent: list[OscItem],
+    group: str | None = None,
 ) -> Path:
     try:
-        return capture_snapshot(client, channel, snapshot_dir, group)
+        return capture_snapshot(client, channel, snapshot_dir, group, sent)
     except XAirError as exc:
         raise ServiceError(
             tr(
@@ -272,7 +279,7 @@ def push_preset(
     if check:
         ensure_reachable(client)
     if undo:
-        report.undo_file = _save_undo(client, channel, snapshot_dir)
+        report.undo_file = _save_undo(client, channel, snapshot_dir, report.items)
     if not verify:
         report.sent = client.push(report.items)
         return report
@@ -314,6 +321,64 @@ def _undo_unverified() -> ConsoleUnreachable:
             "La sauvegarde est gardée : reconnectez-vous, puis annulez de nouveau."
         )
     )
+
+
+OLD_AFTER = timedelta(hours=12)
+"""Au-delà, ce n'est plus l'envoi qu'on vient de faire (une soirée, balance comprise)."""
+
+
+@dataclass
+class UndoCheck:
+    """Ce qu'il faut savoir AVANT d'annuler ; rien n'a encore été envoyé."""
+
+    channels: list[int]
+    saved_at: datetime | None = None
+    changed: dict[int, list[str]] = field(default_factory=dict)
+    """Réglages faits après l'envoi, et qui seraient perdus : {canal: réglages}."""
+    unknown: list[int] = field(default_factory=list)
+    """Canaux différents, sans pouvoir dire pourquoi (sauvegarde d'une ancienne version)."""
+
+    @property
+    def old(self) -> bool:
+        return self.saved_at is not None and datetime.now(timezone.utc) - self.saved_at > OLD_AFTER
+
+    @property
+    def risky(self) -> bool:
+        """Annuler ferait-il perdre (ou peut-être perdre) un travail plus récent ?"""
+        return bool(self.changed or self.unknown)
+
+
+def check_undo(
+    client: ConsoleClient,
+    channels: list[int],
+    *,
+    check: bool = True,
+    snapshot_dir: Path | None = None,
+) -> UndoCheck:
+    """Relit la console avant d'annuler : a-t-elle changé depuis l'envoi ?
+
+    Essai du 1er janvier 2027 : un second « Annuler le kit » avait rejoué un kit
+    vieux de plusieurs jours, et vidé 16 canaux sans prévenir.
+    """
+    reports = [plan_undo(channel, snapshot_dir) for channel in channels]
+    if check:
+        ensure_reachable(client)
+    result = UndoCheck(list(channels))
+    times = [snapshot_time(report.undo_file) for report in reports]
+    result.saved_at = min((time for time in times if time), default=None)
+    for report in reports:
+        try:
+            replies = client.capture(report.channel)
+        except (XAirError, OSError):
+            raise ConsoleUnreachable(
+                tr("La console ne répond plus : rien n'a été envoyé, la sauvegarde est gardée.")
+            ) from None
+        changes = changes_since(report.undo_file, replies, report.channel)
+        if changes is None:
+            result.unknown.append(report.channel)
+        elif changes:
+            result.changed[report.channel] = _labels(changes)
+    return result
 
 
 def undo_channel(
@@ -469,7 +534,11 @@ def apply_kit(
         try:
             for channel_report in report.channels:
                 channel_report.undo_file = _save_undo(
-                    client, channel_report.channel, snapshot_dir, report.group
+                    client,
+                    channel_report.channel,
+                    snapshot_dir,
+                    channel_report.items,
+                    report.group,
                 )
         except Exception:
             _drop_undo(report.channels)

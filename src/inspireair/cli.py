@@ -149,6 +149,22 @@ def cmd_undo(args: argparse.Namespace) -> int:
         warning = services.origin_warning(services.undo_origin(args.channel), client.console_name)
         if warning:
             print(warning, file=sys.stderr)
+    check = services.check_undo(client, [args.channel], check=False)
+    if check.saved_at:
+        print(f"Envoi à annuler : {check.saved_at.astimezone():%d/%m/%Y à %H:%M}.")
+    if check.risky and not args.force:
+        if check.changed:
+            print("La console a changé depuis cet envoi. Seraient perdus :", file=sys.stderr)
+            for setting in check.changed[args.channel]:
+                print(f"{SEPARATION}{setting}", file=sys.stderr)
+        else:
+            print(
+                "Sauvegarde d'une version précédente : impossible de vérifier si la console a "
+                "changé depuis.",
+                file=sys.stderr,
+            )
+        print("Rien n'a été envoyé. Pour restaurer quand même : --force.", file=sys.stderr)
+        return 1
     report = services.undo_channel(client, args.channel, check=False)
     if not report.restored:
         _print_unconfirmed(report)
@@ -293,6 +309,9 @@ def build_parser() -> argparse.ArgumentParser:
     und.add_argument("--channel", type=int, required=True)
     und.add_argument("--dry-run", action="store_true")
     und.add_argument("--assume-on", action="store_true")
+    und.add_argument(
+        "--force", action="store_true", help="restaure même si la console a changé depuis l'envoi"
+    )
     und.set_defaults(func=cmd_undo)
 
     cmp = sub.add_parser("compare", help="compare un preset à l'état réel du canal")
