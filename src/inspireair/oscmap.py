@@ -38,6 +38,22 @@ NODE_FIELDS: dict[str, list[str]] = {
 }
 
 
+SWITCH_FIELDS = frozenset({"on", "hpon"})
+"""Seuls champs que la console peut rendre en texte ON/OFF. Surtout pas « name » :
+une tranche peut s'appeler « ON » ou « Off » (revue Mistral n° 5, H1)."""
+
+LAST_RESTORED_FIELD = {
+    "config": "color",
+    "preamp": "hpf",
+    "gate": "release",
+    "dyn": "mix",
+    "eq": "on",
+    "eq/{band}": "q",
+}
+"""Dernier champ de chaque nœud qu'Annuler rejoue. Ce qui suit (keysrc, auto…)
+n'est jamais restauré : son absence ne rend pas une sauvegarde incomplète."""
+
+
 AUX_RETURN_UNSUPPORTED = frozenset({"hpf", "gate", "comp"})
 """Blocs absents du retour aux (canaux 17-18, entrée stéréo /rtn/aux) :
 ni coupe-bas (HPF), ni gate, ni compresseur sur cette tranche (confirmé sur
@@ -139,6 +155,32 @@ def capture_nodes(channel: int) -> list[str]:
     return nodes
 
 
+def incomplete_nodes(replies: dict[str, list[Any]], channel: int) -> list[str]:
+    """Nœuds absents ou trop courts pour restaurer le canal tel quel.
+
+    Un réglage manquant serait remplacé par une valeur par défaut : « Annuler »
+    rendrait alors autre chose que l'état d'avant (revue Mistral n° 5, H2).
+    """
+    prefix = channel_prefix(channel)
+    incomplete = []
+    for node in capture_nodes(channel):
+        rel = node.removeprefix(f"{prefix}/")
+        kind = "eq/{band}" if rel.startswith("eq/") else rel
+        needed = NODE_FIELDS[kind].index(LAST_RESTORED_FIELD[kind]) + 1
+        values = replies.get(node, [])
+        if len(values) < needed or any(value is None for value in values[:needed]):
+            incomplete.append(node)
+    return incomplete
+
+
+def _decode_rounded(node: str, field: str, wire: Any) -> float:
+    """Valeur réelle arrondie, assez finement pour revenir au même cran.
+
+    Le maintien (hold) descend à 0,02 ms, avec des crans plus serrés que 0,01 ms.
+    """
+    return round(float(decode_value(node, field, wire)), 3 if field == "hold" else 2)
+
+
 def snapshot_to_preset_values(
     replies: dict[str, list[Any]], prefix: str, include_eq_on: bool = False
 ) -> dict[str, Any]:
@@ -182,7 +224,7 @@ def snapshot_to_preset_values(
                 continue
             if name == "auto":
                 continue
-            if isinstance(value, str) and value.upper() in ("ON", "OFF", "YES", "NO"):
+            if name in SWITCH_FIELDS and isinstance(value, str) and value.upper() in ("ON", "OFF", "YES", "NO"):
                 entry[name] = value.upper() in ("ON", "YES")
             else:
                 entry[name] = value
@@ -203,7 +245,7 @@ def snapshot_to_preset_values(
             gate = {"on": bool(entry.get("on", False))}
             gate.update(
                 {
-                    key: round(float(decode_value("gate", key, entry[key])), 2)
+                    key: _decode_rounded("gate", key, entry[key])
                     for key in ("thr", "range", "attack", "hold", "release")
                     if key in entry and entry[key] is not None
                 }
@@ -218,7 +260,7 @@ def snapshot_to_preset_values(
             }
             comp.update(
                 {
-                    key: round(float(decode_value("dyn", key, entry[key])), 2)
+                    key: _decode_rounded("dyn", key, entry[key])
                     for key in ("thr", "attack", "hold", "release")
                     if key in entry and entry[key] is not None
                 }

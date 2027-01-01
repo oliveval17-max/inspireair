@@ -923,5 +923,9 @@ d&apos;après les travaux de P. Maillot</source>
         <source>Ne sera pas envoyé : la console garde ses réglages. Cliquer pour l&apos;envoyer.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>réponse incomplète de la console : {nodes}</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 </TS>

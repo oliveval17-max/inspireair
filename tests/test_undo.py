@@ -7,10 +7,11 @@ Aucune console nécessaire : les réponses utilisent le dump réel du canal 1
 from pathlib import Path
 
 import pytest
+from console_fakes import with_pushed
 
 from inspireair.kit import load_kit
 from inspireair.model import Preset
-from inspireair.oscmap import snapshot_to_preset_values
+from inspireair.oscmap import channel_prefix, snapshot_to_preset_values
 from inspireair.snapshot import (
     capture_leaf_values,
     capture_snapshot,
@@ -37,7 +38,7 @@ class FakeClient:
         self._replies = replies
 
     def capture(self, channel: int, nodes=None) -> dict[str, list]:
-        return {node: list(values) for node, values in self._replies.items()}
+        return with_pushed(self._replies, [], channel_prefix(channel))
 
 
 def fmr_preset() -> Preset:

@@ -200,9 +200,10 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
 - [ ] **2.4 Sauvegarde d'annulation abîmée = Annuler bloqué sur ce canal.**
   *Reproduit* pour le refus. Écrire d'abord dans un fichier temporaire puis
   renommer ; mettre de côté une sauvegarde illisible et passer à la précédente.
-- [ ] **2.5 Maintien (hold) très court mal restauré.** *Reproduit.* L'arrondi à
+- [x] **2.5 Maintien (hold) très court mal restauré.** *Reproduit.* L'arrondi à
   2 décimales décale 6 crans sur 101, entre 0,02 et 0,06 ms (gate et
   compresseur). Sans doute inaudible, mais Annuler promet « comme avant ».
+  **Fait le 28 décembre 2026**, avec H1 et H2 de la 5ᵉ revue de Mistral.
 - [ ] **2.6 Changer de mode depuis l'Accueil rouvre le dernier preset.**
   *Reproduit.* `_go_home` n'oublie pas la vue précédente.
 - [ ] **2.7 `inspireair show` décrit un compresseur ou un HPF coupé comme
