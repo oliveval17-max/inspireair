@@ -17,15 +17,11 @@ fiable » (H1, H2 et 2.5, PR n° 58), essayée sur la XR18 le 1er janvier 2027
 « Off », kit de 9 canaux. Le refus d'une sauvegarde incomplète (H2) n'est vérifié
 que sur la console émulée : la vraie a toujours tout rendu.
 
-**En attente** : point **2.13**, « Annuler montre la date et vérifie la console »,
-à essayer sur la XR18 **avant** de fusionner :
+« Annuler montre la date et vérifie la console » (2.13, PR n° 59), essayé le même
+jour sur la XR18 : canal seul et kit sans fausse alerte, réglage retouché signalé,
+vieux kit signalé avec sa date, mode Pro sans puis avec retouche.
 
-1. pousser puis annuler, canal seul puis kit : l'heure s'affiche, aucun « ⚠ » ;
-2. pousser, retoucher un réglage dans X-Air Edit, annuler : « La console a
-   changé depuis cet envoi » doit nommer ce réglage ; répondre « Non » ;
-3. « Annuler le kit » sur un kit ancien : la date et un « ⚠ » s'affichent ;
-   répondre « Non » ;
-4. refaire le 1 en mode Pro : aucune confirmation.
+**En attente** : rien. Prochaine PR : ligne 1 ci-dessous.
 
 **Ordre recommandé ensuite**, une PR par ligne :
 
@@ -43,7 +39,6 @@ stade 1.
 
 **Attendu du mainteneur** :
 
-- [ ] l'essai du point 2.13 sur la XR18 ;
 - [ ] la scène `.scn` du 24 décembre, à anonymiser (pour 2.1) ;
 - [ ] le cran réel de `dyn/mix` sur la XR18 (revue n° 5, « À vérifier ») ;
 - [ ] l'écoute de la basse, des voix, des guitares et du clavier ;
@@ -226,11 +221,12 @@ lots 1 à 3 corrigent, ils n'ajoutent aucun bouton.
 - [ ] **2.12 Affichage à 1091 × 720.** *Reproduit.* Le panneau latéral ne montre
   que 4 entrées sur 8, il faut défiler ; l'étiquette « +15 dB » est rognée.
 
-- [ ] **2.13 Annuler pouvait effacer un travail récent sans prévenir.** *Vu sur la
+- [x] **2.13 Annuler pouvait effacer un travail récent sans prévenir.** *Vu sur la
   XR18* le 1er janvier 2027, *reproduit* sur la console émulée. L'historique garde
   20 envois, sans limite de temps et même après fermeture : un second « Annuler le
   kit » a rejoué un vieux kit et vidé les 16 canaux. « Annuler » sur un seul
-  canal avait le même défaut. **Corrigé, à essayer sur la XR18 :**
+  canal avait le même défaut. **Corrigé et essayé sur la XR18 le même jour
+  (PR n° 59) :**
   - la confirmation donne la date et l'heure de l'envoi ; au-delà de 12 heures,
     elle le dit ancien ;
   - la console est relue avant d'annuler ; un réglage fait depuis l'envoi est
